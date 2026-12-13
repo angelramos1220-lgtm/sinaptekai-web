@@ -1,0 +1,15 @@
+---
+// Encabezado de una sección de la portada: etiqueta, título (h2) y bajada opcional.
+interface Props {
+  etiqueta?: string;
+  titulo: string;
+  bajada?: string;
+}
+const { etiqueta, titulo, bajada } = Astro.props;
+---
+
+<div class="portada-encabezado" data-fade="1">
+  {etiqueta && <span class="portada-etiqueta">{etiqueta}</span>}
+  <h2 class="portada-titulo">{titulo}</h2>
+  {bajada && <p class="portada-bajada">{bajada}</p>}
+</div>

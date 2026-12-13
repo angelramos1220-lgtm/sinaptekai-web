@@ -17,7 +17,8 @@ import { pasos } from '../data/pasos';
 import { casos, type Caso } from '../data/casos';
 import { rubros } from '../data/rubros';
 import { paquetes, comparativa } from '../data/paquetes';
-import { masServicios } from '../data/masServicios';
+import { masServicios, rescateWeb } from '../data/masServicios';
+import { problema, sistema, conSin, planesHotel, faqPortada } from '../data/hoteles';
 import { complementarios } from '../data/complementarios';
 import { planesWeb, renuevaWeb, notaMantenimiento } from '../data/planesWeb';
 import { paginasServicio, paginaDeServicio, type PaginaServicio } from '../data/paginasServicio';
@@ -45,6 +46,8 @@ const documento = (bloques: (string | false | null | undefined)[]): string => bl
 function casoCompleto(caso: Caso, nivel: '##' | '###'): string {
   const lineas = [`- **${t.casoProblema}** ${caso.problema}`, `- **${t.casoSolucion}** ${caso.solucion}`];
   if (caso.resultado) lineas.push(`- **${t.casoResultado}** ${caso.resultado}`);
+  for (const m of caso.metricas ?? []) lineas.push(`  - **${m.valor}** ${m.texto}`);
+  if (caso.cierre) lineas.push(`- ${caso.cierre}`);
   return `${nivel} ${caso.nombre} — ${caso.chips.join(' · ')}\n\n${lineas.join('\n')}`;
 }
 
@@ -99,46 +102,48 @@ function indicePaginas(): string {
 // ---------------------------------------------------------------- portada
 
 export function markdownPortada(): string {
+  const due = casos.find((c) => c.id === 'due-hotel')!;
   return documento([
     `# ${m.tituloPortada}`,
-    `${negocio.descripcion} ${t.heroSub}`,
+    `**${t.heroT1} ${t.heroT2}.** ${t.heroSub}`,
+    `${t.trust1} · ${t.trust2} · ${t.trust3}.`,
 
-    `## ${t.svcLabel}`,
-    lista(servicios.map((s) => `**[${s.titulo}](${abs(paginaDeServicio[s.id])})** — ${s.descripcion}${s.enUso ? ` ${t.svcUsedIn} ${s.enUso}.` : ''}`)),
-    `${t.svcMore} [${t.compLabel}](${abs('/servicios/complementarios')}).`,
+    `## ${problema.titulo}`,
+    lista(problema.tarjetas.map((x) => `**${x.titulo}** ${x.texto}`)),
 
-    `## ${t.navHow}`,
+    `## ${sistema.titulo}`,
+    sistema.bajada,
+    ...sistema.modulos.flatMap((mod) => [`### ${mod.numero}. ${mod.nombre}${mod.detalle ? ` (${mod.detalle.toLowerCase()})` : ''}`, lista(mod.vinetas)]),
+
+    `## ${t.casoLabel}: ${due.nombre}`,
+    casoCompleto(due, '###'),
+    `${sinDosPuntos(m.casoCompleto)}: ${abs(`/casos#${due.id}`)}`,
+
+    `## ${conSin.titulo}`,
+    tabla([...conSin.columnas], conSin.filas),
+
+    `## ${t.navHow}: ${t.howTitle.charAt(0).toLowerCase()}${t.howTitle.slice(1)}`,
     pasos.map((p, i) => `${i + 1}. **${p.duracion}** — ${p.titulo}. ${p.texto}`).join('\n'),
 
-    `## ${t.casosLabel}`,
-    `${t.casosTitle}. ${m.masDetalle} ${abs('/casos')}`,
-    ...casos.map((c) => casoCompleto(c, '###')),
+    `## ${planesHotel.titulo}`,
+    tabla([m.colPlan, tp.precioTitulo, m.colIncluye],
+      planesHotel.planes.map((p) => [p.nombre + (p.insignia ? ` (${p.insignia.toLowerCase()})` : ''), `${p.monto} (${p.nota})`, p.vinetas.join(' ')])),
+    lista([planesHotel.notaSistema, planesHotel.notaWeb, planesHotel.notaGoogle]),
 
-    `## ${t.pkgLabel}`,
-    t.pkgSub,
-    rubros.join(' · '),
-    tablaPaquetes(),
-    t.pkgPriceNote,
-
-    `## ${t.addonsLabel}`,
-    `${t.addonsTitle}.`,
-    ...bloquesMasServicios('###'),
-
-    `## ${t.compLabel} (${t.compTitle.toLowerCase()})`,
-    t.compSub,
-    tablaComplementarios(),
-    complementarios.map((c) => c.nota).filter(Boolean).join(' '),
-
-    `## ${t.webLabel}`,
+    `## ${t.webPortadaTitulo}`,
     t.webSub,
     tablaPlanesWeb(),
     notaMantenimiento,
     parrafoRenueva(),
+    `**${rescateWeb.nombre}** — ${rescateWeb.precio}, ${rescateWeb.notaPago.toLowerCase()}. ${rescateWeb.texto}`,
+
+    `## ${tp.faqTitulo}`,
+    ...faqPortada.map((f) => `### ${f.pregunta}\n\n${f.respuesta}`),
 
     `## ${m.paginas}`,
     indicePaginas(),
 
-    contacto(t.waMsg),
+    contacto(t.hotelWaMsg),
     notaAgentes('/'),
   ]);
 }

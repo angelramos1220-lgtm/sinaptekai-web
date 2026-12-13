@@ -99,7 +99,7 @@ export const textosPaginas = {
 
   // Versiones Markdown de las páginas y llms.txt (src/lib/markdown.ts)
   markdown: {
-    tituloPortada: 'SynaptekAI — Agentes de IA para negocios',
+    tituloPortada: 'SynaptekAI — Reservas directas para hoteles y hospedajes',
     /** Presentación de llms.txt. */
     llmsIntro: 'SynaptekAI es una agencia de automatización e inteligencia artificial para negocios. Crea agentes virtuales que atienden, agendan y venden por WhatsApp y Telegram las 24 horas, construye páginas web a medida y ordena la presencia de un negocio en Google. El sitio es solo en español y todos los precios están en soles (S/).',
     remoto: 'Implementación 100% remota, para negocios en todo el Perú.',

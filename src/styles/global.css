@@ -57,11 +57,12 @@
 /* El titular del hero tiene su propio respaldo. Es el texto más grande de la portada y
    usa text-wrap: balance, así que el promedio no alcanza: con estos valores reparte sus
    renglones exactamente igual que Manrope en los 30 anchos de pantalla más comunes (de
-   320 a 1920 px). El margen medido es 104,5–105,5 % con Arial Bold y 110,0–111,7 % con
-   Roboto; se usa el centro. Si cambia el texto del titular, hay que volver a medir:
+   320 a 1920 px). Medido el 13/12/2026 con el titular para hoteles y su tamaño fluido
+   (.hero-titulo): el margen es 102,6–103,8 % con Arial Bold y 108,9–110,0 % con Roboto;
+   se usa el centro. Si cambia el texto o el tamaño del titular, hay que volver a medir:
    node scripts/fuentes-respaldo.js */
-@font-face { font-family: 'Manrope respaldo titular'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 105.00%; ascent-override: 101.52%; descent-override: 28.57%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Manrope respaldo titular Android'; font-weight: 100 900; src: local('Roboto'); size-adjust: 110.80%; ascent-override: 96.21%; descent-override: 27.08%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope respaldo titular'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 103.20%; ascent-override: 103.29%; descent-override: 29.07%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope respaldo titular Android'; font-weight: 100 900; src: local('Roboto'); size-adjust: 109.45%; ascent-override: 97.40%; descent-override: 27.41%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 100.60%; ascent-override: 97.82%; descent-override: 29.03%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo Android'; font-weight: 100 649; src: local('Roboto'); size-adjust: 107.18%; ascent-override: 91.81%; descent-override: 27.24%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo Android'; font-weight: 650 700; src: local('Roboto'); size-adjust: 106.95%; ascent-override: 92.00%; descent-override: 27.30%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -425,3 +426,15 @@ a:hover { color: #4F46E5; }
 .hv-texto-gris:hover { color:#94A3B8 !important; }
 .hv-escala:hover { transform:scale(1.08) !important; }
 .hv-cerrar:hover { background:rgba(255,255,255,0.12) !important; color:#fff !important; }
+
+/* --- Titular del hero -------------------------------------------------------
+   Es una frase larga: el tamaño baja con el ancho (32 px a 375, 52 px desde ~1270).
+   Si cambia el texto o el tamaño, volver a medir su respaldo: node scripts/fuentes-respaldo.js */
+.hero-titulo { margin: 0; font-family: var(--fuente-titular); font-size: clamp(32px, 2.2vw + 24px, 52px); line-height: 1.08; font-weight: 800; letter-spacing: -1.4px; text-wrap: balance; }
+@media (max-width: 767px) { .hero-titulo { letter-spacing: -0.8px; } }
+/* Línea de confianza: cada frase con un punto teal; en móvil, una por renglón. */
+.hero-trust__item { display: inline-flex; align-items: center; gap: 8px; }
+.hero-trust__item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22D3EE; flex-shrink: 0; }
+@media (max-width: 767px) {
+  .hero-trust { flex-direction: column; gap: 6px !important; }
+}

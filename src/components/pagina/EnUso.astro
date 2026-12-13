@@ -23,6 +23,12 @@ const lista = ids.map((id) => casos.find((c) => c.id === id)!).filter(Boolean);
       <p class="en-uso__texto">
         <strong>{caso.resultado ? t.casoResultado : t.casoSolucion}</strong> {caso.resultado || caso.solucion}
       </p>
+      {caso.metricas && caso.metricas.length > 0 && (
+        <ul class="tarjeta-caso__metricas">
+          {caso.metricas.map((m) => <li><strong>{m.valor}</strong> {m.texto}</li>)}
+        </ul>
+      )}
+      {caso.cierre && <p class="en-uso__texto">{caso.cierre}</p>}
       <a class="enlace" href={`/casos#${caso.id}`}>{tp.enUsoEnlace}</a>
     </article>
   ))}

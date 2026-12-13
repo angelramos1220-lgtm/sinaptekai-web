@@ -1,0 +1,26 @@
+---
+// Preguntas frecuentes de la portada (las 8 de src/data/hoteles.ts). Su FAQPage en
+// JSON-LD lo pone src/pages/index.astro con las mismas preguntas.
+import PreguntasFrecuentes from '../pagina/PreguntasFrecuentes.astro';
+import Encabezado from './Encabezado.astro';
+import { faqPortada, textosFaq } from '../../data/hoteles';
+import { textos as t } from '../../data/textos';
+import { textosPaginas as tp } from '../../data/textosPaginas';
+import { waLink } from '../../lib/whatsapp';
+---
+
+<section id="preguntas" class="portada-seccion portada-seccion--clara portada-seccion--estrecha" data-screen-label="Preguntas frecuentes">
+  <div class="contenedor">
+    <Encabezado titulo={tp.faqTitulo} />
+    <div data-fade="1">
+      <PreguntasFrecuentes preguntas={faqPortada} />
+    </div>
+    <div class="portada-cierre" data-fade="1">
+      <p class="portada-cierre__texto">{textosFaq.otraPregunta}</p>
+      <a class="hv-wa fc-cian" href={waLink(t.hotelWaMsg)} target="_blank" data-origen="faq" style="display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#052E16; font-weight:700; font-size:15px; padding:14px 28px; border-radius:12px; min-height:48px; box-sizing:border-box;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#052E16; display:inline-block;"></span>
+        {t.ctaWa}
+      </a>
+    </div>
+  </div>
+</section>

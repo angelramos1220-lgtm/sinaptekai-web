@@ -1,0 +1,24 @@
+---
+// "Con y sin": tabla de dos columnas, sin cifras. Datos: src/data/hoteles.ts.
+import Encabezado from './Encabezado.astro';
+import { conSin } from '../../data/hoteles';
+---
+
+<section id="con-sin" class="portada-seccion portada-seccion--profunda portada-seccion--estrecha" data-screen-label="Con y sin">
+  <div class="contenedor">
+    <Encabezado etiqueta={conSin.etiqueta} titulo={conSin.titulo} />
+    <table class="con-sin" data-fade="1">
+      <thead>
+        <tr><th scope="col">{conSin.columnas[0]}</th><th scope="col">{conSin.columnas[1]}</th></tr>
+      </thead>
+      <tbody>
+        {conSin.filas.map(([sin, con]) => (
+          <tr>
+            <td><span class="con-sin__marca" aria-hidden="true">✕</span>{sin}</td>
+            <td><span class="con-sin__marca" aria-hidden="true">✓</span>{con}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

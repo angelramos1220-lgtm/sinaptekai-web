@@ -1,13 +1,21 @@
 ---
-// Portada. Mismas secciones, mismo orden y mismos textos que el sitio anterior.
+// Portada para hoteles y hospedajes. Orden: hero · el problema · el sistema (#servicios) ·
+// caso Due Hotel (#casos) · con y sin · cómo funciona · planes para hoteles (#paquetes) ·
+// páginas web para cualquier negocio (#diseno-web) · preguntas frecuentes · recurso
+// gratuito (#recursos) · contacto · comentarios.
+// Las anclas del sitio anterior (#servicios, #casos, #paquetes, #diseno-web, #recursos,
+// #como-funciona, #contacto, #comentarios) siguen existiendo.
 import Base from '../layouts/Base.astro';
 import Cabecera from '../components/Cabecera.astro';
 import Hero from '../components/Hero.astro';
-import Servicios from '../components/Servicios.astro';
+import Problema from '../components/portada/Problema.astro';
+import Sistema from '../components/portada/Sistema.astro';
+import CasoDestacado from '../components/portada/CasoDestacado.astro';
+import ConSin from '../components/portada/ConSin.astro';
 import ComoFunciona from '../components/ComoFunciona.astro';
-import Casos from '../components/Casos.astro';
-import DisenoWeb from '../components/DisenoWeb.astro';
-import Paquetes from '../components/Paquetes.astro';
+import PlanesHotel from '../components/portada/PlanesHotel.astro';
+import WebCualquierNegocio from '../components/portada/WebCualquierNegocio.astro';
+import PreguntasPortada from '../components/portada/PreguntasPortada.astro';
 import Recursos from '../components/Recursos.astro';
 import Contacto from '../components/Contacto.astro';
 import Comentarios from '../components/Comentarios.astro';
@@ -15,22 +23,30 @@ import Pie from '../components/Pie.astro';
 import ModalChecklist from '../components/ModalChecklist.astro';
 import Chat from '../components/Chat.astro';
 import { negocio } from '../data/negocio';
+import { faqPortada } from '../data/hoteles';
+import { faqJsonLd } from '../lib/datosEstructurados';
+
+const jsonLd = [faqJsonLd(faqPortada)];
 ---
 
 <Base
   titulo={negocio.titulo}
   descripcion={negocio.descripcion}
   ruta="/"
+  jsonLd={jsonLd}
   markdown
 >
   <Cabecera rutaActual="/" />
   <main>
   <Hero />
-  <Servicios />
+  <Problema />
+  <Sistema />
+  <CasoDestacado />
+  <ConSin />
   <ComoFunciona />
-  <Casos />
-  <DisenoWeb />
-  <Paquetes />
+  <PlanesHotel />
+  <WebCualquierNegocio />
+  <PreguntasPortada />
   <Recursos />
   <Contacto />
   <Comentarios />

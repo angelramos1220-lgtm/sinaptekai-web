@@ -1,6 +1,7 @@
 ---
 // Tarjeta de un caso de éxito. Los textos vienen de src/data/casos.ts y se
 // muestran exactos (están aprobados por el cliente, solo para este sitio).
+// Las cifras (metricas) solo se dibujan si existen; el slot admite un enlace o un botón al pie.
 import type { Caso } from '../../data/casos';
 import { textos as t } from '../../data/textos';
 
@@ -8,12 +9,14 @@ interface Props {
   caso: Caso;
   /** En /casos: tarjeta a todo el ancho, con ancla (#due-hotel, etc.). */
   amplia?: boolean;
+  /** En la portada: un solo caso, ancho y sin ancla (el ancla vive en /casos). */
+  destacada?: boolean;
   nivel?: 'h2' | 'h3';
 }
-const { caso, amplia = false, nivel: Titulo = 'h3' } = Astro.props;
+const { caso, amplia = false, destacada = false, nivel: Titulo = 'h3' } = Astro.props;
 ---
 
-<article class:list={['tilt-card', 'tilt-card--light', 'tarjeta-caso', amplia && 'tarjeta-caso--amplia']} data-tilt-card={amplia ? undefined : ''} id={amplia ? caso.id : undefined}>
+<article class:list={['tarjeta-caso', !destacada && 'tilt-card', !destacada && 'tilt-card--light', (amplia || destacada) && 'tarjeta-caso--amplia', destacada && 'caso-destacado']} data-tilt-card={amplia || destacada ? undefined : ''} id={amplia ? caso.id : undefined}>
   <div class="tarjeta-caso__chips">
     {caso.chips.map((chip) => <span class="tarjeta-caso__chip">{chip}</span>)}
   </div>
@@ -23,5 +26,12 @@ const { caso, amplia = false, nivel: Titulo = 'h3' } = Astro.props;
     <p class="tarjeta-caso__texto"><strong>{t.casoProblema}</strong> {caso.problema}</p>
     <p class="tarjeta-caso__texto"><strong>{t.casoSolucion}</strong> {caso.solucion}</p>
     {caso.resultado && <p class="tarjeta-caso__texto"><strong>{t.casoResultado}</strong> {caso.resultado}</p>}
+    {caso.metricas && caso.metricas.length > 0 && (
+      <ul class="tarjeta-caso__metricas">
+        {caso.metricas.map((m) => <li><strong>{m.valor}</strong> {m.texto}</li>)}
+      </ul>
+    )}
+    {caso.cierre && <p class="tarjeta-caso__texto">{caso.cierre}</p>}
   </div>
+  <slot />
 </article>

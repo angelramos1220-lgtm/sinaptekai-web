@@ -7,6 +7,7 @@
  *   node scripts/verificar.js --http                solo la parte de servidor (URLs, cabeceras, metas)
  *   node scripts/verificar.js --navegador           solo la parte de navegador
  *   node scripts/verificar.js --capturas [carpeta]  además guarda capturas de página completa a 375 y 1280 px
+ *   node scripts/verificar.js --anchos-captura 375,768,1280,1440   con --capturas: otros anchos
  *   node scripts/verificar.js --solo /casos         en el navegador, solo esa página
  *
  * Qué revisa:
@@ -53,14 +54,14 @@ const PORT = 9342;
 const DOMINIO = 'https://synaptekai.tech';
 const DOMINIO_PRUEBA = 'nuevo.synaptekai.tech';
 const WIDTHS = [375, 768, 1280, 1440];
-const WIDTHS_CAPTURA = [375, 1280];
+const WIDTHS_CAPTURA = opt('anchos-captura', '375,1280').split(',').map(Number);
 // Anchos extra para la cabecera: alrededor de los cortes de 1024 y 1240 px.
 const WIDTHS_CABECERA = [320, 375, 768, 1023, 1024, 1100, 1239, 1240, 1280, 1440];
 
 // Páginas del sitio. "servicio": lleva Service + FAQPage. "interna": lleva BreadcrumbList.
 const SERVICIOS = ['asistentes-whatsapp', 'paginas-web', 'visibilidad-google-ia', 'socio-tecnologico', 'automatizacion', 'complementarios'];
 const PAGINAS = [
-  { ruta: '/', nombre: 'portada', md: '/index.md' },
+  { ruta: '/', nombre: 'portada', md: '/index.md', faq: true },
   // "automatizacion" no tiene un monto publicado: su dato Service va sin ofertas.
   ...SERVICIOS.map((s) => ({ ruta: '/servicios/' + s, nombre: 'servicio-' + s, servicio: true, interna: true, md: '/servicios/' + s + '.md', sinOfertas: s === 'automatizacion' })),
   { ruta: '/casos', nombre: 'casos', interna: true, md: '/casos.md' },
@@ -70,12 +71,19 @@ const PAGINAS = [
   { ruta: '/gracias', nombre: 'gracias', noindex: true },
 ];
 // Orígenes admitidos del evento contacto_whatsapp.
-const ORIGENES = ['header', 'hero', 'caso', 'contacto', 'diseno-web', 'flotante', 'footer', 'privacidad', 'terminos',
+const ORIGENES = ['header', 'hero', 'caso', 'contacto', 'diseno-web',
+  // Portada y páginas para hoteles.
+  'hero-hotel', 'hero-demo', 'caso-due', 'modulo-asistente', 'modulo-web', 'modulo-google', 'plan-asistente',
+  'plan-reservas-directas', 'plan-web', 'plan-google', 'faq', 'contacto-hotel', 'otros-negocios', 'flotante', 'footer', 'privacidad', 'terminos',
   'paquete-asistente', 'paquete-360', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'redes', 'videos', 'inventario',
   'servicio-asistentes', 'servicio-web', 'servicio-visibilidad', 'servicio-socio', 'servicio-automatizacion',
   'servicio-complementarios', 'casos', 'precios', 'gracias-checklist'];
 // Lo que no puede aparecer en ningún texto del sitio.
-const PROHIBIDO = [/hostal/i, /[óo]ptica caballero/i, /visual lents/i, /US\$|USD|d[óo]lares/];
+// Palabras completas: "lujo" no debe saltar con "flujo". Sin \b junto a letras acentuadas
+// (en JavaScript \b no las considera letras): se delimita con (?<!\p{L}) y (?!\p{L}).
+const PALABRA = (p) => new RegExp('(?<!\\p{L})' + p + '(?!\\p{L})', 'iu');
+const PROHIBIDO = [PALABRA('hostal(?:es)?'), PALABRA('boutiques?'), PALABRA('lujos?'), /[óo]ptica caballero/i, /visual lents/i, /US\$|USD|d[óo]lares/,
+  /primeros lugares/i, /confirma la reserva/i, /\d+\s?%[^.]{0,40}comisi[óo]n|comisi[óo]n[^.]{0,40}\d+\s?%/i];
 
 // Las direcciones de n8n salen de src/data/negocio.ts. Todo lo que vaya hacia ellas se
 // responde aquí mismo. Si no se pueden leer, no se ejecuta nada: mejor no probar que
@@ -169,7 +177,7 @@ async function verificarServidor() {
       if (ld.invalidos) problemas.push(ld.invalidos + ' JSON-LD inválido');
       if (!ld.tipos.some((x) => /ProfessionalService|Organization/.test(x))) problemas.push('falta JSON-LD del negocio');
       if (p.servicio && !ld.tipos.includes('Service')) problemas.push('falta JSON-LD Service');
-      if (p.servicio && !ld.tipos.includes('FAQPage')) problemas.push('falta JSON-LD FAQPage');
+      if ((p.servicio || p.faq) && !ld.tipos.includes('FAQPage')) problemas.push('falta JSON-LD FAQPage');
       if (p.interna && !ld.tipos.includes('BreadcrumbList')) problemas.push('falta JSON-LD BreadcrumbList');
       if (p.servicio && !p.sinOfertas && !/"priceCurrency":"PEN"/.test(html)) problemas.push('Service sin ofertas en PEN');
       if (/"priceCurrency":"(?!PEN)/.test(html)) problemas.push('hay una oferta en otra moneda');
@@ -523,7 +531,7 @@ async function verificarNavegador() {
       const estado = () => evalJs('({ host: location.hostname, activo: window.__ga4Activo, scripts: Array.from(document.querySelectorAll(\'script[src*="googletagmanager"]\')).map((s) => s.src), franja: document.querySelector(".franja-prueba").getBoundingClientRect().height, cola: JSON.stringify(Array.from(window.dataLayer || []).map((x) => Array.from(x)).filter((x) => x[0] !== "js")) })');
       const pidio = () => pedidas.filter((u) => u.startsWith(urlGtag)).length;
       const soloConfig = JSON.stringify([['config', GA4]]);
-      const conEvento = JSON.stringify([['config', GA4], ['event', 'contacto_whatsapp', { origen: 'hero', pagina: '/' }]]);
+      const conEvento = JSON.stringify([['config', GA4], ['event', 'contacto_whatsapp', { origen: 'hero-hotel', pagina: '/' }]]);
 
       // 1. Recién cargada, sin tocar nada.
       await cargar('/', 1280, Object.assign({ espera: 250 }, o));
@@ -533,7 +541,7 @@ async function verificarNavegador() {
       // 2. Un clic en WhatsApp antes de que la librería cargue: el evento espera en la cola.
       await evalJs(`(() => {
         window.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('a'); if (x) e.preventDefault(); }, true);
-        const marca = document.querySelector('#inicio [data-origen="hero"]');
+        const marca = document.querySelector('#inicio [data-origen="hero-hotel"]');
         const enlace = marca.matches('a') ? marca : marca.querySelector('a[href*="wa.me"]');
         enlace.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       })()`);
@@ -815,12 +823,12 @@ async function verificarNavegador() {
           for (const k of Object.keys(datos)) f.elements[k].value = datos[k];
           f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         };
-        enviar('form-contacto', { nombre: 'Ana', negocio: 'Bodega Ana', mensaje: 'Quiero un asistente' });
+        enviar('form-contacto', { nombre: 'Ana', negocio: 'Hotel Ana', ciudad: 'Cusco', mensaje: 'Quiero un asistente' });
         enviar('form-comentarios', { fbNombre: '', fbComentario: 'Muy clara la web' });
         return { abiertas, eventos };
       })()`);
-      ok(formularios.abiertas[0] === 'https://wa.me/51939584377?text=Hola, soy Ana de Bodega Ana. Quiero un asistente' && formularios.eventos.length === 1 && formularios.eventos[0] === 'contacto_whatsapp {"origen":"contacto","pagina":"/"}',
-        'formulario de Contacto: abre WhatsApp con el mensaje armado y registra contacto_whatsapp (origen contacto)', JSON.stringify(formularios));
+      ok(formularios.abiertas[0] === 'https://wa.me/51939584377?text=Hola, soy Ana de Hotel Ana, en Cusco. Quiero un asistente' && formularios.eventos.length === 1 && formularios.eventos[0] === 'contacto_whatsapp {"origen":"contacto-hotel","pagina":"/"}',
+        'formulario de Contacto: abre WhatsApp con nombre, hotel, ciudad y mensaje, y registra contacto_whatsapp (origen contacto-hotel)', JSON.stringify(formularios));
       ok(formularios.abiertas[1] === 'https://wa.me/51939584377?text=Comentario de un visitante de la web: Muy clara la web',
         'formulario de Comentarios: abre WhatsApp con el comentario (' + (formularios.abiertas[1] || '').split('text=')[1] + ')', JSON.stringify(formularios.abiertas));
 

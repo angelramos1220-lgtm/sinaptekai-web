@@ -87,3 +87,14 @@ export const masServicios: MasServicio[] = [
     },
   },
 ];
+
+/**
+ * Rescate y migración de web y dominio (parte de Socio Tecnológico). Va solo, junto a los
+ * planes web, en la portada y en /otros-negocios. Mismos textos que la tarjeta de Socio.
+ */
+export const rescateWeb = {
+  nombre: 'Rescate y migración de web y dominio',
+  precio: `Desde ${soles(m.socioTecnologico.rescateMigracion)}`,
+  notaPago: 'Pago único',
+  texto: 'Rescatamos tu web y tu dominio si están en manos de terceros.',
+} as const;

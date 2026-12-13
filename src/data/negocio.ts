@@ -6,8 +6,8 @@ export const negocio = {
   url: 'https://synaptekai.tech',
   lema: 'Automatizamos negocios. Impulsamos resultados.',
   /** Título y descripción de la portada (Google, redes, datos estructurados, llms.txt). */
-  titulo: 'SynaptekAI | Automatización e IA para Negocios en Perú',
-  descripcion: 'Agentes de IA por WhatsApp, páginas web a medida y visibilidad en Google para negocios en todo el Perú. Desde Arequipa, con implementación 100% remota.',
+  titulo: 'SynaptekAI | Reservas directas por WhatsApp para hoteles en Perú',
+  descripcion: 'Asistente de reservas por WhatsApp, web propia y presencia en Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva. Implementación 100% remota.',
   correo: 'synaptekai92@gmail.com',
   whatsapp: {
     /** Formato wa.me: código de país + número, sin signos. */

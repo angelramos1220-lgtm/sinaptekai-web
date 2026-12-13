@@ -363,3 +363,154 @@ planes de Diseño Web con lo que incluye cada uno y los datos de contacto comple
 `robots.txt` no cambia (conserva `Content-Signal`). `sitemap.xml` pasa de 4 a 12
 direcciones: suma las 6 páginas de servicio, `/casos` y `/precios`, y lista `/bot` en vez
 de `/bot.html` (las dos siguen respondiendo).
+
+---
+
+# Reposicionamiento para hoteles (diciembre de 2026) — pendiente de revisión
+
+Plan y decisiones: `docs/plan-hoteles.md`. Columna **Fuente**:
+
+- **Brief**: texto tal cual del brief del 13/12/2026 (o del mensaje con el que aprobaste el plan).
+- **Brief (aprobado)**: el brief lo marca como ya aprobado.
+- **Reutilizado**: frase que ya está publicada; solo cambia de lugar. Se dice de dónde sale.
+- **Nuevo**: lo redacté yo. Es lo que más conviene revisar.
+
+Los montos no están escritos en ningún texto: salen de `src/data/precios.ts` (`hotel` para
+los planes de hotel; lo demás, como antes).
+
+## Fase 1 — Portada para hoteles
+
+### Meta (Google, redes, datos estructurados, `llms.txt`)
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `SynaptekAI \| Reservas directas por WhatsApp para hoteles en Perú` | `<title>` de la portada | Brief |
+| `Asistente de reservas por WhatsApp, web propia y presencia en Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva. Implementación 100% remota.` | Descripción de la portada y del negocio (JSON-LD) | Brief |
+| `SynaptekAI — Reservas directas para hoteles y hospedajes` | Título de `/index.md` | **Nuevo** (sigue el patrón del anterior, "SynaptekAI — Agentes de IA para negocios") |
+
+### Hero
+
+| Texto | Fuente |
+| --- | --- |
+| `Para hoteles y hospedajes` (etiqueta) | Brief |
+| `Convierte cada consulta de WhatsApp en una reserva directa, a cualquier hora` (H1; "una reserva directa, a cualquier hora" va con el degradado) | Brief |
+| `Asistente de reservas por WhatsApp, página web propia y presencia en Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva y con tu recepción siempre al mando.` | Brief |
+| `Responde en segundos, de día y de noche` · `Cuota fija, sin comisión por reserva` · `Tu equipo toma el control cuando quiere` | Brief. Ver la nota sobre "en segundos" al final |
+| Botón `Ver el caso de Due Hotel` → `/casos#due-hotel` | Brief |
+| Botón `Escríbenos por WhatsApp`, mensaje `Hola, tengo un hotel/hospedaje y quiero más reservas directas` | Brief (botón reutilizado) |
+| `Pruébalo tú mismo por WhatsApp` (solo si `DEMO_WHATSAPP` tiene un número; hoy no se ve) | Brief |
+| Diagrama: `Huésped escribe por WhatsApp` → `Asistente de reservas` → `Cotiza con tus tarifas`, `Registra la solicitud`, `Avisa a recepción` | Brief |
+
+El mismo mensaje de WhatsApp del hero lo usan también el botón de las preguntas frecuentes
+y el botón grande de Contacto.
+
+### El problema
+
+| Texto | Fuente |
+| --- | --- |
+| `El problema` (etiqueta) | **Nuevo** |
+| `Lo que le pasa a casi todo hotel con WhatsApp` y las 4 tarjetas | Brief |
+
+### El sistema (ancla `#servicios`)
+
+| Texto | Fuente |
+| --- | --- |
+| `El sistema` (etiqueta) | **Nuevo** |
+| `Un solo sistema para recibir reservas directas` · `Tres piezas que trabajan juntas. Puedes empezar por una.` | Brief |
+| `Asistente de reservas por WhatsApp` + chip `En tu mismo número` y sus 9 viñetas | Brief ("(en tu mismo número)" pasa a chip) |
+| `Página web del hotel` y sus 4 viñetas | Brief |
+| `Google: Maps, búsquedas y anuncios` y sus 4 viñetas | Brief |
+| `Al terminar la estadía, le pide al huésped su reseña en Google.` · `Registra cómo te conoció cada huésped.` | Brief. Hoy no se ven: sus banderas están en `false` |
+
+### Caso Due Hotel (ancla `#casos`)
+
+| Texto | Fuente |
+| --- | --- |
+| `Caso de éxito` (etiqueta) | Brief (nombre del menú nuevo) |
+| `Así funciona en un hotel real` (título) | **Nuevo** |
+| Chips `Hotel corporativo` · `Trujillo` · `Asistente + web + Google` | Brief |
+| Problema | Brief (aprobado), igual que el publicado |
+| Solución: `Sofía, su asistente de reservas en el mismo WhatsApp del hotel, informa, cotiza y deja cada solicitud registrada con aviso a recepción. Después llegaron su web nueva, conectada con Sofía, y su presencia en Google: Perfil de Empresa, Analytics y campañas de búsqueda.` | Brief (aprobado por el cliente). **Reemplaza en todo el sitio** a la solución publicada hasta hoy |
+| Resultado | Brief (aprobado), igual que el publicado |
+| `Cliente desde agosto de 2026: hoy también llevamos su web y su presencia en Google.` | Brief (aprobado) |
+| Cifras de `METRICAS_DUE_HOTEL` | Hoy `null`: no se ve nada |
+| `Ver el caso completo →` | Reutilizado: enlace "En uso en" de las páginas de servicio |
+| `¿Quieres ser el próximo caso de éxito?` + `Escríbenos por WhatsApp` | Reutilizado: cierre de la sección de casos actual (mismo mensaje de WhatsApp) |
+
+Los chips y la solución nuevos también se ven ya en `/casos` y en "En uso en" de las
+páginas de servicio, porque salen del mismo dato.
+
+### Con y sin
+
+| Texto | Fuente |
+| --- | --- |
+| `Con y sin` (etiqueta) | Brief (nombre de la sección) |
+| `Lo que cambia en la atención de tu hotel` (título) | **Nuevo** |
+| Tabla: `Sin sistema` / `Con SynaptekAI` y sus 5 filas | Brief |
+
+### Cómo funciona
+
+| Texto | Fuente |
+| --- | --- |
+| `En funcionamiento en una semana` | Brief |
+| Pasos 01 a 03 | Brief |
+| Paso 04: `Durante el primer mes revisamos contigo sus conversaciones reales y ajustamos respuestas y reglas cada semana. La primera semana es de prueba, sin costo: si no te sirve, no seguimos.` | Brief (aprobado) |
+| `Día 1` · `Días 2-3` · `Días 4-5` · `Desde el día 6` | Reutilizado (decisión 4) |
+
+### Planes para hoteles (ancla `#paquetes`)
+
+| Texto | Fuente |
+| --- | --- |
+| `Planes` (etiqueta) | **Nuevo** |
+| `Planes para hoteles` | Brief |
+| `Asistente de reservas` · `Desde S/800` · `Instalación · S/100/mes` + 8 viñetas del módulo 1 (sin la de clientes frecuentes) | Brief |
+| `Reservas Directas` (insignia `Recomendado`) · `Desde S/900` · `Instalación · S/120/mes` · `Todo lo del Asistente de reservas.` + la viñeta de clientes frecuentes + `Reporte mensual con datos reales.` | Brief (`Recomendado`, reutilizado) |
+| `Web del hotel` · `S/900 – S/1,500` · `Pago único · Mantenimiento opcional: S/80–120/mes` + viñetas del módulo 2 + `El hosting y el dominio se pagan directo al proveedor, a nombre de tu hotel.` | Brief |
+| `Google para hoteles` · `Desde S/500` · `Instalación · S/80/mes` + viñetas del módulo 3 + `Las tarjetas QR/NFC y la gestión de Google Ads se cotizan aparte. La pauta la pagas directo a Google.` | Brief |
+| `Si tomas el sistema completo (asistente + web + Google), coordinamos un precio personalizado.` | Brief |
+| Botón `Quiero este plan` | **Nuevo** (sigue a "Quiero este paquete") |
+| Mensaje de WhatsApp del botón: `Hola, quiero el plan "{nombre del plan}" para mi hotel` | **Nuevo** (sigue a `Hola, quiero el paquete "{nombre}"`) |
+
+### Páginas web y tiendas online para cualquier negocio (ancla `#diseno-web`)
+
+| Texto | Fuente |
+| --- | --- |
+| `Para cualquier negocio` (etiqueta) | **Nuevo** |
+| `Páginas web y tiendas online para cualquier negocio` · `Ver todos los servicios para otros negocios →` | Tu mensaje de aprobación del plan |
+| Bajada, 4 planes, nota de mantenimiento, banner "Renueva tu Página Web", botón `Escríbenos por WhatsApp` (mensaje de cotización web) | Reutilizado: sección Diseño Web actual |
+| `Rescate y migración de web y dominio` · `Desde S/350 · Pago único` · `Rescatamos tu web y tu dominio si están en manos de terceros.` | Reutilizado: tarjeta y página de Socio Tecnológico |
+
+### Preguntas frecuentes
+
+| Texto | Fuente |
+| --- | --- |
+| `Preguntas frecuentes` | Reutilizado (título de las páginas de servicio) |
+| Las 8 preguntas y respuestas | Brief. La de "¿Trabajan fuera de Arequipa?", Brief (aprobado) |
+| `¿Tienes otra pregunta?` + `Escríbenos por WhatsApp` | **Nuevo** (el botón, reutilizado) |
+
+### Contacto
+
+| Texto | Fuente |
+| --- | --- |
+| `¿Cuántas consultas de tu hotel se quedan sin respuesta esta noche?` | Brief |
+| `Agenda una consulta gratuita y te mostramos cómo tu asistente de reservas puede trabajar para tu hotel desde la primera semana.` | **Nuevo** (adapta la bajada actual: "…cómo un agente de IA puede trabajar para ti desde la primera semana") |
+| Campos `Nombre`, `Hotel u hospedaje`, `Ciudad`, `¿Qué te gustaría mejorar?` | Brief |
+| Mensaje que arma el formulario: `Hola, soy {nombre} de {hotel}, en {ciudad}. {mensaje}` | **Nuevo** (el actual era `Hola, soy {nombre} de {negocio}. {mensaje}`) |
+| Si el visitante no escribe mensaje: `Quiero más reservas directas para mi hotel.` | **Nuevo** |
+
+### Sin cambios
+
+Recurso gratuito (checklist) y su popup, Comentarios, cabecera, footer y chat. La
+cabecera, el footer y el chat cambian en la Fase 2.
+
+### Sale de la portada
+
+Las 6 tarjetas de Servicios y su línea de complementarios, la lista de rubros, los
+paquetes Asistente Virtual y Crecimiento 360° con su comparativa, Más servicios,
+Servicios complementarios y los casos Aquamatic y Oral Dent. Paquetes, comparativa, Más
+servicios y Aquamatic pasan a `/otros-negocios` en la Fase 2.
+
+### Para confirmar
+
+- **"Responde en segundos" / "Respuesta en segundos"** (hero y tabla "Con y sin"): vienen
+  del brief y no dan una cifra, pero son una promesa de tiempo. Confírmalas.

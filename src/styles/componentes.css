@@ -319,3 +319,101 @@ html.sitio-prueba .franja-prueba { display: block; background: #F59E0B; color: #
 .servicio-vermas--solo { margin-top: auto; }
 .servicio-vermas:hover { color: var(--teal); }
 .servicio-vermas:focus-visible { outline: 2px solid var(--violeta); outline-offset: 3px; border-radius: 4px; }
+
+/* --- Cifras de un caso (src/data/banderas.ts) ------------------------------ */
+.tarjeta-caso__metricas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.tarjeta-caso__metricas li { flex: 1 1 160px; padding: 12px 14px; border-radius: 12px; background: #EEF2FF; font-size: 14px; line-height: 1.45; color: var(--tinta-suave); }
+.tarjeta-caso__metricas strong { display: block; font-family: var(--fuente-titulos); font-size: 22px; font-weight: 700; color: var(--indigo-oscuro); }
+
+/* ==========================================================================
+   Portada para hoteles: secciones nuevas (src/components/portada/).
+   Las secciones portadas del sitio anterior conservan sus estilos en línea.
+   ========================================================================== */
+.portada-seccion { position: relative; overflow: hidden; padding: var(--seccion-arriba) var(--margen-lateral) 120px; box-sizing: border-box; background: var(--fondo); color: var(--texto); }
+.portada-seccion--clara { background: var(--superficie-clara); color: var(--tinta); }
+.portada-seccion--profunda { background: var(--fondo-profundo); }
+.portada-seccion--borde { border-top: 1px solid var(--borde); }
+.portada-seccion > .contenedor { position: relative; display: flex; flex-direction: column; gap: 48px; }
+/* Secciones de contenido angosto: el título alinea con el contenido. */
+.portada-seccion--estrecha > .contenedor { max-width: 1000px; }
+.portada-seccion--clara .enlace { color: var(--indigo); }
+.portada-seccion--clara .enlace:hover { color: var(--indigo-oscuro); }
+.portada-encabezado { max-width: 720px; display: flex; flex-direction: column; gap: 12px; }
+.portada-etiqueta { color: var(--cian); font-weight: 700; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; }
+.portada-seccion--clara .portada-etiqueta { color: var(--indigo); }
+.portada-titulo { margin: 0; font-family: var(--fuente-titulos); font-size: clamp(28px, 1.6vw + 22px, 38px); font-weight: 700; letter-spacing: -1px; line-height: 1.15; text-wrap: balance; }
+.portada-bajada { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-tenue); text-wrap: pretty; }
+.portada-seccion--clara .portada-bajada { color: var(--tinta-suave); }
+.portada-nota { margin: 0; font-size: 13px; line-height: 1.6; color: var(--texto-tenue); }
+.portada-seccion--clara .portada-nota { color: var(--tinta-suave); }
+.portada-cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.portada-cierre__texto { margin: 0; font-family: var(--fuente-titulos); font-size: 22px; font-weight: 700; }
+
+/* El problema: 4 tarjetas claras. */
+.tarjeta-problema { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--radio-tarjeta); background: #fff; border: 1px solid #E2E8F0; box-sizing: border-box; }
+.tarjeta-problema__numero { width: 36px; height: 36px; border-radius: 10px; background: #EEF2FF; color: var(--indigo); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.tarjeta-problema__titulo { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35; color: var(--tinta); }
+.tarjeta-problema__texto { margin: 0; font-size: 15px; line-height: 1.6; color: var(--tinta-suave); }
+
+/* El sistema: el módulo 1 a todo el ancho (viñetas en 2 columnas) y los otros dos debajo. */
+.sistema-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--separacion-grilla); }
+.tarjeta-modulo { border-radius: var(--radio-tarjeta); padding: 32px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; --hover-glow: rgba(99, 102, 241, 0.22); }
+.tarjeta-modulo--principal { grid-column: 1 / -1; }
+.tarjeta-modulo__cabeza { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tarjeta-modulo__numero { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--indigo), var(--teal)); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tarjeta-modulo__nombre { margin: 0; font-family: var(--fuente-titulos); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.tarjeta-modulo__detalle { display: inline-flex; border: 1px solid rgba(6, 182, 212, 0.35); color: var(--cian-claro); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.tarjeta-modulo .vinetas { --vineta: var(--cian); --vineta-suave: rgba(6, 182, 212, 0.16); --vinetas-separacion: 10px; }
+.tarjeta-modulo .vineta__texto { font-size: 15px; }
+/* Módulo 1: viñetas en dos columnas que se leen de arriba abajo. */
+@media (min-width: 1024px) {
+  .tarjeta-modulo--principal .vinetas { display: block; columns: 2; column-gap: 48px; }
+  .tarjeta-modulo--principal .vineta { break-inside: avoid; margin-bottom: 12px; }
+}
+@media (max-width: 1023px) { .sistema-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Caso destacado y enlace al caso completo. */
+.caso-destacado { background: #fff; border: 1px solid #E2E8F0; }
+.caso-destacado .enlace { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Con y sin: tabla de dos columnas. */
+.con-sin { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); overflow: hidden; background: rgba(15, 23, 42, 0.6); }
+.con-sin th, .con-sin td { padding: 18px 24px; text-align: left; vertical-align: top; font-size: 16px; line-height: 1.5; border-top: 1px solid var(--borde); width: 50%; }
+.con-sin thead th { border-top: none; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; background: rgba(255, 255, 255, 0.04); }
+.con-sin thead th:first-child { color: var(--texto-tenue); }
+.con-sin thead th:last-child { color: var(--cian); }
+.con-sin td:first-child { color: var(--texto-tenue); }
+.con-sin td:last-child { color: var(--texto); font-weight: 700; background: rgba(6, 182, 212, 0.05); }
+.con-sin__marca { display: inline-block; width: 18px; margin-right: 8px; font-weight: 800; }
+.con-sin td:first-child .con-sin__marca { color: var(--texto-apagado); }
+.con-sin td:last-child .con-sin__marca { color: var(--cian); }
+@media (max-width: 767px) {
+  .con-sin th, .con-sin td { padding: 14px 12px; font-size: 14px; }
+  .con-sin__marca { display: none; }
+}
+
+/* Planes para hoteles: 2 × 2. */
+.planes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--separacion-grilla); }
+.tarjeta-paquete__nota-plan { margin: 0; font-size: 12px; line-height: 1.5; color: var(--texto-tenue); }
+@media (max-width: 767px) { .planes-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Páginas web para cualquier negocio (versión compacta de la portada). */
+.web-compacta { padding-bottom: 96px; }
+.rescate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 20px 24px; border: 1px solid var(--borde); border-radius: 16px; background: rgba(15, 23, 42, 0.6); }
+.rescate__nombre { margin: 0; font-family: var(--fuente-titulos); font-size: 17px; font-weight: 700; color: var(--texto); }
+.rescate__precio { font-weight: 800; color: var(--texto); }
+.rescate__texto { margin: 0; flex-basis: 100%; font-size: 14px; line-height: 1.6; color: var(--texto-tenue); }
+
+/* Preguntas frecuentes sobre fondo claro. */
+.portada-seccion--clara .faq__item { background: #fff; border-color: #E2E8F0; }
+.portada-seccion--clara .faq__item[open] { border-color: rgba(79, 70, 229, 0.4); }
+.portada-seccion--clara .faq__pregunta { color: var(--tinta); }
+.portada-seccion--clara .faq__pregunta::after { color: var(--indigo); }
+.portada-seccion--clara .faq__respuesta { color: var(--tinta-suave); }
+
+
+@media (max-width: 767px) {
+  .portada-seccion { padding-top: 72px; padding-bottom: 88px; }
+  .tarjeta-modulo { padding: 24px; }
+  .tarjeta-problema { padding: 24px; }
+}
