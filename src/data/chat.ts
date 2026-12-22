@@ -96,7 +96,7 @@ export const serviciosChat: ServicioChat[] = [
     grupo: 'otros',
     nombre: servicioPorId('automatizacion').titulo,
     desc: 'Asistente virtual por WhatsApp y automatización: conectamos tus herramientas para que las tareas repetitivas —reportes, seguimientos, alertas— corran solas.',
-    precio: desde(precios.paquetes.asistenteVirtual),
+    precio: `Asistente virtual: desde ${soles(precios.paquetes.asistenteVirtual.instalacion)} + ${porMes(precios.paquetes.asistenteVirtual.mensual)} · Automatización: según el proceso`,
     kws: ['automatiz', 'proceso', 'flujo', 'n8n', 'integra', 'citas', 'agenda', 'calendar', 'asistente virtual'],
   },
 ];

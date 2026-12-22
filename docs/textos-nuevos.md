@@ -555,7 +555,7 @@ portada (reutilizado).
 Preguntas frecuentes:
 
 - **Asistente:** cinco de la portada (reemplaza, mismo número, sistema de reservas, inventar precios, Booking/Airbnb). Brief.
-- **Página web:** de la portada solo aplica "¿Trabajan fuera de Arequipa?". Se suman dos ya publicadas en la página de Páginas Web anterior, tal cual: "¿A nombre de quién quedan el dominio y el hosting?" y "¿La web queda preparada para Google?". Reutilizado. **Revísalo**: la primera dice "a nombre de tu negocio".
+- **Página web:** de la portada solo aplica "¿Trabajan fuera de Arequipa?". Se suman dos ya publicadas en la página de Páginas Web anterior, tal cual: "¿A nombre de quién quedan el dominio y el hosting?" y "¿La web queda preparada para Google?". Reutilizado; en la primera, "a nombre de tu negocio" pasa a "a nombre de tu hotel" (ajuste de Arturo, 22/12/2026).
 - **Google:** "¿Trabajan fuera de Arequipa?" más tres ya publicadas en la página de Visibilidad anterior, tal cual: "¿Cómo consiguen más reseñas?", "¿La publicidad en Google está incluida?" y "¿Cómo sé si está funcionando?". Reutilizado.
 
 ### Conversación de ejemplo (`/hoteles/asistente-whatsapp`)
@@ -613,7 +613,7 @@ Salen las notas de videos, boletas y SUNAT.
 | `Asistente de reservas` · `Página web del hotel` · `Google para hoteles` · `Otro tipo de negocio` | Brief / plan |
 | `¿Qué servicio te interesa para tu negocio?` (al pulsar "Otro tipo de negocio") · `← Para hoteles` (volver) | **Nuevo** |
 | Descripción de "Asistente virtual y automatización": `Asistente virtual por WhatsApp y automatización: conectamos tus herramientas para que las tareas repetitivas —reportes, seguimientos, alertas— corran solas.` | **Nuevo** el comienzo; el resto es la descripción publicada |
-| Precio de "Asistente virtual y automatización": `Desde S/800 instalación + S/100/mes` (el del paquete Asistente Virtual; antes, "Depende del proceso") | **Revísalo** |
+| Precio de "Asistente virtual y automatización": `Asistente virtual: desde S/800 + S/100/mes · Automatización: según el proceso` | Ajuste de Arturo (22/12/2026) |
 
 Ids que envía al webhook: los mismos de siempre (`asistentes`, `web`, `visibilidad`, `socio`,
 `automatizacion`). `redes`, `videos` e `inventario` dejan de enviarse. No hay ids nuevos.
@@ -633,7 +633,7 @@ rubros y las 6 páginas `/servicios/…` (ahora 301).
 
 ## Fase 3 — SEO, IA, medición y limpieza
 
-### Imagen para redes (`public/assets/og-image.jpg`) — **para aprobar** (decisión 7)
+### Imagen para redes (`public/assets/og-image.jpg`) — aprobada el 22/12/2026 (decisión 7)
 
 Reemplaza a la anterior, que decía "Automatización e inteligencia artificial para tu negocio"
 y nombraba redes, inventario y boletas. Sin el nombre ni el logo de Due Hotel. Se genera con

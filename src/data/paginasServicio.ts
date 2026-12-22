@@ -86,7 +86,7 @@ const ofertasDe = (p: PlanHotel, descripcion: string): Oferta[] =>
 const previas = {
   dominio: {
     pregunta: '¿A nombre de quién quedan el dominio y el hosting?',
-    respuesta: 'A nombre de tu negocio. Nosotros los configuramos y gestionamos, y se pagan directo al proveedor: son tuyos de verdad, aunque mañana cambies de proveedor.',
+    respuesta: 'A nombre de tu hotel. Nosotros los configuramos y gestionamos, y se pagan directo al proveedor: son tuyos de verdad, aunque mañana cambies de proveedor.',
   },
   googleWeb: {
     pregunta: '¿La web queda preparada para Google?',
