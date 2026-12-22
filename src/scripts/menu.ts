@@ -1,12 +1,12 @@
 // Menú del sitio.
 //
-// Escritorio: "Servicios" abre un submenú. Se abre con clic, con Enter o Espacio,
+// Escritorio: "Soluciones" abre un submenú (dos grupos: hoteles y cualquier negocio). Se abre con clic, con Enter o Espacio,
 // con la flecha abajo y al pasar el ratón; se cierra con Escape (y el foco vuelve al
 // botón), al salir con el ratón, al tabular fuera y con un clic en otra parte.
 //
 // Menos de 1024 px: menú hamburguesa. Al abrir, el foco va al primer elemento;
 // Escape lo cierra y devuelve el foco al botón; un clic fuera lo cierra; elegir un
-// enlace lo cierra. Dentro, "Servicios" se expande y se contrae.
+// enlace lo cierra. Dentro, "Soluciones" se expande y se contrae.
 
 function iniciarSubmenu(): void {
   const cont = document.querySelector<HTMLElement>('[data-menu-servicios]');
@@ -81,7 +81,7 @@ function iniciarHamburguesa(): void {
     if (abierto) panel.querySelector<HTMLElement>('button, a')?.focus();
   });
 
-  // "Servicios" dentro del panel: se expande y se contrae.
+  // "Soluciones" dentro del panel: se expande y se contrae.
   const botonServicios = panel.querySelector<HTMLButtonElement>('.panel-servicios__boton');
   const listaServicios = document.getElementById('panel-servicios');
   if (botonServicios && listaServicios) {

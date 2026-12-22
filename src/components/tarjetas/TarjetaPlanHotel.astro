@@ -1,0 +1,33 @@
+---
+// Tarjeta de un plan para hoteles. Usa los estilos de la tarjeta de paquete.
+// Datos: src/data/hoteles.ts (los montos salen de src/data/precios.ts → hotel).
+import type { PlanHotel } from '../../data/hoteles';
+import { planesHotel, mensajePlanHotel } from '../../data/hoteles';
+import { waLink } from '../../lib/whatsapp';
+import Vinetas from '../Vinetas.astro';
+
+interface Props {
+  plan: PlanHotel;
+  nivel?: 'h2' | 'h3';
+}
+const { plan, nivel: Titulo = 'h3' } = Astro.props;
+const fondo = plan.destacado ? 'rgba(30,27,58,0.85)' : 'rgba(15,23,42,0.78)';
+const resplandor = plan.destacado ? 'rgba(251,191,36,0.18)' : 'rgba(34,211,238,0.18)';
+---
+
+<div
+  class:list={['tilt-card', 'tarjeta-paquete', plan.destacado && 'tilt-card--featured']}
+  data-tilt-card
+  id={`plan-${plan.id}`}
+  style={`--hover-glow: ${resplandor}; --card-fill: ${fondo};`}
+>
+  {plan.insignia && <span class="tarjeta-paquete__insignia">{plan.insignia}</span>}
+  <Titulo class="tarjeta-paquete__nombre">{plan.nombre}</Titulo>
+  <div class="tarjeta-paquete__precio">
+    <span class="tarjeta-paquete__monto">{plan.monto}</span>
+    <span class="tarjeta-paquete__nota">{plan.nota}</span>
+  </div>
+  <Vinetas items={plan.vinetas} />
+  {plan.notaPlan && <p class="tarjeta-paquete__nota-plan">{plan.notaPlan}</p>}
+  <a class="boton-tarjeta hv-brillo fc-blanco" href={waLink(mensajePlanHotel(plan))} target="_blank" data-origen={plan.origen}>{planesHotel.boton}</a>
+</div>

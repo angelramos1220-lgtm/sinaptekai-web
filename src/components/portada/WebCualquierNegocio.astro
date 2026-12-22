@@ -1,0 +1,48 @@
+---
+// "Páginas web y tiendas online para cualquier negocio": versión compacta de Diseño Web,
+// con el ancla #diseno-web. Mismos textos y precios que /otros-negocios y /precios:
+// los 4 planes, "Renueva tu Página Web" y el rescate y migración de web y dominio.
+// En el teléfono (menos de 768 px) va como lista compacta: nombre, precio y "Ver más →".
+import Encabezado from './Encabezado.astro';
+import TarjetaPlanWeb from '../tarjetas/TarjetaPlanWeb.astro';
+import BannerRenueva from '../tarjetas/BannerRenueva.astro';
+import { planesWeb, notaMantenimiento, renuevaWeb } from '../../data/planesWeb';
+import { rescateWeb as rescate } from '../../data/masServicios';
+import { textos as t } from '../../data/textos';
+import { waLink } from '../../lib/whatsapp';
+import ListaPrecios from '../pagina/ListaPrecios.astro';
+
+const enlaceWeb = { href: '/otros-negocios#paginas-web' };
+const filasMovil = [
+  ...planesWeb.map((plan) => ({ concepto: plan.nombre, monto: plan.precio, enlace: enlaceWeb })),
+  { concepto: renuevaWeb.nombre, detalle: renuevaWeb.insignia, monto: renuevaWeb.precio, enlace: enlaceWeb },
+  { concepto: rescate.nombre, monto: `${rescate.precio} · ${rescate.notaPago}`, enlace: { href: '/otros-negocios#socio-tecnologico' } },
+];
+---
+
+<section id="diseno-web" class="portada-seccion portada-seccion--profunda web-compacta" data-screen-label="Páginas web para cualquier negocio">
+  <div class="contenedor">
+    <Encabezado etiqueta={t.webPortadaLabel} titulo={t.webPortadaTitulo} bajada={t.webSub} />
+    <div class="web-grid solo-escritorio" data-tilt-grid>
+      {planesWeb.map((plan) => <TarjetaPlanWeb plan={plan} />)}
+      <p class="web-nota">{notaMantenimiento}</p>
+      <BannerRenueva />
+    </div>
+    <div class="rescate solo-escritorio" data-fade="1">
+      <h3 class="rescate__nombre">{rescate.nombre}</h3>
+      <span class="rescate__precio">{rescate.precio} · {rescate.notaPago}</span>
+      <p class="rescate__texto">{rescate.texto}</p>
+    </div>
+    <div class="solo-movil pila pila--corta">
+      <ListaPrecios filas={filasMovil} />
+      <p class="portada-nota">{notaMantenimiento}</p>
+    </div>
+    <div data-fade="1" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 24px;">
+      <a class="hv-wa fc-cian" href={waLink(t.webWaMsg)} target="_blank" data-origen="diseno-web" style="display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#052E16; font-weight:700; font-size:15px; padding:14px 26px; border-radius:12px; min-height:48px; box-sizing:border-box;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#052E16; display:inline-block;"></span>
+        {t.webCtaBtn}
+      </a>
+      <a class="enlace" href="/otros-negocios" style="display:inline-flex; align-items:center; min-height:44px;">{t.webVerOtros}</a>
+    </div>
+  </div>
+</section>

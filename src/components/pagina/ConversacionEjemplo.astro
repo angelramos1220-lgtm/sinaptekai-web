@@ -1,0 +1,29 @@
+---
+// Conversación de ejemplo dibujada en HTML y CSS (sin imágenes ni JavaScript), con un hotel
+// ficticio y la etiqueta "Ejemplo" a la vista. Datos: src/data/conversacionEjemplo.ts.
+import { conversacionEjemplo as c } from '../../data/conversacionEjemplo';
+---
+
+<figure class="conversacion" data-fade="1" aria-labelledby="conversacion-titulo">
+  <div class="conversacion__marco">
+    <div class="conversacion__cabeza">
+      <span class="conversacion__avatar" aria-hidden="true">H</span>
+      <div class="conversacion__quien">
+        <span class="conversacion__hotel">{c.hotel}</span>
+        <span class="conversacion__estado">{c.estado}</span>
+      </div>
+      <span class="conversacion__ejemplo">{c.etiqueta}</span>
+    </div>
+    <ol class="conversacion__mensajes">
+      {c.mensajes.map((m) => (
+        <li class:list={['conversacion__mensaje', `conversacion__mensaje--${m.de}`]}>
+          <span class="solo-lectores">{c.quien[m.de]}: </span>{m.texto}
+          <span class="conversacion__hora" aria-hidden="true">{m.hora}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption class="conversacion__pie">
+    <strong id="conversacion-titulo">{c.etiqueta}: {c.titulo.charAt(0).toLowerCase() + c.titulo.slice(1)}.</strong> {c.aviso}
+  </figcaption>
+</figure>

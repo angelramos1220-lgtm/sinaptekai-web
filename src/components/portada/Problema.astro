@@ -1,0 +1,20 @@
+---
+// "El problema": 4 tarjetas. Datos: src/data/hoteles.ts.
+import Encabezado from './Encabezado.astro';
+import { problema } from '../../data/hoteles';
+---
+
+<section id="problema" class="portada-seccion portada-seccion--clara" data-screen-label="El problema">
+  <div class="contenedor">
+    <Encabezado etiqueta={problema.etiqueta} titulo={problema.titulo} />
+    <div class="rejilla rejilla--4">
+      {problema.tarjetas.map((t, i) => (
+        <article class="tarjeta-problema" data-fade="1">
+          <span class="tarjeta-problema__numero" aria-hidden="true">{i + 1}</span>
+          <h3 class="tarjeta-problema__titulo">{t.titulo}</h3>
+          <p class="tarjeta-problema__texto">{t.texto}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

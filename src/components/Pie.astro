@@ -1,29 +1,37 @@
 ---
-// Footer del sitio: marca, servicios, enlaces, contacto, redes y páginas legales.
-// Los enlaces salen de src/data/sitio.ts.
+// Footer del sitio: marca y lema, y las columnas Hoteles, Otros negocios, Enlaces,
+// Contacto (con las redes) y Legal. Los enlaces salen de src/data/sitio.ts.
 import { textos as t } from '../data/textos';
 import { textosPaginas as tp } from '../data/textosPaginas';
 import { negocio } from '../data/negocio';
-import { enlacesServicios, enlacesPie, enlacesLegales } from '../data/sitio';
+import { enlacesHoteles, enlacesOtros, enlacesPie, enlacesLegales } from '../data/sitio';
 import { waLink } from '../lib/whatsapp';
 import logo from '../assets/marca/logo.webp';
 
 const waHref = waLink(t.waMsg);
+// "Déjanos un comentario": el mismo mensaje con el que empezaba el formulario de comentarios
+// que tenía la portada; el visitante escribe el resto en WhatsApp. Lleva el ancla
+// #comentarios (la de aquella sección), así que /#comentarios sigue llegando aquí.
+const comentarioHref = waLink(`Comentario de ${t.feedbackAnonimo}: `);
 ---
 
 <footer class="pie" data-screen-label="Footer">
   <div class="pie__contenido">
     <div class="pie__columnas">
-      <div class="pie__columna">
+      <div class="pie__columna pie__columna--marca">
         <div class="pie__marca">
           <img src={logo.src} alt={negocio.nombre} width={logo.width} height={logo.height} loading="lazy" decoding="async">
           <span class="pie__nombre">Synaptek<span>AI</span></span>
         </div>
         <p class="pie__lema">{negocio.lema}</p>
       </div>
-      <nav class="pie__columna" aria-label={tp.pieServicios}>
-        <span class="pie__titulo">{tp.pieServicios}</span>
-        {enlacesServicios.map((e) => <a href={e.href}>{e.texto}</a>)}
+      <nav class="pie__columna" aria-label={tp.pieHoteles}>
+        <span class="pie__titulo">{tp.pieHoteles}</span>
+        {enlacesHoteles.map((e) => <a href={e.href}>{e.texto}</a>)}
+      </nav>
+      <nav class="pie__columna" aria-label={tp.pieOtros}>
+        <span class="pie__titulo">{tp.pieOtros}</span>
+        {enlacesOtros.map((e) => <a href={e.href}>{e.texto}</a>)}
       </nav>
       <nav class="pie__columna" aria-label={tp.pieSitio}>
         <span class="pie__titulo">{tp.pieSitio}</span>
@@ -36,10 +44,7 @@ const waHref = waLink(t.waMsg);
           <span class="pie__icono-wa" aria-hidden="true"></span>
           {t.footSocialWa} {negocio.whatsapp.visible}
         </a>
-        <span class="pie__dato">{negocio.dominio}</span>
-      </div>
-      <div class="pie__columna">
-        <span class="pie__titulo">{t.footSocial}</span>
+        <a id="comentarios" href={comentarioHref} target="_blank" rel="noopener" data-origen="comentarios">{t.footComentario}</a>
         <a href={negocio.redes.facebook} target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
           {t.footSocialFb}
@@ -49,13 +54,14 @@ const waHref = waLink(t.waMsg);
           {t.footSocialIg}
         </a>
       </div>
+      <nav class="pie__columna" aria-label={tp.pieLegal}>
+        <span class="pie__titulo">{tp.pieLegal}</span>
+        {enlacesLegales.map((e) => <a href={e.href}>{e.texto}</a>)}
+      </nav>
     </div>
     <div class="pie__base">
       <span>{t.rights}</span>
-      <div class="pie__legales">
-        {enlacesLegales.map((e) => <a href={e.href}>{e.texto}</a>)}
-        <span>{negocio.dominio}</span>
-      </div>
+      <span>{negocio.dominio}</span>
     </div>
   </div>
 </footer>

@@ -1,0 +1,18 @@
+---
+// "Planes para hoteles": las 4 opciones de PRECIOS_HOTEL con sus notas.
+// Lleva el ancla #paquetes (la de los paquetes del sitio anterior).
+import Encabezado from './Encabezado.astro';
+import TarjetaPlanHotel from '../tarjetas/TarjetaPlanHotel.astro';
+import { planesHotel } from '../../data/hoteles';
+---
+
+<section id="paquetes" class="portada-seccion portada-seccion--borde portada-seccion--estrecha" data-screen-label="Planes para hoteles">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse 55% 55% at 80% 10%, rgba(79,70,229,0.18), transparent 70%); pointer-events:none;"></div>
+  <div class="contenedor">
+    <Encabezado etiqueta={planesHotel.etiqueta} titulo={planesHotel.titulo} />
+    <div class="planes-grid" data-tilt-grid>
+      {planesHotel.planes.map((plan) => <TarjetaPlanHotel plan={plan} />)}
+    </div>
+    <p class="portada-nota">{planesHotel.notaSistema}</p>
+  </div>
+</section>

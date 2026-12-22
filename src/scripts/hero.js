@@ -5,13 +5,103 @@
 // Modo interactivo (puntero fino y sin prefers-reduced-motion): los puntos reaccionan
 // al cursor y el diagrama se anima en bucle. En táctil o con movimiento reducido se
 // dibuja una sola vez. Por debajo de 1056 px el diagrama va en #hero-flow-spacer.
+//
+// En el modo estático la constelación se dibuja a densidad 1 (son puntos y líneas tenues:
+// a simple vista no cambia) y el diagrama, con sus rótulos, va en un lienzo propio
+// (#hero-flow) del tamaño justo y a la densidad real de la pantalla. Un solo lienzo del
+// alto del hero a densidad 2 o 3 eran millones de píxeles que el teléfono tenía que subir a
+// la GPU: en móviles lentos (y en Lighthouse) bloqueaba la página más de un segundo.
+//
+// Además, el modo estático se dibuja fuera del hilo principal cuando el navegador lo admite:
+// un worker (src/scripts/hero-worker.js) corre este mismo código sobre sus propios
+// OffscreenCanvas y le pasa a la página las imágenes terminadas. Así el dibujo no bloquea la página aunque el teléfono tarde.
+// Por eso, en el modo estático este archivo no toca el DOM directamente: todo pasa por el
+// "entorno" (crearEntornoDom aquí, o el del worker). El modo animado es solo de escritorio y
+// corre en la página, como siempre.
 
-export function iniciarHero(config) {
-  const canvas = document.getElementById('hero-constellation');
+/** ¿Modo animado? Puntero fino (ratón) y sin movimiento reducido. */
+export function heroAnimado() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Medidas del hero que necesita el dibujo: su tamaño y el hueco del diagrama apilado
+ * (#hero-flow-spacer), relativo al hero. Se leen en la página.
+ */
+export function medirHero() {
   const section = document.getElementById('inicio');
-  if (!canvas || !section) return;
-  const ctx = canvas.getContext('2d', { alpha: true });
+  const spacer = document.getElementById('hero-flow-spacer');
+  const r = section.getBoundingClientRect();
+  const e = spacer ? spacer.getBoundingClientRect() : null;
+  return {
+    ancho: r.width,
+    alto: r.height,
+    hueco: e && e.height > 0 ? { left: e.left - r.left, top: e.top - r.top, width: e.width, height: e.height } : null,
+    densidad: window.devicePixelRatio || 1,
+  };
+}
+
+/** Coloca el lienzo del diagrama (#hero-flow) en la página. */
+export function colocarDiagrama(flowCanvas, caja) {
+  flowCanvas.style.width = caja.w + 'px';
+  flowCanvas.style.height = caja.h + 'px';
+  flowCanvas.style.transform = 'translate(' + caja.x + 'px,' + caja.y + 'px)';
+  flowCanvas.style.display = 'block';
+}
+
+/** Llama a cb (con 150 ms de espera) cuando cambia el ancho del hero, y una vez al cargar las fuentes. */
+export function observarAncho(cb) {
+  const hero = document.getElementById('inicio');
+  let ancho = Math.round(hero.getBoundingClientRect().width);
+  let espera = null;
+  const avisar = () => {
+    const nuevo = Math.round(hero.getBoundingClientRect().width);
+    if (nuevo === ancho) return;
+    ancho = nuevo;
+    clearTimeout(espera);
+    espera = setTimeout(cb, 150);
+  };
+  window.addEventListener('resize', avisar, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(avisar).observe(hero);
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(cb);
+}
+
+/** Entorno para dibujar en la página (sin worker). */
+export function crearEntornoDom() {
+  const canvas = document.getElementById('hero-constellation');
+  const flowCanvas = document.getElementById('hero-flow');
+  return {
+    canvas,
+    flowCanvas,
+    interactivo: heroAnimado(),
+    medir: medirHero,
+    crearLienzo: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; },
+    tamanoLienzo: (w, h) => { canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
+    colocarDiagrama: (caja) => colocarDiagrama(flowCanvas, caja),
+    // Solo cuando cambia el ancho (no la barra de direcciones de Android): ver
+    // observarAncho, arriba.
+    alRedimensionar: (cb) => observarAncho(cb),
+  };
+}
+
+export function iniciarHero(config, entorno = crearEntornoDom()) {
+  const canvas = entorno.canvas;
+  if (!canvas) return;
+  const isInteractive = entorno.interactivo;
+  // Solo el modo animado usa el DOM directamente (siempre corre en la página).
+  const section = isInteractive ? document.getElementById('inicio') : null;
+  // Estático: lienzos en memoria (willReadFrequently), no en la GPU. Se dibujan una sola
+  // vez; en un teléfono de gama baja el lienzo acelerado hacía esperar al hilo principal
+  // mientras la GPU lo rasterizaba. Animado (escritorio): en la GPU, como siempre.
+  const opcionesLienzo = isInteractive ? { alpha: true } : { alpha: true, willReadFrequently: true };
+  const ctx = canvas.getContext('2d', opcionesLienzo);
   if (!ctx) return;
+  // Contexto donde se dibuja el diagrama: el mismo lienzo en el modo animado; el suyo
+  // propio (#hero-flow) en el estático.
+  const flowCanvas = isInteractive ? null : entorno.flowCanvas;
+  const flowCtx = flowCanvas ? flowCanvas.getContext('2d', opcionesLienzo) : null;
+  let fx = ctx;
 
   const SPACING = 45;
   const MAX_DIST = 60;
@@ -76,14 +166,9 @@ export function iniciarHero(config) {
   // dibujado ocupa de x=26 a x=454; con eso se escala y se alinea al texto.
   const FLOW_STACK_CONTENT_LEFT = 26;
   const FLOW_STACK_CONTENT_WIDTH = 428;
-  const flowSpacer = document.getElementById('hero-flow-spacer');
   let flowStacked = false, flowZoneTop = 0, flowOriginY = 0;
 
-  const isInteractive =
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = 1; // resizeCanvas() pone la densidad real
   let cssW = 0, cssH = 0, n = 0;
   let nodesX, nodesY, baseX, baseY, vx, vy, pulsePhase, pulseSpeed;
   let pulseClock = 0; // reloj propio del parpadeo, avanza con dt igual que todo lo demás
@@ -136,9 +221,10 @@ export function iniciarHero(config) {
   // rama" tal como se pidió — la constelación sigue usando una sola.
   function createHaloSprite(rgb) {
     const size = 64;
-    const off = document.createElement('canvas');
-    off.width = size; off.height = size;
-    const octx = off.getContext('2d');
+    const off = entorno.crearLienzo(size, size);
+    // En el modo estático, en memoria: crear un contexto acelerado por cada sprite costaba
+    // cerca de un décimo de segundo por sprite en un teléfono lento.
+    const octx = off.getContext('2d', isInteractive ? undefined : { willReadFrequently: true });
     const grad = octx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     grad.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',1)');
     grad.addColorStop(0.4, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.5)');
@@ -148,9 +234,19 @@ export function iniciarHero(config) {
     return off;
   }
   const haloSprite = createHaloSprite([199, 210, 254]);
-  const haloSpriteIndigo = createHaloSprite([99, 102, 241]);
-  const haloSpriteMid = createHaloSprite([90, 150, 210]);
-  const haloSpriteTeal = createHaloSprite([45, 212, 191]);
+  // Los sprites de color solo los usan las partículas del diagrama animado.
+  // El halo de los puntos del dibujo estático, ya a su tamaño final en píxeles reales: así
+  // cada punto es una copia directa, sin reescalar el sprite de 64 px cientos de veces.
+  let haloChico = null;
+  function prepararHaloChico() {
+    const lado = Math.max(1, Math.round(HALO_MIN_SIZE * dpr));
+    if (haloChico && haloChico.width === lado) return;
+    haloChico = entorno.crearLienzo(lado, lado);
+    haloChico.getContext('2d', isInteractive ? undefined : { willReadFrequently: true }).drawImage(haloSprite, 0, 0, lado, lado);
+  }
+  const haloSpriteIndigo = isInteractive ? createHaloSprite([99, 102, 241]) : haloSprite;
+  const haloSpriteMid = isInteractive ? createHaloSprite([90, 150, 210]) : haloSprite;
+  const haloSpriteTeal = isInteractive ? createHaloSprite([45, 212, 191]) : haloSprite;
 
   function cellKey(cx, cy) { return cx + ',' + cy; }
 
@@ -183,28 +279,39 @@ export function iniciarHero(config) {
     }
   }
 
+  // Tamaño con el que se dibujó por última vez: un aviso de cambio de tamaño que no cambia
+  // nada (ResizeObserver avisa siempre una vez al empezar) no vuelve a dibujar.
+  let ultimoTamano = '';
+  function cambioTamano() {
+    const m = entorno.medir();
+    const clave = Math.round(m.ancho) + 'x' + Math.round(m.alto) + (m.hueco ? '|' + Math.round(m.hueco.top) + ',' + Math.round(m.hueco.height) : '');
+    if (clave === ultimoTamano) return false;
+    ultimoTamano = clave;
+    return true;
+  }
+
   function resizeCanvas() {
-    const rect = section.getBoundingClientRect();
-    cssW = Math.max(1, Math.round(rect.width));
-    cssH = Math.max(1, Math.round(rect.height));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const medidas = entorno.medir();
+    cssW = Math.max(1, Math.round(medidas.ancho));
+    cssH = Math.max(1, Math.round(medidas.alto));
+    // Estático: la constelación a densidad 1 (ver arriba). Animado: la de la pantalla, hasta 2.
+    dpr = isInteractive || !flowCtx ? Math.min(medidas.densidad, 2) : 1;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
-    canvas.style.width = cssW + 'px';
-    canvas.style.height = cssH + 'px';
+    entorno.tamanoLienzo(cssW, cssH);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // El piso de flowZoneLeft es 740px (o el 58% del ancho, lo que sea
     // mayor) para no invadir el texto; el techo es cssW menos un mínimo de
     // 150px de ancho utilizable, para que a una ventana angosta el
     // diagrama se achique y reubique en vez de quedar fuera del canvas.
-    const spacerRect = flowSpacer ? flowSpacer.getBoundingClientRect() : null;
-    flowStacked = !!(spacerRect && spacerRect.height > 0);
+    const hueco = medidas.hueco;
+    flowStacked = !!hueco;
     if (flowStacked) {
       // Nunca encima del texto: el diagrama vive en el hueco reservado debajo.
-      flowScale = Math.max(0.3, Math.min(1, spacerRect.width / FLOW_STACK_CONTENT_WIDTH));
-      flowZoneLeft = (spacerRect.left - rect.left) - FLOW_STACK_CONTENT_LEFT * flowScale;
-      flowZoneTop = spacerRect.top - rect.top;
-      flowOriginY = flowZoneTop + (spacerRect.height - FLOW_DESIGN_HEIGHT * flowScale) / 2;
+      flowScale = Math.max(0.3, Math.min(1, hueco.width / FLOW_STACK_CONTENT_WIDTH));
+      flowZoneLeft = hueco.left - FLOW_STACK_CONTENT_LEFT * flowScale;
+      flowZoneTop = hueco.top;
+      flowOriginY = flowZoneTop + (hueco.height - FLOW_DESIGN_HEIGHT * flowScale) / 2;
     } else {
       flowZoneLeft = Math.min(
         Math.max(cssW * FLOW_LEFT_FRAC, FLOW_MIN_LEFT),
@@ -285,6 +392,28 @@ export function iniciarHero(config) {
     lastComparisonCount = comparisons;
   }
 
+  /** Tareas para dibujar las líneas en trozos de hasta 150 segmentos (modo estático). */
+  function tareasConexiones() {
+    const tareas = [];
+    const TROZO = 150 * 4;
+    for (let b = 0; b < LINE_BUCKETS; b++) {
+      const t = b / (LINE_BUCKETS - 1);
+      for (const [pts, factor] of [[lineBuckets[b], 1], [lineBucketsZone[b], FLOW_ZONE_DAMPEN_FLOOR]]) {
+        for (let desde = 0; desde < pts.length; desde += TROZO) {
+          tareas.push(() => {
+            ctx.beginPath();
+            const hasta = Math.min(pts.length, desde + TROZO);
+            for (let p = desde; p < hasta; p += 4) { ctx.moveTo(pts[p], pts[p + 1]); ctx.lineTo(pts[p + 2], pts[p + 3]); }
+            ctx.strokeStyle = 'rgba(129,140,248,' + (t * MAX_LINE_OPACITY * factor).toFixed(3) + ')';
+            ctx.lineWidth = LINE_WIDTH;
+            ctx.stroke();
+          });
+        }
+      }
+    }
+    return tareas;
+  }
+
   function drawConnections() {
     for (let b = 0; b < LINE_BUCKETS; b++) {
       const t = b / (LINE_BUCKETS - 1);
@@ -327,27 +456,42 @@ export function iniciarHero(config) {
     ctx.fill();
   }
 
-  function drawNodesStatic() {
+  function drawNodesStatic(desde = 0, hasta = n) {
+    prepararHaloChico();
     // Pasada única: no hay costo de por medio, así que el atenuado por
     // zona sí puede ser continuo nodo a nodo en vez de por lotes. Sin
     // bucle de animación no hay reloj que avanzar, pero cada nodo sí usa
     // su propia fase fija — así la pose estática también se lee como
     // campo de estrellas, no todas al mismo brillo.
+    // Los puntos nítidos se agrupan por opacidad, en escalones de 1/64 (invisibles a simple
+    // vista): un solo trazado y un solo relleno por escalón en vez de uno por punto. En un
+    // teléfono lento eso es lo que más pesaba de este dibujo.
+    const ESCALONES = 64;
+    const grupos = new Map();
     ctx.globalAlpha = 1;
-    for (let i = 0; i < n; i++) {
+    for (let i = desde; i < hasta; i++) {
       const x = nodesX[i], y = nodesY[i];
       const dampen = zoneDampenContinuous(x, y);
       const pulse = (Math.sin(pulsePhase[i]) + 1) / 2; // 0..1, fijo por nodo
       const haloAlpha = (HALO_MIN_ALPHA + pulse * STAR_PULSE_AMPLITUDE) * dampen;
       const nodeAlpha = (BASE_NODE_ALPHA + pulse * STAR_PULSE_AMPLITUDE) * dampen;
       ctx.globalAlpha = haloAlpha;
-      ctx.drawImage(haloSprite, x - HALO_MIN_SIZE / 2, y - HALO_MIN_SIZE / 2, HALO_MIN_SIZE, HALO_MIN_SIZE);
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(x, y, NODE_R, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,' + nodeAlpha.toFixed(3) + ')';
-      ctx.fill();
+      ctx.drawImage(haloChico, x - HALO_MIN_SIZE / 2, y - HALO_MIN_SIZE / 2, HALO_MIN_SIZE, HALO_MIN_SIZE);
+      const escalon = Math.round(nodeAlpha * ESCALONES);
+      let lista = grupos.get(escalon);
+      if (!lista) { lista = []; grupos.set(escalon, lista); }
+      lista.push(x, y);
     }
+    ctx.globalAlpha = 1;
+    grupos.forEach((lista, escalon) => {
+      ctx.beginPath();
+      for (let p = 0; p < lista.length; p += 2) {
+        ctx.moveTo(lista[p] + NODE_R, lista[p + 1]);
+        ctx.arc(lista[p], lista[p + 1], NODE_R, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,' + (escalon / ESCALONES).toFixed(3) + ')';
+      ctx.fill();
+    });
   }
 
   function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -401,14 +545,14 @@ export function iniciarHero(config) {
       const pt = bezierPoint(ax, ay, cps[0], cps[1], cps[2], cps[3], bx, by, t);
       const trailFactor = 1 - s / 5;
       const size = (s === 0 ? 11 : 7 - s) * flowScale;
-      ctx.globalAlpha = 0.55 * trailFactor;
-      ctx.drawImage(sprite, pt[0] - size, pt[1] - size, size * 2, size * 2);
-      ctx.globalAlpha = 1;
+      fx.globalAlpha = 0.55 * trailFactor;
+      fx.drawImage(sprite, pt[0] - size, pt[1] - size, size * 2, size * 2);
+      fx.globalAlpha = 1;
       if (s === 0) {
-        ctx.beginPath();
-        ctx.arc(pt[0], pt[1], 2.2 * flowScale, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
-        ctx.fill();
+        fx.beginPath();
+        fx.arc(pt[0], pt[1], 2.2 * flowScale, 0, Math.PI * 2);
+        fx.fillStyle = 'rgba(255,255,255,0.95)';
+        fx.fill();
       }
     }
   }
@@ -428,23 +572,23 @@ export function iniciarHero(config) {
       const route = FLOW_ROUTES[r];
       const ax = sx[route.from], ay = sy[route.from], bx = sx[route.to], by = sy[route.to];
       const cps = routeControlPoints(ax, ay, bx, by);
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.bezierCurveTo(cps[0], cps[1], cps[2], cps[3], bx, by);
-      ctx.strokeStyle = 'rgba(226,232,240,' + FLOW_ROUTE_REST_OPACITY + ')';
-      ctx.lineWidth = FLOW_ROUTE_WIDTH;
-      ctx.stroke();
+      fx.beginPath();
+      fx.moveTo(ax, ay);
+      fx.bezierCurveTo(cps[0], cps[1], cps[2], cps[3], bx, by);
+      fx.strokeStyle = 'rgba(226,232,240,' + FLOW_ROUTE_REST_OPACITY + ')';
+      fx.lineWidth = FLOW_ROUTE_WIDTH;
+      fx.stroke();
       const lit = computeRouteLitAmount(r, elapsed) * fadeMul;
       if (lit > 0.01) {
-        const grad = ctx.createLinearGradient(ax, ay, bx, by);
+        const grad = fx.createLinearGradient(ax, ay, bx, by);
         grad.addColorStop(0, 'rgba(99,102,241,' + (lit * FLOW_ROUTE_ACTIVE_OPACITY).toFixed(3) + ')');
         grad.addColorStop(1, 'rgba(45,212,191,' + (lit * FLOW_ROUTE_ACTIVE_OPACITY).toFixed(3) + ')');
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.bezierCurveTo(cps[0], cps[1], cps[2], cps[3], bx, by);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = FLOW_ROUTE_ACTIVE_WIDTH;
-        ctx.stroke();
+        fx.beginPath();
+        fx.moveTo(ax, ay);
+        fx.bezierCurveTo(cps[0], cps[1], cps[2], cps[3], bx, by);
+        fx.strokeStyle = grad;
+        fx.lineWidth = FLOW_ROUTE_ACTIVE_WIDTH;
+        fx.stroke();
       }
     }
 
@@ -455,11 +599,11 @@ export function iniciarHero(config) {
       const rt = ringElapsed / FLOW_T_CENTER_PULSE_DUR;
       const ringR = (8 + easeOutCubic(rt) * 34) * flowScale;
       const ringAlpha = (1 - rt) * 0.55 * fadeMul;
-      ctx.beginPath();
-      ctx.arc(sx[1], sy[1], ringR, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(139,92,246,' + ringAlpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      fx.beginPath();
+      fx.arc(sx[1], sy[1], ringR, 0, Math.PI * 2);
+      fx.strokeStyle = 'rgba(139,92,246,' + ringAlpha.toFixed(3) + ')';
+      fx.lineWidth = 1.6;
+      fx.stroke();
     }
 
     for (let b = 0; b < 3; b++) {
@@ -479,22 +623,22 @@ export function iniciarHero(config) {
       const alpha = Math.min(1, restA + lit * (activeA - restA) + hoverBoost);
       const haloSize = (i === 1 ? 20 : 14) * flowScale * (1 + lit * 0.6);
       const haloAlpha = Math.min(0.7, (i === 1 ? 0.25 : 0.18) + lit * 0.35 + hoverBoost * 0.3);
-      ctx.globalAlpha = haloAlpha;
-      ctx.drawImage(haloSprite, sx[i] - haloSize / 2, sy[i] - haloSize / 2, haloSize, haloSize);
-      ctx.globalAlpha = 1;
+      fx.globalAlpha = haloAlpha;
+      fx.drawImage(haloSprite, sx[i] - haloSize / 2, sy[i] - haloSize / 2, haloSize, haloSize);
+      fx.globalAlpha = 1;
       const c = node.color;
-      ctx.beginPath();
-      ctx.arc(sx[i], sy[i], node.r * flowScale, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
-      ctx.fill();
+      fx.beginPath();
+      fx.arc(sx[i], sy[i], node.r * flowScale, 0, Math.PI * 2);
+      fx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
+      fx.fill();
 
       const labelAlpha = Math.min(0.95, FLOW_LABEL_REST_ALPHA + lit * (FLOW_LABEL_ACTIVE_ALPHA - FLOW_LABEL_REST_ALPHA));
       // Apilado (móvil/tablet): las etiquetas no bajan de 12px para que se lean.
-      ctx.font = Math.round(12 * Math.max(flowScale, flowStacked ? 1 : 0.85)) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = node.labelAlign;
-      ctx.fillStyle = 'rgba(241,245,249,' + labelAlpha.toFixed(3) + ')';
-      ctx.fillText(node.label, sx[i] + node.labelDX * flowScale, sy[i] + node.labelDY * flowScale);
+      fx.font = Math.round(12 * Math.max(flowScale, flowStacked ? 1 : 0.85)) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      fx.textBaseline = 'middle';
+      fx.textAlign = node.labelAlign;
+      fx.fillStyle = 'rgba(241,245,249,' + labelAlpha.toFixed(3) + ')';
+      fx.fillText(node.label, sx[i] + node.labelDX * flowScale, sy[i] + node.labelDY * flowScale);
     }
   }
 
@@ -510,25 +654,65 @@ export function iniciarHero(config) {
     drawFlowDiagram(3000, -9999, -9999, false);
   }
 
+  // Coloca el lienzo del diagrama sobre la zona del diagrama (con margen para halos y
+  // rótulos) y prepara su contexto para que use las mismas coordenadas que el hero.
+  const FLOW_MARGEN = 32;
+  function prepararLienzoDiagrama() {
+    if (!flowCtx) return;
+    const densidad = Math.min(entorno.medir().densidad, 2);
+    const x0 = flowScreenX(0) - FLOW_MARGEN;
+    const y0 = flowScreenY(0) - FLOW_MARGEN;
+    const w = FLOW_DESIGN_WIDTH * flowScale + FLOW_MARGEN * 2;
+    const h = FLOW_DESIGN_HEIGHT * flowScale + FLOW_MARGEN * 2;
+    flowCanvas.width = Math.round(w * densidad);
+    flowCanvas.height = Math.round(h * densidad);
+    entorno.colocarDiagrama({ x: x0, y: y0, w, h });
+    flowCtx.setTransform(densidad, 0, 0, densidad, -x0 * densidad, -y0 * densidad);
+    flowCtx.clearRect(x0, y0, w, h);
+    fx = flowCtx;
+  }
+
+  // Dibujo estático en porciones cortas (cálculo · líneas · puntos · diagrama), con un
+  // presupuesto de tiempo por tarea: entre una y otra el navegador queda libre, así que en un
+  // teléfono lento nada bloquea la página el tiempo suficiente para que se note al tocarla.
+  // El resultado final es el mismo dibujo de drawFrame().
+  let turnoDibujo = 0;
+  const PRESUPUESTO_MS = 8;
+  function drawFrameEnPasos() {
+    const turno = ++turnoDibujo;
+    const cola = [() => {
+      ctx.clearRect(0, 0, cssW, cssH);
+      buildGrid();
+      collectConnections();
+      cola.push(...tareasConexiones());
+      const LOTE = 60;
+      for (let desde = 0; desde < n; desde += LOTE) cola.push(() => drawNodesStatic(desde, Math.min(n, desde + LOTE)));
+      cola.push(() => {
+        prepararLienzoDiagrama();
+        drawFlowDiagram(3000, -9999, -9999, false);
+        // En el worker: pasa las dos imágenes terminadas a la página.
+        if (entorno.publicar) entorno.publicar();
+      });
+    }];
+    const trabajar = () => {
+      if (turno !== turnoDibujo) return;
+      const inicio = performance.now();
+      while (cola.length && performance.now() - inicio < PRESUPUESTO_MS) cola.shift()();
+      if (cola.length) setTimeout(trabajar, 0);
+    };
+    trabajar();
+  }
+
   // --- Modo estático: móvil/tablet, sin puntero fino, o reduced-motion. ---
   // Sin física, sin bucle: una sola pasada y listo.
   if (!isInteractive) {
+    cambioTamano();
     resizeCanvas();
-    drawFrame();
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { resizeCanvas(); drawFrame(); }, 150);
-    }, { passive: true });
-    // El alto del hero cambia sin que cambie la ventana (p. ej. al cargar las
-    // fuentes); el diagrama apilado depende de la posición real de su hueco.
-    if (window.ResizeObserver) {
-      new ResizeObserver(() => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { resizeCanvas(); drawFrame(); }, 150);
-      }).observe(section);
-    }
-    window.__heroConstellationDebug = () => ({ nodeCount: n, lastComparisonCount, cssW, cssH, mode: 'static', flowStacked });
+    drawFrameEnPasos();
+    entorno.alRedimensionar(() => { if (cambioTamano()) { resizeCanvas(); drawFrameEnPasos(); } });
+    const depurar = () => ({ nodeCount: n, lastComparisonCount, cssW, cssH, mode: 'static', flowStacked });
+    if (typeof window !== 'undefined') window.__heroConstellationDebug = depurar;
+    else if (entorno.depuracion) entorno.depuracion(depurar);
     return;
   }
 

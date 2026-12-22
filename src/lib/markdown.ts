@@ -6,22 +6,21 @@
 // src/data/textosPaginas.ts, bajo "markdown".
 //
 // Quién las publica: src/pages/index.md.ts, casos.md.ts, precios.md.ts,
-// servicios/[slug].md.ts y llms.txt.ts. nginx sirve la versión Markdown de una página
-// cuando la petición llega con "Accept: text/markdown".
+// otros-negocios.md.ts, hoteles/[slug].md.ts y llms.txt.ts. nginx sirve la versión
+// Markdown de una página cuando la petición llega con "Accept: text/markdown".
 
 import { negocio } from '../data/negocio';
 import { textos as t } from '../data/textos';
 import { textosPaginas as tp } from '../data/textosPaginas';
-import { servicios } from '../data/servicios';
 import { pasos } from '../data/pasos';
-import { casos, type Caso } from '../data/casos';
-import { rubros } from '../data/rubros';
+import { casos, casoPorId, gruposCasos, type Caso } from '../data/casos';
 import { paquetes, comparativa } from '../data/paquetes';
-import { masServicios } from '../data/masServicios';
-import { complementarios } from '../data/complementarios';
+import { masServicios, rescateWeb } from '../data/masServicios';
+import { problema, sistema, conSin, planesHotel, faqPortada, type PlanHotel } from '../data/hoteles';
 import { planesWeb, renuevaWeb, notaMantenimiento } from '../data/planesWeb';
-import { paginasServicio, paginaDeServicio, type PaginaServicio } from '../data/paginasServicio';
-import { gruposPrecios, notasPrecios } from '../data/paginaPrecios';
+import { paginasServicio, type PaginaServicio } from '../data/paginasServicio';
+import { servicioPorId } from '../data/servicios';
+import { gruposPrecios } from '../data/paginaPrecios';
 import { enlacesLegales } from '../data/sitio';
 import { waLink } from './whatsapp';
 import { rutaMarkdown } from './rutas';
@@ -45,23 +44,23 @@ const documento = (bloques: (string | false | null | undefined)[]): string => bl
 function casoCompleto(caso: Caso, nivel: '##' | '###'): string {
   const lineas = [`- **${t.casoProblema}** ${caso.problema}`, `- **${t.casoSolucion}** ${caso.solucion}`];
   if (caso.resultado) lineas.push(`- **${t.casoResultado}** ${caso.resultado}`);
+  for (const x of caso.metricas ?? []) lineas.push(`  - **${x.valor}** ${x.texto}`);
+  if (caso.cierre) lineas.push(`- ${caso.cierre}`);
   return `${nivel} ${caso.nombre} — ${caso.chips.join(' · ')}\n\n${lineas.join('\n')}`;
 }
 
-const tablaPaquetes = (): string =>
-  tabla(
-    [m.colPaquete, t.pkgInstallWord, m.colMensualidad, m.colIncluye],
-    paquetes.map((p) => [p.nombre + (p.insignia ? ` (${p.insignia.toLowerCase()})` : ''), `${t.pkgDesde} ${p.instalacion}`, p.mensual, p.vinetas.join('; ')]),
-  );
+/** Nombre de un plan con su insignia: "Reservas Directas (recomendado)". */
+const nombrePlan = (p: { nombre: string; insignia?: string }): string => p.nombre + (p.insignia ? ` (${p.insignia.toLowerCase()})` : '');
+
+/** Un plan para hoteles: título con precio y sus viñetas. */
+const bloquePlanHotel = (p: PlanHotel, nivel: '###' | '####'): string[] =>
+  [`${nivel} ${nombrePlan(p)} — ${p.monto} (${p.nota})`, lista(p.vinetas), p.notaPlan].filter(Boolean);
+
+const tablaPlanesHotel = (): string =>
+  tabla([m.colPlan, tp.precioTitulo, m.colIncluye], planesHotel.planes.map((p) => [nombrePlan(p), `${p.monto} (${p.nota})`, p.vinetas.join(' ')]));
 
 const tablaComparativa = (): string =>
   tabla([t.compareFeature, ...paquetes.map((p) => p.nombre)], comparativa.map((f) => [f.caracteristica, ...f.incluye.map((si) => (si ? m.si : m.no))]));
-
-const bloquesMasServicios = (nivel: '###'): string[] =>
-  masServicios.flatMap((s) => [`${nivel} ${s.nombre} — ${s.precio}`, [s.notaPrecio, s.notaAparte].filter(Boolean).join('. ').replace(/\.\.$/, '.'), s.bajada, lista(s.vinetas), s.prueba]).filter(Boolean);
-
-const tablaComplementarios = (): string =>
-  tabla([m.colServicio, tp.precioTitulo, m.colIncluye], complementarios.map((c) => [c.nombre, c.precios.join(' — '), c.vinetas.join('; ')]));
 
 const tablaPlanesWeb = (): string =>
   tabla([m.colPlan, `${tp.precioTitulo} (${planesWeb[0].notaPago.toLowerCase()})`, m.colMantenimiento, m.colIncluye],
@@ -69,6 +68,16 @@ const tablaPlanesWeb = (): string =>
 
 const parrafoRenueva = (): string =>
   `**${renuevaWeb.nombre}** — ${renuevaWeb.precio}, ${renuevaWeb.notaPago.toLowerCase()}. ${renuevaWeb.descripcion} ${renuevaWeb.notaHosting}`;
+
+const bloquesMasServicios = (nivel: '##' | '###'): string[] =>
+  masServicios.flatMap((s) => [`${nivel} ${s.nombre} — ${s.precio}`, [s.notaPrecio, s.notaAparte].filter(Boolean).join('. ').replace(/\.\.$/, '.'), s.bajada, lista(s.vinetas), s.prueba]).filter(Boolean);
+
+const bloquesPaquetes = (nivel: '###' | '####'): string[] => [
+  ...paquetes.flatMap((pk) => [`${nivel} ${nombrePlan(pk)} — ${t.pkgDesde} ${pk.instalacion} · ${pk.mensual}`, lista(pk.vinetas)]),
+  `${nivel} ${tp.comparativaTitulo}`,
+  tablaComparativa(),
+  t.pkgPriceNote,
+];
 
 function contacto(mensajeWhatsApp: string): string {
   return [
@@ -86,105 +95,79 @@ function contacto(mensajeWhatsApp: string): string {
 /** Nota final de cada documento: de qué página es versión y dónde están las demás. */
 const notaAgentes = (ruta: string): string => `---\n\n${m.nota.replace('{url}', abs(ruta))}`;
 
-/** Índice de páginas con versión Markdown (para la portada y llms.txt). */
+/** Índice de páginas con versión Markdown (para la portada y llms.txt). Hoteles primero. */
 function indicePaginas(): string {
   return lista([
     `[${m.portada}](${abs('/index.md')}): ${m.portadaDescripcion}`,
     ...paginasServicio.map((p) => `[${p.titulo}](${abs(rutaMarkdown(p.ruta))}): ${p.bajada}`),
-    `[${t.navCase}](${abs('/casos.md')}): ${t.casosTitle}.`,
+    `[${tp.casos.etiqueta}](${abs('/casos.md')}): ${t.casosTitle}.`,
     `[${tp.menuPrecios}](${abs('/precios.md')}): ${tp.precios.titulo}.`,
+    `[${tp.otrosNegocios.etiqueta}](${abs('/otros-negocios.md')}): ${tp.otrosNegocios.bajada}`,
   ]);
 }
 
 // ---------------------------------------------------------------- portada
 
 export function markdownPortada(): string {
+  const due = casoPorId('due-hotel');
   return documento([
     `# ${m.tituloPortada}`,
-    `${negocio.descripcion} ${t.heroSub}`,
+    `**${t.heroT1} ${t.heroT2}.** ${t.heroSub}`,
+    `${t.trust1} · ${t.trust2} · ${t.trust3}.`,
 
-    `## ${t.svcLabel}`,
-    lista(servicios.map((s) => `**[${s.titulo}](${abs(paginaDeServicio[s.id])})** — ${s.descripcion}${s.enUso ? ` ${t.svcUsedIn} ${s.enUso}.` : ''}`)),
-    `${t.svcMore} [${t.compLabel}](${abs('/servicios/complementarios')}).`,
+    `## ${problema.titulo}`,
+    lista(problema.tarjetas.map((x) => `**${x.titulo}** ${x.texto}`)),
 
-    `## ${t.navHow}`,
+    `## ${sistema.titulo}`,
+    sistema.bajada,
+    ...sistema.modulos.flatMap((mod) => [`### ${mod.numero}. ${mod.nombre}${mod.detalle ? ` (${mod.detalle.toLowerCase()})` : ''}`, lista(mod.vinetas)]),
+
+    `## ${t.casoLabel}: ${due.nombre}`,
+    casoCompleto(due, '###'),
+    `${sinDosPuntos(m.casoCompleto)}: ${abs(`/casos#${due.id}`)}`,
+
+    `## ${conSin.titulo}`,
+    tabla([...conSin.columnas], conSin.filas),
+
+    `## ${t.navHow}: ${t.howTitle.charAt(0).toLowerCase()}${t.howTitle.slice(1)}`,
     pasos.map((p, i) => `${i + 1}. **${p.duracion}** — ${p.titulo}. ${p.texto}`).join('\n'),
 
-    `## ${t.casosLabel}`,
-    `${t.casosTitle}. ${m.masDetalle} ${abs('/casos')}`,
-    ...casos.map((c) => casoCompleto(c, '###')),
+    `## ${planesHotel.titulo}`,
+    tablaPlanesHotel(),
+    lista([planesHotel.notaSistema, planesHotel.notaWeb, planesHotel.notaGoogle]),
 
-    `## ${t.pkgLabel}`,
-    t.pkgSub,
-    rubros.join(' · '),
-    tablaPaquetes(),
-    t.pkgPriceNote,
-
-    `## ${t.addonsLabel}`,
-    `${t.addonsTitle}.`,
-    ...bloquesMasServicios('###'),
-
-    `## ${t.compLabel} (${t.compTitle.toLowerCase()})`,
-    t.compSub,
-    tablaComplementarios(),
-    complementarios.map((c) => c.nota).filter(Boolean).join(' '),
-
-    `## ${t.webLabel}`,
+    `## ${t.webPortadaTitulo}`,
     t.webSub,
     tablaPlanesWeb(),
     notaMantenimiento,
     parrafoRenueva(),
+    `**${rescateWeb.nombre}** — ${rescateWeb.precio}, ${rescateWeb.notaPago.toLowerCase()}. ${rescateWeb.texto}`,
+    `${t.webVerOtros.replace(/\s*→$/, '')}: ${abs('/otros-negocios')}`,
+
+    `## ${tp.faqTitulo}`,
+    ...faqPortada.map((f) => `### ${f.pregunta}\n\n${f.respuesta}`),
 
     `## ${m.paginas}`,
     indicePaginas(),
 
-    contacto(t.waMsg),
+    contacto(t.hotelWaMsg),
     notaAgentes('/'),
   ]);
 }
 
-// ---------------------------------------------------------------- páginas de servicio
-
-/** "Qué incluye" de cada página, con el mismo contenido que sus tarjetas. */
-function incluyeServicio(p: PaginaServicio): string[] {
-  if (p.slug === 'asistentes-whatsapp') {
-    return [
-      ...paquetes.flatMap((pk) => [
-        `### ${pk.nombre}${pk.insignia ? ` (${pk.insignia.toLowerCase()})` : ''} — ${t.pkgDesde} ${pk.instalacion} · ${pk.mensual}`,
-        lista(pk.vinetas),
-      ]),
-      `### ${tp.comparativaTitulo}`,
-      tablaComparativa(),
-    ];
-  }
-  if (p.slug === 'paginas-web') {
-    return [
-      ...planesWeb.flatMap((plan) => [`### ${plan.nombre} — ${plan.precio}`, `${plan.notaPago} · ${plan.mantenimiento}`, lista(plan.incluye)]),
-      notaMantenimiento,
-      `### ${renuevaWeb.nombre} (${renuevaWeb.insignia.toLowerCase()}) — ${renuevaWeb.precio}`,
-      `${renuevaWeb.descripcion}`,
-      lista(renuevaWeb.vinetas),
-    ];
-  }
-  if (p.slug === 'complementarios') {
-    return complementarios.flatMap((c) => [`### ${c.nombre} — ${c.precios.join(' · ')}`, lista(c.vinetas), c.nota]).filter(Boolean);
-  }
-  return p.incluye.flatMap((bloque) => [bloque.titulo && `### ${bloque.titulo}`, bloque.texto, lista(bloque.vinetas)]).filter(Boolean) as string[];
-}
+// ---------------------------------------------------------------- páginas de los módulos
 
 export function markdownServicio(p: PaginaServicio): string {
-  const prueba = p.slug === 'visibilidad-google-ia' ? masServicios.find((s) => s.id === 'visibilidad')!.prueba : '';
-  const enUso = p.enUso.map((id) => casos.find((c) => c.id === id)!);
+  const enUso = p.enUso.map((id) => casoPorId(id));
   return documento([
     `# ${p.titulo}`,
     p.bajada,
 
     `## ${tp.incluyeTitulo}`,
-    ...incluyeServicio(p),
+    ...p.incluye.flatMap((bloque) => [bloque.titulo && `### ${bloque.titulo}`, bloque.texto, lista(bloque.vinetas)]),
 
     `## ${tp.precioTitulo}`,
-    lista(p.precios.map((l) => `**${l.concepto}:** ${l.monto}${l.nota ? ` (${l.nota})` : ''}`)),
-    prueba,
+    ...p.planes.flatMap((plan) => bloquePlanHotel(plan, '###')),
     ...p.notasPrecio,
 
     enUso.length > 0 && `## ${tp.enUsoTitulo}`,
@@ -193,6 +176,8 @@ export function markdownServicio(p: PaginaServicio): string {
         `### ${c.nombre} — ${c.chips.join(' · ')}`,
         '',
         c.resultado ? `**${t.casoResultado}** ${c.resultado}` : `**${t.casoSolucion}** ${c.solucion}`,
+        ...(c.metricas ?? []).map((x) => `- **${x.valor}** ${x.texto}`),
+        ...(c.cierre ? ['', c.cierre] : []),
         '',
         `${sinDosPuntos(m.casoCompleto)}: ${abs(`/casos#${c.id}`)}`,
       ].join('\n'),
@@ -206,12 +191,12 @@ export function markdownServicio(p: PaginaServicio): string {
   ]);
 }
 
-// ---------------------------------------------------------------- casos y precios
+// ---------------------------------------------------------------- casos, precios y otros negocios
 
 export function markdownCasos(): string {
   return documento([
     `# ${t.casosTitle}`,
-    ...casos.map((c) => casoCompleto(c, '##')),
+    ...gruposCasos.flatMap((g) => [`## ${g.titulo}`, ...casos.filter((c) => c.grupo === g.id).map((c) => casoCompleto(c, '###'))]),
     contacto(t.casosWaMsg),
     notaAgentes('/casos'),
   ]);
@@ -221,25 +206,52 @@ export function markdownPrecios(): string {
   const x = tp.precios;
   return documento([
     `# ${x.titulo}`,
-    `${x.bajada} ${m.soles}`,
+    x.bajada,
     ...gruposPrecios.flatMap((g) => [
-      `## ${g.titulo}`,
+      `## ${g.etiqueta}: ${g.titulo}`,
       g.bajada,
       tabla(
         [m.colConcepto, tp.precioTitulo, m.colDetalle],
         g.filas.map((f) => [f.concepto + (f.detalle ? ` (${f.detalle.toLowerCase()})` : ''), f.monto, f.nota ?? '']),
       ),
+      g.notas.length > 0 && lista(g.notas),
     ]),
-    `## ${x.notasTitulo}`,
-    lista(notasPrecios),
     contacto(x.mensajeWhatsApp),
     notaAgentes('/precios'),
+  ]);
+}
+
+export function markdownOtrosNegocios(): string {
+  const x = tp.otrosNegocios;
+  return documento([
+    `# ${x.titulo}`,
+    x.bajada,
+
+    `## ${x.web}`,
+    t.webSub,
+    tablaPlanesWeb(),
+    notaMantenimiento,
+    parrafoRenueva(),
+
+    ...bloquesMasServicios('##'),
+
+    `## ${x.automatizacion}`,
+    servicioPorId('automatizacion').descripcion,
+    ...bloquesPaquetes('###'),
+
+    `## ${x.caso}`,
+    casoCompleto(casoPorId('aquamatic'), '###'),
+
+    contacto(x.mensajeWhatsApp),
+    notaAgentes('/otros-negocios'),
   ]);
 }
 
 // ---------------------------------------------------------------- llms.txt
 
 export function llmsTxt(): string {
+  const x = tp.otrosNegocios;
+  const due = casoPorId('due-hotel');
   return documento([
     `# ${negocio.nombre}`,
     `> ${negocio.descripcion}`,
@@ -248,36 +260,39 @@ export function llmsTxt(): string {
     `## ${m.paginas}`,
     indicePaginas(),
 
-    `## ${t.svcLabel}`,
-    lista(servicios.map((s) => `${s.titulo}: ${s.descripcion}${s.enUso ? ` ${t.svcUsedIn} ${s.enUso}.` : ''}`)),
+    `## ${sistema.titulo}`,
+    sistema.bajada,
+    sistema.modulos.map((mod) => [`- ${mod.nombre}${mod.detalle ? ` (${mod.detalle.toLowerCase()})` : ''}:`, ...mod.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
 
-    `## ${t.pkgLabel}`,
-    t.pkgSub,
-    rubros.join(' · '),
-    paquetes.map((p) => [`- ${p.nombre}${p.insignia ? ` (${p.insignia.toLowerCase()})` : ''}: ${t.pkgDesde.toLowerCase()} ${p.instalacion} (${t.pkgInstallWord.toLowerCase()}) · ${p.mensual}.`, ...p.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
-    t.pkgPriceNote,
+    `## ${planesHotel.titulo}`,
+    planesHotel.planes.map((p) => [`- ${nombrePlan(p)}: ${p.monto} (${p.nota}).`, ...p.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
+    lista([planesHotel.notaSistema, planesHotel.notaWeb, planesHotel.notaGoogle]),
 
-    `## ${t.addonsLabel}`,
-    `${t.addonsTitle}.`,
-    masServicios.map((s) => [`- ${s.nombre}: ${s.precio}. ${s.notaPrecio}. ${s.notaAparte ? s.notaAparte + ' ' : ''}${s.bajada}`, ...s.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
+    `## ${t.navHow}: ${t.howTitle.charAt(0).toLowerCase()}${t.howTitle.slice(1)}`,
+    lista([m.remoto, ...pasos.map((p) => `${p.duracion}: ${p.titulo}. ${p.texto}`)]),
 
-    `## ${t.webLabel}`,
-    t.webSub,
+    `## ${t.casoLabel}`,
+    casoCompleto(due, '###'),
+
+    `## ${tp.faqTitulo}`,
+    lista(faqPortada.map((f) => `**${f.pregunta}** ${f.respuesta}`)),
+
+    `## ${x.titulo}`,
+    x.bajada,
+    `### ${x.web}`,
     lista([
       ...planesWeb.map((p) => `${p.nombre}: ${p.precio}, ${p.notaPago.toLowerCase()}. ${p.mantenimiento}. ${p.incluye.join('; ')}.`),
       `${renuevaWeb.nombre}: ${renuevaWeb.precio}, ${renuevaWeb.notaPago.toLowerCase()}. ${renuevaWeb.descripcion} ${renuevaWeb.notaHosting}`,
     ]),
     notaMantenimiento,
-
-    `## ${t.compLabel} (${t.compTitle.toLowerCase()})`,
-    t.compSub,
-    lista(complementarios.map((c) => `${c.nombre}: ${c.precios.join('; ')}. ${c.vinetas.join('; ')}.${c.nota ? ` ${c.nota}` : ''}`)),
-
-    `## ${t.casosLabel}`,
-    ...casos.map((c) => casoCompleto(c, '###')),
-
-    `## ${t.navHow}`,
-    lista([m.remoto, ...pasos.map((p) => `${p.duracion}: ${p.titulo}. ${p.texto}`)]),
+    `### ${t.addonsLabel}`,
+    `${t.addonsTitle}.`,
+    masServicios.map((s) => [`- ${s.nombre}: ${s.precio}. ${s.notaPrecio}. ${s.notaAparte ? s.notaAparte + ' ' : ''}${s.bajada}`, ...s.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
+    `### ${x.automatizacion}`,
+    servicioPorId('automatizacion').descripcion,
+    paquetes.map((p) => [`- ${nombrePlan(p)}: ${t.pkgDesde.toLowerCase()} ${p.instalacion} (${t.pkgInstallWord.toLowerCase()}) · ${p.mensual}.`, ...p.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
+    t.pkgPriceNote,
+    casoCompleto(casoPorId('aquamatic'), '###'),
 
     `## ${t.footContact}`,
     lista([

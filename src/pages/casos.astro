@@ -1,12 +1,13 @@
 ---
-// /casos: los 3 casos de éxito con su texto aprobado exacto y sus anclas
-// (#due-hotel, #aquamatic, #oral-dent), más el bloque de testimonio.
+// /casos: los casos de éxito con su texto aprobado exacto y sus anclas (#due-hotel,
+// #aquamatic), en dos grupos: primero "Hoteles", después "Otros negocios". Al final, el
+// bloque de testimonio (su constante sigue en null: no se dibuja nada).
 import Pagina from '../layouts/Pagina.astro';
 import CabeceraPagina from '../components/pagina/CabeceraPagina.astro';
 import LlamadoFinal from '../components/pagina/LlamadoFinal.astro';
 import TarjetaCaso from '../components/tarjetas/TarjetaCaso.astro';
 import Testimonio from '../components/tarjetas/Testimonio.astro';
-import { casos } from '../data/casos';
+import { casos, gruposCasos } from '../data/casos';
 import { textos as t } from '../data/textos';
 import { textosPaginas as tp } from '../data/textosPaginas';
 import { migasJsonLd } from '../lib/datosEstructurados';
@@ -24,7 +25,12 @@ const jsonLd = [migasJsonLd([{ texto: tp.migasInicio, ruta: '/' }, { texto: c.et
 
   <section class="seccion seccion--clara">
     <div class="contenedor pila pila--amplia">
-      {casos.map((caso) => <TarjetaCaso caso={caso} amplia nivel="h2" />)}
+      {gruposCasos.map((grupo) => (
+        <div class="pila" id={`grupo-${grupo.id}`}>
+          <h2 class="grupo-titulo">{grupo.titulo}</h2>
+          {casos.filter((caso) => caso.grupo === grupo.id).map((caso) => <TarjetaCaso caso={caso} amplia nivel="h3" />)}
+        </div>
+      ))}
       <Testimonio />
     </div>
   </section>

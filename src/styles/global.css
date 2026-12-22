@@ -57,11 +57,12 @@
 /* El titular del hero tiene su propio respaldo. Es el texto más grande de la portada y
    usa text-wrap: balance, así que el promedio no alcanza: con estos valores reparte sus
    renglones exactamente igual que Manrope en los 30 anchos de pantalla más comunes (de
-   320 a 1920 px). El margen medido es 104,5–105,5 % con Arial Bold y 110,0–111,7 % con
-   Roboto; se usa el centro. Si cambia el texto del titular, hay que volver a medir:
+   320 a 1920 px). Medido el 13/12/2026 con el titular para hoteles y su tamaño fluido
+   (.hero-titulo): el margen es 102,6–103,8 % con Arial Bold y 108,9–110,0 % con Roboto;
+   se usa el centro. Si cambia el texto o el tamaño del titular, hay que volver a medir:
    node scripts/fuentes-respaldo.js */
-@font-face { font-family: 'Manrope respaldo titular'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 105.00%; ascent-override: 101.52%; descent-override: 28.57%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Manrope respaldo titular Android'; font-weight: 100 900; src: local('Roboto'); size-adjust: 110.80%; ascent-override: 96.21%; descent-override: 27.08%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope respaldo titular'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 103.20%; ascent-override: 103.29%; descent-override: 29.07%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope respaldo titular Android'; font-weight: 100 900; src: local('Roboto'); size-adjust: 109.45%; ascent-override: 97.40%; descent-override: 27.41%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 100.60%; ascent-override: 97.82%; descent-override: 29.03%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo Android'; font-weight: 100 649; src: local('Roboto'); size-adjust: 107.18%; ascent-override: 91.81%; descent-override: 27.24%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Space Grotesk respaldo Android'; font-weight: 650 700; src: local('Roboto'); size-adjust: 106.95%; ascent-override: 92.00%; descent-override: 27.30%; line-gap-override: 0.00%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -158,10 +159,20 @@ a:hover { color: #4F46E5; }
   background:
     linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
     linear-gradient(rgba(148,163,184,0.18), rgba(148,163,184,0.18)) border-box;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  /* Sin backdrop-filter (diciembre de 2026): detrás de las tarjetas solo hay fondos lisos
+     o degradados suaves, donde el desenfoque no se nota, y en móviles lentos obligaba a
+     esperar a la GPU al dibujar cada tarjeta (se medía en Lighthouse). */
 }
 .tilt-card.tc-in { --enter-y: 0px; --enter-o: 1; }
+/* Táctil (sin ratón): no hay inclinación, así que tampoco 3D. Sin perspective ni
+   preserve-3d, y después de la entrada transform: none: cada tarjeta deja de ser una
+   capa 3D aparte que el teléfono tiene que componer al deslizar (en Android se trababa).
+   Se ve igual: la entrada sigue siendo el mismo desplazamiento hacia arriba. */
+@media (hover: none), (pointer: coarse) {
+  [data-tilt-grid] { perspective: none; }
+  .tilt-card { transform-style: flat; transform: translateY(var(--enter-y, 0px)); }
+  .tilt-card.tc-in { transform: none; }
+}
 .tilt-card > * { position: relative; z-index: 1; }
 .tilt-card::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 0;
@@ -180,10 +191,9 @@ a:hover { color: #4F46E5; }
     ) border-box;
 }
 .tilt-card.is-active::after { opacity: 1; }
-/* Variante clara (Servicios, Casos de éxito): un glow sobre blanco no se
-   ve, así que en vez de resplandor uso una sombra suave que sigue al
-   cursor. Fondo ya opaco de por sí — sin backdrop-filter, no hace falta. */
-.tilt-card--light { --card-fill: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Variante clara (Casos de éxito): un glow sobre blanco no se ve, así que en
+   vez de resplandor uso una sombra suave que sigue al cursor. */
+.tilt-card--light { --card-fill: #ffffff; }
 .tilt-card--light::after { display: none; }
 .tilt-card--light.is-active {
   box-shadow: var(--shadow-x) var(--shadow-y) 32px rgba(15,23,42,0.14), 0 20px 45px -14px var(--hover-glow, rgba(79,70,229,0.15));
@@ -272,27 +282,8 @@ a:hover { color: #4F46E5; }
 .how-num { display: inline-block; }
 @keyframes howNumPulse { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .how-step.is-active .how-num { animation: howNumPulse .5s ease; }
-/* Video con play manual — sin autoplay ni muted, arranca (con audio) solo
-   con un gesto explícito del usuario. El botón desaparece una vez que el
-   video arrancó; de ahí en adelante manda el control nativo. */
-.sk-video-wrap { position: relative; }
-.sk-video-play-btn {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 56px; height: 56px; padding: 0; border: none; border-radius: 50%;
-  background: rgba(15, 23, 42, 0.55); cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: background .2s ease, transform .2s ease;
-}
-.sk-video-play-btn svg { width: 22px; height: 22px; margin-left: 3px; }
-.sk-video-play-btn:hover { background: rgba(15, 23, 42, 0.78); transform: translate(-50%, -50%) scale(1.06); }
-.sk-video-play-btn:focus-visible { outline: 3px solid #67E8F9; outline-offset: 3px; }
-.sk-video-wrap.sk-video-started .sk-video-play-btn { display: none; }
-/* Grillas con columnas fijas por ancho: con auto-fit, 6 servicios o 3 casos
-   dejaban huecos o filas desparejas según el ancho. */
-.svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.casos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+/* Grillas con columnas fijas por ancho (con auto-fit quedaban filas desparejas). */
 .pkg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; gap: 24px; }
-.comp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 /* Diseño Web: 4 planes en fila y, debajo, "Renueva tu Página Web" a todo el
    ancho. En escritorio la promo es un banner horizontal (texto | viñetas |
    precio y botón); por debajo de 1024px se apila como una tarjeta normal. */
@@ -316,12 +307,6 @@ a:hover { color: #4F46E5; }
 .cmp-mark { padding: 12px 8px; font-weight: 700; text-align: center; align-self: center; }
 /* Mismo ancho que las 2 tarjetas de paquetes, para que la comparativa y "Más servicios" alineen con ellas. */
 .pkg-narrow { width: 100%; max-width: 824px; margin: 0 auto; }
-.comp-ejemplo summary { cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #22D3EE; padding: 6px 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
-.comp-ejemplo summary::-webkit-details-marker { display: none; }
-.comp-ejemplo summary:hover { color: #67E8F9; }
-.comp-ejemplo summary:focus-visible { outline: 2px solid #06B6D4; outline-offset: 2px; border-radius: 6px; }
-.comp-ejemplo[open] summary .comp-ejemplo-arrow { transform: rotate(180deg); }
-.comp-ejemplo-arrow { display: inline-block; transition: transform .25s ease; }
 /* Diagrama del hero: por debajo de 1056px no cabe al lado del texto, así que
    se dibuja en este espacio reservado debajo de la línea de confianza.
    initHeroConstellation detecta el modo por la altura de este elemento. */
@@ -347,15 +332,13 @@ a:hover { color: #4F46E5; }
   .mobile-nav-toggle { display: flex; }
   .promo-banner { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
   .promo-price, .promo-cta { align-self: auto; }
-  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .casos-grid, .comp-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1024px) {
   /* Si el panel quedó abierto y la ventana se agranda, no debe verse junto al menú completo. */
   #mobile-nav-panel { display: none; }
 }
 @media (max-width: 639px) {
-  .svc-grid, .pkg-grid, .web-grid { grid-template-columns: minmax(0, 1fr); }
+  .pkg-grid, .web-grid { grid-template-columns: minmax(0, 1fr); }
   .cmp-row { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); }
   .cmp-label { padding: 10px 12px; font-size: 13px; }
   .cmp-row--head .cmp-label { padding: 12px; font-size: 12px; }
@@ -368,10 +351,10 @@ a:hover { color: #4F46E5; }
   .site-header { padding: 14px var(--margen-lateral); }
   /* Espacio inferior y lateral: el botón flotante del chat (68px, abajo a la
      derecha) no debe quedar encima de la línea de confianza ni del diagrama. */
-  .hero-section { padding: 28px 20px 96px; }
+  .hero-section { padding: 14px 20px 76px; }
   .hero-trust { padding-right: 84px; }
   .hero-flow-spacer { height: min(300px, calc((100vw - 40px) * 0.7)); }
-  .hero-content { gap: 16px; }
+  .hero-content { gap: 12px; }
   /* Riel vertical del paso a paso: dentro del contenedor (left positivo),
      nunca con offset negativo — un padre con overflow:hidden lo recortaría. */
   [data-how-grid] { padding-left: 20px; }
@@ -425,3 +408,15 @@ a:hover { color: #4F46E5; }
 .hv-texto-gris:hover { color:#94A3B8 !important; }
 .hv-escala:hover { transform:scale(1.08) !important; }
 .hv-cerrar:hover { background:rgba(255,255,255,0.12) !important; color:#fff !important; }
+
+/* --- Titular del hero -------------------------------------------------------
+   Es una frase larga: el tamaño baja con el ancho (32 px a 375, 52 px desde ~1270).
+   Si cambia el texto o el tamaño, volver a medir su respaldo: node scripts/fuentes-respaldo.js */
+.hero-titulo { margin: 0; font-family: var(--fuente-titular); font-size: clamp(32px, 2.2vw + 24px, 52px); line-height: 1.08; font-weight: 800; letter-spacing: -1.4px; text-wrap: balance; }
+@media (max-width: 767px) { .hero-titulo { letter-spacing: -0.8px; } }
+/* Línea de confianza: cada frase con un punto teal; en móvil, una por renglón. */
+.hero-trust__item { display: inline-flex; align-items: center; gap: 8px; }
+.hero-trust__item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22D3EE; flex-shrink: 0; }
+@media (max-width: 767px) {
+  .hero-trust { flex-direction: column; gap: 6px !important; }
+}

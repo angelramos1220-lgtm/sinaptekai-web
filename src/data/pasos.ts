@@ -1,4 +1,4 @@
-// "Cómo funciona": los 4 pasos, con su duración.
+// "Cómo funciona" (para hoteles): los 4 pasos, con su duración.
 
 export interface Paso {
   numero: string;
@@ -14,25 +14,25 @@ export const pasos: Paso[] = [
   {
     numero: '01',
     duracion: 'Día 1',
-    titulo: 'Analizamos tu negocio',
-    texto: 'Estudiamos tus procesos actuales y detectamos qué tareas se pueden automatizar.',
+    titulo: 'Conocemos tu hotel',
+    texto: 'Habitaciones, tarifas, políticas y las preguntas que más recibe tu recepción.',
   },
   {
     numero: '02',
     duracion: 'Días 2-3',
-    titulo: 'Diseñamos tu agente de IA',
-    texto: 'Creamos el asistente y las automatizaciones a la medida de tu operación.',
+    titulo: 'Construimos tu asistente',
+    texto: 'Lo armamos con esa información y lo probamos con conversaciones reales antes de conectarlo.',
   },
   {
     numero: '03',
     duracion: 'Días 4-5',
-    titulo: 'Lo integramos con tus herramientas',
-    texto: 'Google Calendar, Sheets, correo y Telegram: todo conectado y funcionando.',
+    titulo: 'Lo conectamos',
+    texto: 'A tu mismo WhatsApp, a tu hoja de reservas y al aviso de recepción.',
   },
   {
     numero: '04',
     duracion: 'Desde el día 6',
-    titulo: 'Tu negocio atiende solo, y lo afinamos contigo',
-    texto: `Tu asistente ya atiende. Durante el primer mes revisamos contigo sus conversaciones reales y ajustamos respuestas y reglas cada semana. ${semanaDePrueba}`,
+    titulo: 'Lo afinamos contigo',
+    texto: `Durante el primer mes revisamos contigo sus conversaciones reales y ajustamos respuestas y reglas cada semana. ${semanaDePrueba}`,
   },
 ];

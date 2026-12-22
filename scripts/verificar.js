@@ -7,6 +7,7 @@
  *   node scripts/verificar.js --http                solo la parte de servidor (URLs, cabeceras, metas)
  *   node scripts/verificar.js --navegador           solo la parte de navegador
  *   node scripts/verificar.js --capturas [carpeta]  además guarda capturas de página completa a 375 y 1280 px
+ *   node scripts/verificar.js --anchos-captura 375,768,1280,1440   con --capturas: otros anchos
  *   node scripts/verificar.js --solo /casos         en el navegador, solo esa página
  *
  * Qué revisa:
@@ -20,7 +21,7 @@
  *              fallidas, sin desborde horizontal, cabecera en una sola fila, y todos los
  *              enlaces a WhatsApp con su evento contacto_whatsapp (origen y pagina).
  *              Además: menú (teclado y hamburguesa), entrada con ancla, formulario del
- *              checklist, chat y videos diferidos.
+ *              checklist, chat y redirecciones 301 de las páginas que ya no existen.
  *
  * No toca producción: las llamadas a n8n y a Google Analytics se responden aquí mismo con
  * datos simulados; el formulario del checklist nunca llega a n8n.
@@ -53,29 +54,50 @@ const PORT = 9342;
 const DOMINIO = 'https://synaptekai.tech';
 const DOMINIO_PRUEBA = 'nuevo.synaptekai.tech';
 const WIDTHS = [375, 768, 1280, 1440];
-const WIDTHS_CAPTURA = [375, 1280];
+const WIDTHS_CAPTURA = opt('anchos-captura', '375,1280').split(',').map(Number);
 // Anchos extra para la cabecera: alrededor de los cortes de 1024 y 1240 px.
 const WIDTHS_CABECERA = [320, 375, 768, 1023, 1024, 1100, 1239, 1240, 1280, 1440];
 
 // Páginas del sitio. "servicio": lleva Service + FAQPage. "interna": lleva BreadcrumbList.
-const SERVICIOS = ['asistentes-whatsapp', 'paginas-web', 'visibilidad-google-ia', 'socio-tecnologico', 'automatizacion', 'complementarios'];
+// Las páginas de los módulos para hoteles (src/data/paginasServicio.ts).
+const SERVICIOS = ['asistente-whatsapp', 'pagina-web', 'google'];
 const PAGINAS = [
-  { ruta: '/', nombre: 'portada', md: '/index.md' },
-  // "automatizacion" no tiene un monto publicado: su dato Service va sin ofertas.
-  ...SERVICIOS.map((s) => ({ ruta: '/servicios/' + s, nombre: 'servicio-' + s, servicio: true, interna: true, md: '/servicios/' + s + '.md', sinOfertas: s === 'automatizacion' })),
+  { ruta: '/', nombre: 'portada', md: '/index.md', faq: true },
+  ...SERVICIOS.map((s) => ({ ruta: '/hoteles/' + s, nombre: 'hoteles-' + s, servicio: true, interna: true, md: '/hoteles/' + s + '.md' })),
   { ruta: '/casos', nombre: 'casos', interna: true, md: '/casos.md' },
   { ruta: '/precios', nombre: 'precios', interna: true, md: '/precios.md' },
+  { ruta: '/otros-negocios', nombre: 'otros-negocios', interna: true, md: '/otros-negocios.md' },
   { ruta: '/privacidad', nombre: 'privacidad', interna: true },
   { ruta: '/terminos', nombre: 'terminos', interna: true },
   { ruta: '/gracias', nombre: 'gracias', noindex: true },
 ];
-// Orígenes admitidos del evento contacto_whatsapp.
-const ORIGENES = ['header', 'hero', 'caso', 'contacto', 'diseno-web', 'flotante', 'footer', 'privacidad', 'terminos',
-  'paquete-asistente', 'paquete-360', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'redes', 'videos', 'inventario',
-  'servicio-asistentes', 'servicio-web', 'servicio-visibilidad', 'servicio-socio', 'servicio-automatizacion',
-  'servicio-complementarios', 'casos', 'precios', 'gracias-checklist'];
+// Orígenes admitidos del evento contacto_whatsapp. Los de la portada anterior (hero, caso,
+// contacto, redes, videos, inventario y los servicio-*) ya no deben aparecer.
+const ORIGENES = ['header', 'footer', 'flotante',
+  // Portada y páginas para hoteles. "hero-demo" solo existe si banderas.ts tiene DEMO_WHATSAPP.
+  'hero-hotel', 'hero-demo', 'caso-due', 'modulo-asistente', 'modulo-web', 'modulo-google', 'plan-asistente',
+  'plan-reservas-directas', 'plan-web', 'plan-google', 'faq', 'contacto-hotel',
+  // Otros negocios (portada compacta y /otros-negocios).
+  'otros-negocios', 'comentarios', 'diseno-web', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'paquete-asistente', 'paquete-360',
+  'casos', 'precios', 'privacidad', 'terminos', 'gracias-checklist'];
+// Redirecciones 301 de las páginas /servicios/… (nginx.conf): origen → destino, en un solo salto.
+const REDIRECCIONES = [
+  ['asistentes-whatsapp', '/hoteles/asistente-whatsapp'],
+  ['paginas-web', '/otros-negocios#paginas-web'],
+  ['visibilidad-google-ia', '/otros-negocios#visibilidad-google'],
+  ['socio-tecnologico', '/otros-negocios#socio-tecnologico'],
+  ['automatizacion', '/otros-negocios#automatizacion'],
+  ['complementarios', '/otros-negocios'],
+];
 // Lo que no puede aparecer en ningún texto del sitio.
-const PROHIBIDO = [/hostal/i, /[óo]ptica caballero/i, /visual lents/i, /US\$|USD|d[óo]lares/];
+// Palabras completas: "lujo" no debe saltar con "flujo". Sin \b junto a letras acentuadas
+// (en JavaScript \b no las considera letras): se delimita con (?<!\p{L}) y (?!\p{L}).
+const PALABRA = (p) => new RegExp('(?<!\\p{L})' + p + '(?!\\p{L})', 'iu');
+// "Óptica" va sin delimitar (la Ó no cuenta como letra para \b). Oral Dent y los
+// complementarios salieron del sitio en diciembre de 2026.
+const PROHIBIDO = [PALABRA('hostal(?:es)?'), PALABRA('boutiques?'), PALABRA('lujos?'), /[óÓoO]ptica/, /visual lents/i, /US\$|USD|d[óo]lares/,
+  /primeros lugares/i, /confirma la reserva/i, /\d+\s?%[^.]{0,40}comisi[óo]n|comisi[óo]n[^.]{0,40}\d+\s?%/i,
+  /oral\s*dent/i, PALABRA('complementarios?')];
 
 // Las direcciones de n8n salen de src/data/negocio.ts. Todo lo que vaya hacia ellas se
 // responde aquí mismo. Si no se pueden leer, no se ejecuta nada: mejor no probar que
@@ -169,11 +191,14 @@ async function verificarServidor() {
       if (ld.invalidos) problemas.push(ld.invalidos + ' JSON-LD inválido');
       if (!ld.tipos.some((x) => /ProfessionalService|Organization/.test(x))) problemas.push('falta JSON-LD del negocio');
       if (p.servicio && !ld.tipos.includes('Service')) problemas.push('falta JSON-LD Service');
-      if (p.servicio && !ld.tipos.includes('FAQPage')) problemas.push('falta JSON-LD FAQPage');
+      if ((p.servicio || p.faq) && !ld.tipos.includes('FAQPage')) problemas.push('falta JSON-LD FAQPage');
       if (p.interna && !ld.tipos.includes('BreadcrumbList')) problemas.push('falta JSON-LD BreadcrumbList');
       if (p.servicio && !p.sinOfertas && !/"priceCurrency":"PEN"/.test(html)) problemas.push('Service sin ofertas en PEN');
       if (/"priceCurrency":"(?!PEN)/.test(html)) problemas.push('hay una oferta en otra moneda');
-      for (const re of PROHIBIDO) if (re.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) problemas.push('texto prohibido ' + re);
+      const sinScripts = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      for (const re of PROHIBIDO) if (re.test(sinScripts)) problemas.push('texto prohibido ' + re);
+      // La franja "Sitio de prueba" no está en el HTML: la inserta un script solo fuera del dominio real.
+      if (/class="franja-prueba"|Sitio de prueba/i.test(sinScripts)) problemas.push('la franja "Sitio de prueba" está en el HTML servido');
       if (ruta === p.ruta && !p.noindex) {
         if (titulos.has(t)) problemas.push('título repetido con ' + titulos.get(t)); else titulos.set(t, ruta);
         if (descripciones.has(d)) problemas.push('descripción repetida con ' + descripciones.get(d)); else descripciones.set(d, ruta);
@@ -203,10 +228,24 @@ async function verificarServidor() {
     const r = await pedir(ruta);
     ok(r.estado === 200 && tipo.test(r.cab['content-type'] || ''), ruta + ' → 200 ' + (r.cab['content-type'] || '') + ' (' + r.cuerpo.length + ' bytes)', 'estado ' + r.estado + ', tipo ' + r.cab['content-type']);
   }
-  const videos = fs.existsSync(path.join(ROOT, 'public/assets/videos')) ? fs.readdirSync(path.join(ROOT, 'public/assets/videos')) : [];
-  for (const v of videos) {
-    const r = await pedir('/assets/videos/' + v, { method: 'HEAD' });
-    ok(r.estado === 200, '/assets/videos/' + v + ' → 200', 'estado ' + r.estado);
+  const r404 = await pedir('/assets/videos/oral-dent-demo.mp4', { method: 'HEAD' });
+  ok(r404.estado === 404, 'los videos de los complementarios ya no se publican (/assets/videos/… → 404)', 'estado ' + r404.estado);
+
+  titulo('Servidor: redirecciones 301 de /servicios/…');
+  for (const [origen, destino] of REDIRECCIONES) {
+    const problemas = [];
+    for (const variante of ['', '.html', '/']) {
+      const ruta = '/servicios/' + origen + variante;
+      const r = await pedir(ruta);
+      if (r.estado !== 301 || r.cab.location !== destino) problemas.push(ruta + ' → ' + r.estado + ' ' + (r.cab.location || ''));
+    }
+    // Un solo salto: el destino (sin el ancla) responde 200.
+    const final = await pedir(destino.split('#')[0]);
+    if (final.estado !== 200) problemas.push('el destino responde ' + final.estado);
+    const md = await pedir('/servicios/' + origen + '.md');
+    const destinoMd = origen === 'asistentes-whatsapp' ? '/hoteles/asistente-whatsapp.md' : '/otros-negocios.md';
+    if (md.estado !== 301 || md.cab.location !== destinoMd) problemas.push('.md → ' + md.estado + ' ' + (md.cab.location || ''));
+    ok(!problemas.length, '/servicios/' + origen + ' (y .html, /, .md) → 301 a ' + destino + ' en un solo salto', problemas.join('; '));
   }
 
   titulo('Servidor: robots, sitemap y llms.txt');
@@ -226,7 +265,7 @@ async function verificarServidor() {
   const enSitemap = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
   const esperadas = PAGINAS.filter((p) => !p.noindex).map((p) => DOMINIO + p.ruta).concat([DOMINIO + '/bot']);
   ok(esperadas.every((u) => enSitemap.includes(u)), 'sitemap.xml lista las ' + esperadas.length + ' páginas indexables', 'faltan: ' + esperadas.filter((u) => !enSitemap.includes(u)).join(', '));
-  ok(!enSitemap.some((u) => /gracias|404|\.html/.test(u)), 'sitemap.xml sin la página de gracias, sin la 404 y sin variantes .html', enSitemap.filter((u) => /gracias|404|\.html/.test(u)).join(', '));
+  ok(!enSitemap.some((u) => /gracias|404|\.html|\/servicios\//.test(u)), 'sitemap.xml sin la página de gracias, sin la 404, sin variantes .html y sin las URLs redirigidas (/servicios/…)', enSitemap.filter((u) => /gracias|404|\.html|\/servicios\//.test(u)).join(', '));
   const llms = (await pedir('/llms.txt')).texto;
   ok(PAGINAS.filter((p) => p.md).every((p) => llms.includes(DOMINIO + p.md) || llms.includes(DOMINIO + p.ruta)), 'llms.txt enlaza todas las páginas con versión Markdown', PAGINAS.filter((p) => p.md && !llms.includes(DOMINIO + p.md) && !llms.includes(DOMINIO + p.ruta)).map((p) => p.ruta).join(', '));
   for (const re of PROHIBIDO) ok(!re.test(llms), 'llms.txt sin ' + re);
@@ -520,20 +559,20 @@ async function verificarNavegador() {
     // "o" son las opciones de cargar(): contra localhost, el nombre del dominio real.
     const probarAnalytics = async (o, etiqueta) => {
       const urlGtag = 'https://www.googletagmanager.com/gtag/js?id=' + GA4;
-      const estado = () => evalJs('({ host: location.hostname, activo: window.__ga4Activo, scripts: Array.from(document.querySelectorAll(\'script[src*="googletagmanager"]\')).map((s) => s.src), franja: document.querySelector(".franja-prueba").getBoundingClientRect().height, cola: JSON.stringify(Array.from(window.dataLayer || []).map((x) => Array.from(x)).filter((x) => x[0] !== "js")) })');
+      const estado = () => evalJs('({ host: location.hostname, activo: window.__ga4Activo, scripts: Array.from(document.querySelectorAll(\'script[src*="googletagmanager"]\')).map((s) => s.src), franja: document.querySelectorAll(".franja-prueba").length, cola: JSON.stringify(Array.from(window.dataLayer || []).map((x) => Array.from(x)).filter((x) => x[0] !== "js")) })');
       const pidio = () => pedidas.filter((u) => u.startsWith(urlGtag)).length;
       const soloConfig = JSON.stringify([['config', GA4]]);
-      const conEvento = JSON.stringify([['config', GA4], ['event', 'contacto_whatsapp', { origen: 'hero', pagina: '/' }]]);
+      const conEvento = JSON.stringify([['config', GA4], ['event', 'contacto_whatsapp', { origen: 'hero-hotel', pagina: '/' }]]);
 
       // 1. Recién cargada, sin tocar nada.
       await cargar('/', 1280, Object.assign({ espera: 250 }, o));
       const a = await estado();
-      ok(a.activo === true && a.franja === 0 && a.cola === soloConfig && !a.scripts.length && !pidio(), etiqueta + ': sin franja de prueba; Google Analytics ' + GA4 + ' queda configurado en la cola y gtag.js no se pide mientras la página se dibuja', JSON.stringify({ a, pedidos: pidio() }));
+      ok(a.activo === true && a.franja === 0 && a.cola === soloConfig && !a.scripts.length && !pidio(), etiqueta + ': sin franja de prueba (el elemento no existe); Google Analytics ' + GA4 + ' queda configurado en la cola y gtag.js no se pide mientras la página se dibuja', JSON.stringify({ a, pedidos: pidio() }));
 
       // 2. Un clic en WhatsApp antes de que la librería cargue: el evento espera en la cola.
       await evalJs(`(() => {
         window.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('a'); if (x) e.preventDefault(); }, true);
-        const marca = document.querySelector('#inicio [data-origen="hero"]');
+        const marca = document.querySelector('#inicio [data-origen="hero-hotel"]');
         const enlace = marca.matches('a') ? marca : marca.querySelector('a[href*="wa.me"]');
         enlace.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       })()`);
@@ -601,7 +640,7 @@ async function verificarNavegador() {
     if (!SOLO) {
       // ---------- Cabecera en los cortes
       titulo('Navegador: cabecera en una fila (portada y una página interna)');
-      for (const ruta of ['/', '/servicios/visibilidad-google-ia']) {
+      for (const ruta of ['/', '/hoteles/google']) {
         const filas = [];
         const problemas = [];
         for (const w of WIDTHS_CABECERA) {
@@ -613,7 +652,7 @@ async function verificarNavegador() {
           if (modo !== esperado) problemas.push(w + ' px: ' + modo + ' y debía ser ' + esperado);
           if (!c.unaFila || !c.dentro || c.enlacesPartidos) problemas.push(w + ' px: no cabe en una fila');
           if (c.holgura !== null && c.holgura < 12) problemas.push(w + ' px: el menú queda a ' + c.holgura + ' px de lo que tiene al lado');
-          if (!c.hamburguesa && c.menu !== 6) problemas.push(w + ' px: ' + c.menu + ' entradas de menú visibles (deben ser 6)');
+          if (!c.hamburguesa && c.menu !== 5) problemas.push(w + ' px: ' + c.menu + ' entradas de menú visibles (deben ser 5: Soluciones, Caso de éxito, Precios, Cómo funciona, Contacto)');
         }
         ok(!problemas.length, ruta + ' → ' + filas.join(' · '), problemas.join(' · '));
       }
@@ -676,7 +715,7 @@ async function verificarNavegador() {
           if (CAPTURAS) await capturar('sitio-de-prueba-portada', w);
         }
         ok(!problemasPrueba.length, DOMINIO_PRUEBA + ': franja "' + franja.texto + '" arriba de la página (' + franja.alto + ' px), sin Google Analytics', problemasPrueba.join(' · '));
-        await cargar('/servicios/paginas-web', 1280, { host: DOMINIO_PRUEBA });
+        await cargar('/hoteles/pagina-web', 1280, { host: DOMINIO_PRUEBA });
         ok(await evalJs('document.querySelector(".franja-prueba").getBoundingClientRect().height > 0'), DOMINIO_PRUEBA + ': la franja también sale en las páginas internas');
 
         await probarAnalytics({ host: 'synaptekai.tech' }, 'synaptekai.tech (contenedor local)');
@@ -694,11 +733,13 @@ async function verificarNavegador() {
       await tecla('Escape', 'Escape', 27);
       const m3 = await evalJs('(() => { const b = document.querySelector("[data-menu-servicios] button"); return { exp: b.getAttribute("aria-expanded"), oculto: document.getElementById("submenu-servicios").hidden, foco: document.activeElement === b }; })()');
       await tecla('Enter', 'Enter', 13, '\r');
-      await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9); await tecla('Tab', 'Tab', 9);
+      // 5 enlaces en el submenú: el sexto Tab sale de él.
+      for (let i = 0; i < 6; i++) await tecla('Tab', 'Tab', 9);
       const m4 = await evalJs('({ oculto: document.getElementById("submenu-servicios").hidden, foco: document.activeElement.getAttribute("href") })');
-      ok(m0.exp === 'false' && m0.oculto && m1.exp === 'true' && !m1.oculto && m1.enlaces.length === 6 && m1.enlaces.every((h) => h.startsWith('/servicios/')),
-        'submenú Servicios: cerrado al cargar; Enter lo abre y muestra las 6 páginas de servicio', JSON.stringify({ m0, m1 }));
-      ok(m2 === '/servicios/asistentes-whatsapp', 'flecha abajo lleva el foco al primer enlace del submenú', 'foco en ' + m2);
+      const gruposSub = await evalJs('Array.from(document.querySelectorAll("#submenu-servicios .submenu__titulo")).map((e) => e.textContent.trim()).join(" | ")');
+      ok(m0.exp === 'false' && m0.oculto && m1.exp === 'true' && !m1.oculto && m1.enlaces.join(',') === '/hoteles/asistente-whatsapp,/hoteles/pagina-web,/hoteles/google,/otros-negocios#paginas-web,/otros-negocios' && gruposSub === 'Para hoteles | Para cualquier negocio',
+        'submenú Soluciones: cerrado al cargar; Enter lo abre con dos grupos (' + gruposSub + ') y sus 5 enlaces', JSON.stringify({ m0, m1, gruposSub }));
+      ok(m2 === '/hoteles/asistente-whatsapp', 'flecha abajo lleva el foco al primer enlace del submenú', 'foco en ' + m2);
       ok(m3.exp === 'false' && m3.oculto && m3.foco, 'Escape lo cierra y devuelve el foco al botón', JSON.stringify(m3));
       ok(m4.oculto && m4.foco === '/casos', 'al salir con Tab se cierra y el foco sigue en el menú (' + m4.foco + ')', JSON.stringify(m4));
       ok(m0.actual === '/casos', 'la página actual va marcada con aria-current en el menú', 'marcado: ' + m0.actual);
@@ -713,7 +754,7 @@ async function verificarNavegador() {
       const raton2 = await evalJs('document.getElementById("submenu-servicios").hidden');
       ok(raton1 && raton2, 'con el ratón: se abre al pasar por encima y se cierra al salir', 'abre=' + raton1 + ' cierra=' + raton2);
 
-      await cargar('/servicios/paginas-web', 375);
+      await cargar('/hoteles/pagina-web', 375);
       const h0 = await evalJs('document.getElementById("mobile-nav-panel").hidden');
       await evalJs('document.getElementById("mobile-nav-toggle").click()');
       await sleep(250);
@@ -724,8 +765,8 @@ async function verificarNavegador() {
       await tecla('Escape', 'Escape', 27);
       const h3 = await evalJs('({ oculto: document.getElementById("mobile-nav-panel").hidden, foco: document.activeElement.id })');
       ok(h0 && !h1.oculto && h1.exp === 'true' && h1.cabe && !h1.desborde, 'hamburguesa (375 px): abre el panel sin desbordar', JSON.stringify(h1));
-      ok(h1.servicios && h1.actual === '/servicios/paginas-web' && h1.enlaces.filter((h) => h.startsWith('/servicios/')).length === 6, 'en una página de servicio el panel abre con "Servicios" desplegado y la página marcada', JSON.stringify(h1));
-      ok(!h2.servicios && h2.exp === 'false', '"Servicios" se contrae y se expande dentro del panel', JSON.stringify(h2));
+      ok(h1.servicios && h1.actual === '/hoteles/pagina-web' && h1.enlaces.filter((h) => h.startsWith('/hoteles/') || h.startsWith('/otros-negocios')).length === 5, 'en una página para hoteles el panel abre con "Soluciones" desplegado y la página marcada', JSON.stringify(h1));
+      ok(!h2.servicios && h2.exp === 'false', '"Soluciones" se contrae y se expande dentro del panel', JSON.stringify(h2));
       ok(h3.oculto && h3.foco === 'mobile-nav-toggle', 'Escape cierra el panel y devuelve el foco al botón', JSON.stringify(h3));
       await cargar('/', 375);
       await evalJs('document.getElementById("mobile-nav-toggle").click()');
@@ -734,7 +775,7 @@ async function verificarNavegador() {
       await evalJs('document.querySelector(".panel-servicios__boton").click()');
       await sleep(200);
       const h5 = await evalJs('(() => { const p = document.getElementById("mobile-nav-panel"); return { servicios: !document.getElementById("panel-servicios").hidden, enlaces: Array.from(p.querySelectorAll("a")).filter((a) => a.getClientRects().length).length, altoPanel: Math.round(p.getBoundingClientRect().bottom), ventana: window.innerHeight, scroll: getComputedStyle(p).overflowY, posicion: getComputedStyle(p).position }; })()');
-      ok(!h4.servicios && h5.servicios && h5.enlaces === 12, 'en la portada "Servicios" empieza contraído y al expandirlo quedan los 12 enlaces del panel', JSON.stringify({ h4, h5 }));
+      ok(!h4.servicios && h5.servicios && h5.enlaces === 10, 'en la portada "Soluciones" empieza contraído y al expandirlo quedan los 10 enlaces del panel', JSON.stringify({ h4, h5 }));
       // El panel va en el flujo de la página (no es fijo): si es más alto que la pantalla, se desplaza con ella.
       if (h5.altoPanel > h5.ventana && /fixed|absolute/.test(h5.posicion) && !/auto|scroll/.test(h5.scroll)) aviso('el panel del menú móvil mide más que la pantalla (' + h5.altoPanel + ' de ' + h5.ventana + ' px) y no tiene scroll propio');
 
@@ -765,16 +806,27 @@ async function verificarNavegador() {
       const a5 = await evalJs(posicion.replace('ID', 'aquamatic'));
       const topeCasos = await evalJs('Math.round(window.scrollY) >= Math.round(document.documentElement.scrollHeight - window.innerHeight) - 2');
       ok(a5.hash === '#aquamatic' && ((a5.arriba >= -2 && a5.arriba <= 32) || topeCasos), '/casos#aquamatic baja hasta el caso (queda a ' + a5.arriba + ' px del borde)', JSON.stringify(a5));
-      for (const id of ['due-hotel', 'aquamatic', 'oral-dent']) {
+      for (const id of ['due-hotel', 'aquamatic']) {
         const hay = await evalJs('!!document.getElementById("' + id + '")');
         ok(hay, '/casos tiene el ancla #' + id);
       }
+      const grupos = await evalJs('Array.from(document.querySelectorAll("h2.grupo-titulo")).map((e) => e.textContent.trim()).join(" | ")');
+      ok(grupos === 'Hoteles | Otros negocios' && !(await evalJs('!!document.getElementById("oral-dent")')), '/casos: primero "Hoteles" (Due Hotel), después "Otros negocios" (Aquamatic), sin Oral Dent', grupos);
+      await cargar('/otros-negocios', 1280);
+      const anclasOtros = await evalJs('["paginas-web", "visibilidad-google", "socio-tecnologico", "automatizacion", "aquamatic"].filter((id) => !document.getElementById(id))');
+      ok(!anclasOtros.length, '/otros-negocios tiene las anclas #paginas-web, #visibilidad-google, #socio-tecnologico, #automatizacion y #aquamatic', 'faltan: ' + anclasOtros.join(', '));
+      await cargar('/otros-negocios#socio-tecnologico', 1280, { espera: 2200 });
+      const a6 = await evalJs(posicion.replace('ID', 'socio-tecnologico'));
+      ok(a6.hash === '#socio-tecnologico' && a6.arriba >= -2 && a6.arriba <= 32, 'entrar con /otros-negocios#socio-tecnologico (destino de una 301) baja hasta la tarjeta (' + a6.arriba + ' px del borde)', JSON.stringify(a6));
 
       // ---------- Formulario del checklist (interceptado: no llega a n8n)
-      titulo('Navegador: checklist, popup, chat y videos');
+      titulo('Navegador: checklist, popup y chat');
       const webhookChecklist = WEBHOOK_CHECKLIST;
       const webhookChat = WEBHOOK_CHAT;
-      await cargar('/', 1280);
+      // El checklist y su popup están en /otros-negocios (se mudaron de la portada en diciembre de 2026).
+      const sinChecklist = await (async () => { await cargar('/', 1280); return evalJs('!document.querySelector("[data-lead-form]") && !document.getElementById("lead-modal-overlay") && !document.getElementById("form-comentarios")'); })();
+      ok(sinChecklist, 'la portada ya no tiene el checklist, su popup ni el formulario de comentarios');
+      await cargar('/otros-negocios', 1280);
       capturadas = [];
       const vacio = await evalJs(`(() => {
         const f = document.querySelector('form[data-lead-source="seccion"]');
@@ -815,18 +867,20 @@ async function verificarNavegador() {
           for (const k of Object.keys(datos)) f.elements[k].value = datos[k];
           f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         };
-        enviar('form-contacto', { nombre: 'Ana', negocio: 'Bodega Ana', mensaje: 'Quiero un asistente' });
-        enviar('form-comentarios', { fbNombre: '', fbComentario: 'Muy clara la web' });
-        return { abiertas, eventos };
+        enviar('form-contacto', { nombre: 'Ana', negocio: 'Hotel Ana', ciudad: 'Cusco', mensaje: 'Quiero un asistente' });
+        // "Déjanos un comentario" (footer): enlace a WhatsApp con el comienzo del mensaje de siempre.
+        const comentario = document.getElementById('comentarios');
+        const textoComentario = comentario && comentario.tagName === 'A' ? new URL(comentario.href).searchParams.get('text') : null;
+        return { abiertas, eventos, textoComentario, origenComentario: comentario ? comentario.closest('[data-origen]').dataset.origen : null, enPie: !!(comentario && comentario.closest('footer')) };
       })()`);
-      ok(formularios.abiertas[0] === 'https://wa.me/51939584377?text=Hola, soy Ana de Bodega Ana. Quiero un asistente' && formularios.eventos.length === 1 && formularios.eventos[0] === 'contacto_whatsapp {"origen":"contacto","pagina":"/"}',
-        'formulario de Contacto: abre WhatsApp con el mensaje armado y registra contacto_whatsapp (origen contacto)', JSON.stringify(formularios));
-      ok(formularios.abiertas[1] === 'https://wa.me/51939584377?text=Comentario de un visitante de la web: Muy clara la web',
-        'formulario de Comentarios: abre WhatsApp con el comentario (' + (formularios.abiertas[1] || '').split('text=')[1] + ')', JSON.stringify(formularios.abiertas));
+      ok(formularios.abiertas[0] === 'https://wa.me/51939584377?text=Hola, soy Ana de Hotel Ana, en Cusco. Quiero un asistente' && formularios.eventos.length === 1 && formularios.eventos[0] === 'contacto_whatsapp {"origen":"contacto-hotel","pagina":"/"}',
+        'formulario de Contacto: abre WhatsApp con nombre, hotel, ciudad y mensaje, y registra contacto_whatsapp (origen contacto-hotel)', JSON.stringify(formularios));
+      ok(formularios.textoComentario === 'Comentario de un visitante de la web: ' && formularios.origenComentario === 'comentarios' && formularios.enPie,
+        '"Déjanos un comentario" en el footer (ancla #comentarios): abre WhatsApp con "' + formularios.textoComentario + '" y origen comentarios', JSON.stringify(formularios));
 
       // ---------- Popup
       await prepararAlmacen(false);
-      await cargar('/', 1280);
+      await cargar('/otros-negocios', 1280);
       const estadoPopup = 'getComputedStyle(document.getElementById("lead-modal-overlay")).display';
       const p0 = await evalJs(estadoPopup);
       await evalJs('window.scrollTo({ top: document.documentElement.scrollHeight * 0.45, behavior: "instant" })'); await sleep(500);
@@ -840,48 +894,44 @@ async function verificarNavegador() {
       const origenModal = await evalJs('document.querySelector("#lead-modal form").dataset.leadSource');
       ok(p0 === 'none' && p45 === 'none' && p72 === 'flex' && pClave === '1' && pEsc === 'none' && origenModal === 'modal', 'popup "' + pTitulo + '": aparece al 70 % del scroll, guarda la clave y se cierra con Escape', JSON.stringify({ p0, p45, p72, pClave, pEsc, origenModal }));
       await prepararAlmacen(null);
-      await cargar('/', 1280);
+      await cargar('/otros-negocios', 1280);
       await evalJs('window.scrollTo({ top: document.documentElement.scrollHeight * 0.8, behavior: "instant" })'); await sleep(600);
       ok((await evalJs(estadoPopup)) === 'none', 'popup: no vuelve a salir en la siguiente visita');
       const sinPopup = await (async () => { await cargar('/casos', 1280); return evalJs('!document.getElementById("lead-modal-overlay")'); })();
-      dato('El popup solo existe en la portada (en /casos: ' + (sinPopup ? 'no está' : 'SÍ está') + ').');
+      dato('El popup solo existe en /otros-negocios (en /casos: ' + (sinPopup ? 'no está' : 'SÍ está') + ').');
+      // /#recursos (enlaces viejos) lleva a /otros-negocios#recursos.
+      await cargar('/#recursos', 1280, { espera: 1500 });
+      const recursos = await evalJs('({ ruta: location.pathname, hash: location.hash, hay: !!document.getElementById("recursos") })');
+      ok(recursos.ruta === '/otros-negocios' && recursos.hash === '#recursos' && recursos.hay, '/#recursos lleva a /otros-negocios#recursos', JSON.stringify(recursos));
       await prepararAlmacen(true);
 
       // ---------- Chat en una página interna
-      await cargar('/servicios/paginas-web', 1280);
+      await cargar('/hoteles/pagina-web', 1280);
       capturadas = [];
       const chat = await evalJs(`(() => {
+        const ids = () => Array.from(document.querySelectorAll('#sk-chips .sk-chip[data-id]')).map((c) => c.getAttribute('data-id')).join(',');
+        const textos = () => Array.from(document.querySelectorAll('#sk-chips .sk-chip')).map((c) => c.textContent.trim()).join(' | ');
         document.getElementById('sk-launcher').click();
-        const chips = Array.from(document.querySelectorAll('#sk-chips .sk-chip')).map((c) => c.getAttribute('data-id'));
-        document.querySelector('#sk-chips .sk-chip[data-id="web"]').click();
+        const hoteles = { ids: ids(), textos: textos() };
+        document.querySelector('#sk-chips .sk-chip[data-lista="otros"]').click();
+        const otros = { ids: ids(), textos: textos() };
+        document.querySelector('#sk-chips .sk-chip[data-lista="hoteles"]').click();
+        document.querySelector('#sk-chips .sk-chip[data-clave="hotel-web"]').click();
         const enlaces = Array.from(document.querySelectorAll('#sk-log a[href*="wa.me"]')).length;
         document.getElementById('sk-close').click();
-        return { chips: chips.join(','), enlaces };
+        return { hoteles, otros, enlaces };
       })()`);
       await sleep(900);
       const envios = capturadas.filter((c) => c.metodo === 'POST');
       let cuerpoChat = {};
       try { cuerpoChat = JSON.parse(envios[0].cuerpo); } catch (e) { /* se informa abajo */ }
-      ok(chat.chips === 'asistentes,web,visibilidad,socio,automatizacion,redes,videos,inventario', 'chat: los 8 servicios con sus ids de siempre (' + chat.chips + ')');
+      ok(chat.hoteles.ids === 'asistentes,web,visibilidad' && /Otro tipo de negocio$/.test(chat.hoteles.textos), 'chat: primero la lista para hoteles (' + chat.hoteles.textos + '), con ids de siempre (' + chat.hoteles.ids + ')', JSON.stringify(chat.hoteles));
+      ok(chat.otros.ids === 'web,visibilidad,socio,automatizacion' && chat.enlaces === 1, 'chat: "Otro tipo de negocio" abre la segunda lista (' + chat.otros.textos + '), ids ' + chat.otros.ids + '; sin redes, videos ni inventario', JSON.stringify(chat.otros));
       ok(envios.length === 1 && envios[0].url === webhookChat, 'chat: un solo envío por carga, al mismo webhook (interceptado)', envios.length + ' envíos');
-      ok(Object.keys(cuerpoChat).join(',') === 'timestamp,sessionId,servicioElegido,mensajes,userAgent,referrer,paginaOrigen' && cuerpoChat.servicioElegido === 'web' && /\/servicios\/paginas-web$/.test(cuerpoChat.paginaOrigen || ''),
+      ok(Object.keys(cuerpoChat).join(',') === 'timestamp,sessionId,servicioElegido,mensajes,userAgent,referrer,paginaOrigen' && cuerpoChat.servicioElegido === 'web' && /\/hoteles\/pagina-web$/.test(cuerpoChat.paginaOrigen || ''),
         'chat: mismo cuerpo (servicioElegido=' + cuerpoChat.servicioElegido + ', paginaOrigen=' + (cuerpoChat.paginaOrigen || '').replace(BASE, '') + ')', Object.keys(cuerpoChat).join(','));
       const claves = await evalJs('Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter((k) => k.indexOf("synaptekai") === 0).sort().join(", ")');
       dato('Claves de almacenamiento en uso tras abrir el chat: ' + claves);
-
-      // ---------- Videos diferidos
-      await cargar('/servicios/complementarios', 1280);
-      const deVideo = () => pedidas.filter((u) => /\/assets\/videos\//.test(u)).map((u) => u.split('/').pop());
-      const v0 = deVideo();
-      const ejemplos = await evalJs('(() => { const d = Array.from(document.querySelectorAll("details[data-ejemplo]")); if (!d.length) return 0; d[0].scrollIntoView({ block: "center", behavior: "instant" }); d[0].querySelector("summary").click(); return d.length; })()');
-      await sleep(900);
-      const v1 = deVideo();
-      // Con gesto de usuario: sin él, el navegador no deja reproducir un video con sonido.
-      await cdp.send('Runtime.evaluate', { expression: 'document.querySelector("details[data-ejemplo] [data-video-playbtn]").click()', userGesture: true });
-      await sleep(1500);
-      const v2 = deVideo();
-      ok(ejemplos === 2 && v0.length === 0 && v1.length === 1 && !/\.mp4/.test(v1[0]) && v2.some((u) => /\.mp4/.test(u)),
-        '/servicios/complementarios: nada de video al cargar; "Ver ejemplo" pide solo la portada (' + v1.join(', ') + ') y el video baja al pulsar reproducir', JSON.stringify({ ejemplos, v0, v1, v2 }));
 
       // ---------- Fuentes que llegan tarde: la página no debe saltar
       // Se retienen las fuentes 1,5 s: la página se dibuja con la fuente de respaldo y
@@ -895,7 +945,7 @@ async function verificarNavegador() {
       })`);
       retrasoFuentes = 1500;
       try {
-        for (const [ruta, anchos, tope] of [['/', [344, 360, 375, 390, 393, 412, 430, 768, 1280], 0.05], ['/servicios/asistentes-whatsapp', [375, 412, 1280], 0.05], ['/casos', [375, 412, 1280], 0.05], ['/precios', [375, 768, 1280], 0.05]]) {
+        for (const [ruta, anchos, tope] of [['/', [344, 360, 375, 390, 393, 412, 430, 768, 1280], 0.05], ['/hoteles/asistente-whatsapp', [375, 412, 1280], 0.05], ['/casos', [375, 412, 1280], 0.05], ['/precios', [375, 768, 1280], 0.05], ['/otros-negocios', [375, 1280], 0.05]]) {
           const fila = []; const problemas = [];
           for (const w of anchos) {
             await cargar(ruta, w, { espera: 1200 });
@@ -912,7 +962,7 @@ async function verificarNavegador() {
 
       // ---------- Peso de la carga inicial
       titulo('Navegador: peso de la carga inicial (sin caché, 1280 px)');
-      for (const ruta of ['/', '/servicios/asistentes-whatsapp', '/casos']) {
+      for (const ruta of ['/', '/hoteles/asistente-whatsapp', '/casos', '/otros-negocios']) {
         await cargar(ruta, 1280, { espera: 2500 });
         const kb = Math.round(bytes / 102.4) / 10;
         const n = pedidas.filter((u) => u.startsWith(BASE)).length;

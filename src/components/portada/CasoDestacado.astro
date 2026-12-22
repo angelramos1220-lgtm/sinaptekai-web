@@ -1,0 +1,30 @@
+---
+// Caso Due Hotel destacado en la portada. Lleva el ancla #casos. Textos exactos de
+// src/data/casos.ts (aprobados por el cliente, solo para este sitio web), con sus cifras
+// si las hay (src/data/banderas.ts) y el enlace al caso completo en /casos#due-hotel.
+import Encabezado from './Encabezado.astro';
+import TarjetaCaso from '../tarjetas/TarjetaCaso.astro';
+import Testimonio from '../tarjetas/Testimonio.astro';
+import { casoPorId } from '../../data/casos';
+import { textos as t } from '../../data/textos';
+import { waLink } from '../../lib/whatsapp';
+
+const caso = casoPorId('due-hotel');
+---
+
+<section id="casos" class="portada-seccion portada-seccion--clara portada-seccion--estrecha" data-screen-label="Caso Due Hotel">
+  <div class="contenedor">
+    <Encabezado etiqueta={t.casoLabel} titulo={t.casoTitulo} />
+    <TarjetaCaso caso={caso} destacada>
+      <a class="enlace" href={`/casos#${caso.id}`}>{t.casoVerCompleto}</a>
+    </TarjetaCaso>
+    <Testimonio />
+    <div class="portada-cierre" data-fade="1">
+      <h3 class="portada-cierre__texto">{t.casosCta}</h3>
+      <a class="hv-wa fc-cian" href={waLink(t.casosWaMsg)} target="_blank" data-origen="caso-due" style="display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#052E16; font-weight:700; font-size:15px; padding:14px 28px; border-radius:12px; min-height:48px; box-sizing:border-box;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#052E16; display:inline-block;"></span>
+        {t.ctaWa}
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,4 +1,6 @@
-// Paquetes y su comparativa.
+// Paquetes y su comparativa (para otros negocios: /otros-negocios#automatizacion y /precios).
+// Sin "Publicación automática en Facebook e Instagram": salió con el reposicionamiento
+// para hoteles (diciembre de 2026).
 
 import { precios } from './precios';
 import { soles, porMes } from '../lib/formato';
@@ -52,7 +54,6 @@ export const paquetes: Paquete[] = [
       'Todo lo del Asistente Virtual',
       'Recordatorios automáticos (citas, entregas, renovaciones, seguimiento)',
       'Reactivación de clientes inactivos',
-      'Publicación automática en Facebook e Instagram',
       'Reporte mensual de resultados',
     ],
     icono: 'estrella',
@@ -83,6 +84,5 @@ export const comparativa: FilaComparativa[] = [
   { caracteristica: 'Aviso inmediato de cada solicitud nueva', incluye: [true, true] },
   { caracteristica: 'Recordatorios automáticos', incluye: [false, true] },
   { caracteristica: 'Reactivación de clientes inactivos', incluye: [false, true] },
-  { caracteristica: 'Publicación automática en Facebook e Instagram', incluye: [false, true] },
   { caracteristica: 'Reporte mensual de resultados', incluye: [false, true] },
 ];

@@ -3,25 +3,26 @@
 //   desde 1240 px   menú completo + botón "Hablar por WhatsApp" con texto;
 //   1024 a 1239 px  menú completo + botón de WhatsApp solo ícono;
 //   menos de 1024   menú hamburguesa (el panel va fuera del <header>).
-// "Servicios" abre un submenú con las 6 páginas de servicio: desplegable en
-// escritorio (ratón y teclado) y sección expandible en el menú hamburguesa.
+// "Soluciones" abre un submenú con dos grupos ("Para hoteles" y "Para cualquier
+// negocio"): desplegable en escritorio (ratón y teclado) y sección expandible en el
+// menú hamburguesa.
 // Los enlaces salen de src/data/sitio.ts; los cortes, de src/styles/global.css;
 // el comportamiento, de src/scripts/menu.ts.
 import { textos as t } from '../data/textos';
 import { textosPaginas as tp } from '../data/textosPaginas';
 import { negocio } from '../data/negocio';
-import { enlacesServicios, enlacesMenu } from '../data/sitio';
+import { gruposSoluciones, enlacesMenu } from '../data/sitio';
 import { waLink } from '../lib/whatsapp';
 import logo from '../assets/marca/logo.webp';
 
 interface Props {
-  /** Ruta de la página actual, para marcarla en el menú ("/casos", "/servicios/…"). */
+  /** Ruta de la página actual, para marcarla en el menú ("/casos", "/hoteles/…"). */
   rutaActual?: string;
 }
 const { rutaActual = '/' } = Astro.props;
 const waHref = waLink(t.waMsg);
 const actual = (href: string) => (href === rutaActual ? 'page' : undefined);
-const enServicios = rutaActual.startsWith('/servicios/');
+const enServicios = rutaActual.startsWith('/hoteles/') || rutaActual === '/otros-negocios';
 ---
 
 <header class="site-header" style="display:flex; align-items:center; justify-content:space-between; gap:20px; max-width:1240px; margin:0 auto; box-sizing:border-box;">
@@ -32,12 +33,19 @@ const enServicios = rutaActual.startsWith('/servicios/');
   <nav class="desktop-nav" aria-label={tp.menuPrincipal} style="font-weight:600;">
     <div class="menu-servicios" data-menu-servicios>
       <button type="button" class:list={['menu-enlace', enServicios && 'menu-enlace--actual']} aria-expanded="false" aria-controls="submenu-servicios">
-        {t.navSvc}
+        {tp.menuSoluciones}
         <span class="menu-servicios__flecha" aria-hidden="true">▾</span>
       </button>
       <ul id="submenu-servicios" class="submenu" hidden>
-        {enlacesServicios.map((e) => (
-          <li><a href={e.href} aria-current={actual(e.href)}>{e.texto}</a></li>
+        {gruposSoluciones.map((g, i) => (
+          <li class="submenu__grupo">
+            <span class="submenu__titulo" id={`submenu-grupo-${i}`}>{g.titulo}</span>
+            <ul class="submenu__lista" aria-labelledby={`submenu-grupo-${i}`}>
+              {g.enlaces.map((e) => (
+                <li><a href={e.href} aria-current={actual(e.href)}>{e.texto}</a></li>
+              ))}
+            </ul>
+          </li>
         ))}
       </ul>
     </div>
@@ -67,12 +75,17 @@ const enServicios = rutaActual.startsWith('/servicios/');
 </header>
 <nav id="mobile-nav-panel" aria-label={tp.menuPrincipal} hidden>
   <button type="button" class="panel-servicios__boton" aria-expanded={enServicios ? 'true' : 'false'} aria-controls="panel-servicios">
-    {t.navSvc}
+    {tp.menuSoluciones}
     <span class="menu-servicios__flecha" aria-hidden="true">▾</span>
   </button>
   <div id="panel-servicios" class="panel-servicios" hidden={!enServicios}>
-    {enlacesServicios.map((e) => (
-      <a href={e.href} aria-current={actual(e.href)}>{e.texto}</a>
+    {gruposSoluciones.map((g) => (
+      <Fragment>
+        <span class="panel-servicios__titulo">{g.titulo}</span>
+        {g.enlaces.map((e) => (
+          <a href={e.href} aria-current={actual(e.href)}>{e.texto}</a>
+        ))}
+      </Fragment>
     ))}
   </div>
   {enlacesMenu.map((e) => (
