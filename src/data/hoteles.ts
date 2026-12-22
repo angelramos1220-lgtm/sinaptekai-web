@@ -45,7 +45,7 @@ export const problema = {
 
 /** Viñetas del módulo 1. Con nombre, porque los planes eligen cuáles llevan. */
 const asistente = {
-  responde: 'Responde al instante con la información de tu hotel: habitaciones, tarifas vigentes, horarios de ingreso y salida, garantía, servicios y ubicación.',
+  responde: 'Responde a cualquier hora con la información de tu hotel: habitaciones, tarifas vigentes, horarios de ingreso y salida, garantía, servicios y ubicación.',
   cotiza: 'Cotiza con tus tarifas reales: el precio lo calcula el sistema, no lo inventa la IA.',
   registra: 'Pide los datos de la reserva en un solo mensaje y deja la solicitud completa registrada en tu hoja de reservas, con aviso inmediato a recepción.',
   motor: 'Si prefieres, lleva al huésped a tu motor de reservas para que reserve solo.',
@@ -63,6 +63,15 @@ const vinetasConBandera: string[] = [
 ];
 
 const reporteMensual = 'Reporte mensual con datos reales.';
+
+/** Las 5 viñetas cortas de la tarjeta "Asistente de reservas" (revisión de la Fase 1). */
+const vinetasPlanAsistente = [
+  'Responde a cualquier hora con la información de tu hotel.',
+  'Cotiza con tus tarifas reales.',
+  'Registra cada solicitud completa y avisa a recepción.',
+  'Tu equipo toma el control cuando quiere.',
+  'Entiende audios y atiende varias conversaciones a la vez.',
+];
 
 export type ModuloId = 'asistente' | 'web' | 'google';
 
@@ -136,7 +145,7 @@ export const conSin = {
   titulo: 'Lo que cambia en la atención de tu hotel',
   columnas: ['Sin sistema', 'Con SynaptekAI'] as const,
   filas: [
-    ['Consultas que esperan respuesta', 'Respuesta en segundos, a cualquier hora'],
+    ['Consultas que esperan respuesta', 'Respuesta automática a cualquier hora'],
     ['Recepción escribe lo mismo todo el día', 'Recepción se dedica a confirmar y atender'],
     ['Datos de reserva incompletos', 'Solicitudes completas registradas y avisadas'],
     ['Dependes de las plataformas', 'Más reservas por tu WhatsApp y tu web, sin comisión por reserva'],
@@ -184,8 +193,9 @@ export const planesHotel = {
       nombre: 'Asistente de reservas',
       monto: `Desde ${soles(h.asistenteReservas.instalacion)}`,
       nota: `Instalación · ${porMes(h.asistenteReservas.mensual)}`,
-      // Las viñetas del módulo 1, sin la de clientes frecuentes ni las que dependen de una bandera.
-      vinetas: [asistente.responde, asistente.cotiza, asistente.registra, asistente.motor, asistente.recepcion, asistente.control, asistente.varias, asistente.limites],
+      // Versión corta del módulo 1 (revisión de la Fase 1, 13/12/2026): el detalle completo
+      // está en "El sistema" y en /hoteles/asistente-whatsapp.
+      vinetas: vinetasPlanAsistente,
       notaPlan: '',
       destacado: false,
       origen: 'plan-asistente',

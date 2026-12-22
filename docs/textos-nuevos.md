@@ -395,7 +395,7 @@ los planes de hotel; lo demás, como antes).
 | `Para hoteles y hospedajes` (etiqueta) | Brief |
 | `Convierte cada consulta de WhatsApp en una reserva directa, a cualquier hora` (H1; "una reserva directa, a cualquier hora" va con el degradado) | Brief |
 | `Asistente de reservas por WhatsApp, página web propia y presencia en Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva y con tu recepción siempre al mando.` | Brief |
-| `Responde en segundos, de día y de noche` · `Cuota fija, sin comisión por reserva` · `Tu equipo toma el control cuando quiere` | Brief. Ver la nota sobre "en segundos" al final |
+| `Responde de día y de noche` · `Cuota fija, sin comisión por reserva` · `Tu equipo toma el control cuando quiere` | Brief, con el cambio de la revisión del 13/12/2026 (sin "en segundos") |
 | Botón `Ver el caso de Due Hotel` → `/casos#due-hotel` | Brief |
 | Botón `Escríbenos por WhatsApp`, mensaje `Hola, tengo un hotel/hospedaje y quiero más reservas directas` | Brief (botón reutilizado) |
 | `Pruébalo tú mismo por WhatsApp` (solo si `DEMO_WHATSAPP` tiene un número; hoy no se ve) | Brief |
@@ -417,7 +417,7 @@ y el botón grande de Contacto.
 | --- | --- |
 | `El sistema` (etiqueta) | **Nuevo** |
 | `Un solo sistema para recibir reservas directas` · `Tres piezas que trabajan juntas. Puedes empezar por una.` | Brief |
-| `Asistente de reservas por WhatsApp` + chip `En tu mismo número` y sus 9 viñetas | Brief ("(en tu mismo número)" pasa a chip) |
+| `Asistente de reservas por WhatsApp` + chip `En tu mismo número` y sus 9 viñetas | Brief ("(en tu mismo número)" pasa a chip). La primera empieza "Responde a cualquier hora…" (revisión del 13/12/2026; el brief decía "Responde al instante…") |
 | `Página web del hotel` y sus 4 viñetas | Brief |
 | `Google: Maps, búsquedas y anuncios` y sus 4 viñetas | Brief |
 | `Al terminar la estadía, le pide al huésped su reseña en Google.` · `Registra cómo te conoció cada huésped.` | Brief. Hoy no se ven: sus banderas están en `false` |
@@ -446,7 +446,7 @@ páginas de servicio, porque salen del mismo dato.
 | --- | --- |
 | `Con y sin` (etiqueta) | Brief (nombre de la sección) |
 | `Lo que cambia en la atención de tu hotel` (título) | **Nuevo** |
-| Tabla: `Sin sistema` / `Con SynaptekAI` y sus 5 filas | Brief |
+| Tabla: `Sin sistema` / `Con SynaptekAI` y sus 5 filas | Brief. La primera fila dice `Respuesta automática a cualquier hora` (revisión del 13/12/2026; el brief decía "Respuesta en segundos, a cualquier hora") |
 
 ### Cómo funciona
 
@@ -463,7 +463,7 @@ páginas de servicio, porque salen del mismo dato.
 | --- | --- |
 | `Planes` (etiqueta) | **Nuevo** |
 | `Planes para hoteles` | Brief |
-| `Asistente de reservas` · `Desde S/800` · `Instalación · S/100/mes` + 8 viñetas del módulo 1 (sin la de clientes frecuentes) | Brief |
+| `Asistente de reservas` · `Desde S/800` · `Instalación · S/100/mes` + 5 viñetas cortas: `Responde a cualquier hora con la información de tu hotel.` · `Cotiza con tus tarifas reales.` · `Registra cada solicitud completa y avisa a recepción.` · `Tu equipo toma el control cuando quiere.` · `Entiende audios y atiende varias conversaciones a la vez.` | Revisión del 13/12/2026 (aprobado) |
 | `Reservas Directas` (insignia `Recomendado`) · `Desde S/900` · `Instalación · S/120/mes` · `Todo lo del Asistente de reservas.` + la viñeta de clientes frecuentes + `Reporte mensual con datos reales.` | Brief (`Recomendado`, reutilizado) |
 | `Web del hotel` · `S/900 – S/1,500` · `Pago único · Mantenimiento opcional: S/80–120/mes` + viñetas del módulo 2 + `El hosting y el dominio se pagan directo al proveedor, a nombre de tu hotel.` | Brief |
 | `Google para hoteles` · `Desde S/500` · `Instalación · S/80/mes` + viñetas del módulo 3 + `Las tarjetas QR/NFC y la gestión de Google Ads se cotizan aparte. La pauta la pagas directo a Google.` | Brief |
@@ -510,7 +510,13 @@ paquetes Asistente Virtual y Crecimiento 360° con su comparativa, Más servicio
 Servicios complementarios y los casos Aquamatic y Oral Dent. Paquetes, comparativa, Más
 servicios y Aquamatic pasan a `/otros-negocios` en la Fase 2.
 
-### Para confirmar
+### Revisión de la Fase 1 (13/12/2026, aplicada el 21/12/2026)
 
-- **"Responde en segundos" / "Respuesta en segundos"** (hero y tabla "Con y sin"): vienen
-  del brief y no dan una cifra, pero son una promesa de tiempo. Confírmalas.
+Todos los textos de la Fase 1 quedaron aprobados, incluidos los marcados **Nuevo**, con
+estos cambios (ya aplicados arriba):
+
+- Sin promesa de tiempo: el hero dice `Responde de día y de noche`; la tabla "Con y sin",
+  `Respuesta automática a cualquier hora`; el módulo 1, `Responde a cualquier hora con la
+  información de tu hotel…`. **"En segundos" se puede volver a poner si `METRICAS_DUE_HOTEL`
+  lo confirma** con una cifra medida y aprobada por el cliente.
+- La tarjeta "Asistente de reservas" baja a 5 viñetas cortas; "Reservas Directas" queda igual.

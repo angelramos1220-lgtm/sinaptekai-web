@@ -25,7 +25,7 @@ export const textos = {
   /** Reemplaza a ctaCaso si src/data/banderas.ts tiene un DEMO_WHATSAPP. */
   ctaDemoWa: 'Pruébalo tú mismo por WhatsApp',
   ctaWa: 'Escríbenos por WhatsApp',
-  trust1: 'Responde en segundos, de día y de noche',
+  trust1: 'Responde de día y de noche',
   trust2: 'Cuota fija, sin comisión por reserva',
   trust3: 'Tu equipo toma el control cuando quiere',
   /** Mensaje de WhatsApp de los botones para hoteles (hero, preguntas, contacto). */
