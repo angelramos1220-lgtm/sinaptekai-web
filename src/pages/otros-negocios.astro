@@ -1,8 +1,10 @@
 ---
 // /otros-negocios: lo que ofrecemos a negocios que no son hoteles, con los textos y precios
 // ya publicados. Anclas: #paginas-web (4 planes + "Renueva tu Página Web"),
-// #visibilidad-google, #socio-tecnologico, #automatizacion (paquetes y comparativa) y
-// #aquamatic (caso completo, texto aprobado exacto).
+// #visibilidad-google, #socio-tecnologico, #automatizacion (paquetes y comparativa),
+// #aquamatic (caso completo, texto aprobado exacto) y #recursos (el checklist gratuito).
+// El checklist y su popup ("Antes de irte, llévate esto") se mudaron aquí desde la portada:
+// mismo webhook, mismos campos y mismo PDF (src/scripts/leads.ts).
 import Pagina from '../layouts/Pagina.astro';
 import CabeceraPagina from '../components/pagina/CabeceraPagina.astro';
 import Seccion from '../components/pagina/Seccion.astro';
@@ -14,6 +16,8 @@ import TarjetaMasServicio from '../components/tarjetas/TarjetaMasServicio.astro'
 import TarjetaPaquete from '../components/tarjetas/TarjetaPaquete.astro';
 import Comparativa from '../components/tarjetas/Comparativa.astro';
 import TarjetaCaso from '../components/tarjetas/TarjetaCaso.astro';
+import Recursos from '../components/Recursos.astro';
+import ModalChecklist from '../components/ModalChecklist.astro';
 import { planesWeb, notaMantenimiento } from '../data/planesWeb';
 import { masServicios } from '../data/masServicios';
 import { paquetes } from '../data/paquetes';
@@ -74,5 +78,8 @@ const jsonLd = [migasJsonLd([{ texto: tp.migasInicio, ruta: '/' }, { texto: x.et
     <TarjetaCaso caso={casoPorId('aquamatic')} amplia nivel="h2" />
   </Seccion>
 
+  <Recursos />
+
   <LlamadoFinal mensaje={x.mensajeWhatsApp} origen={x.origen} />
+  <ModalChecklist />
 </Pagina>

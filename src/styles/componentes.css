@@ -443,3 +443,83 @@
 /* /otros-negocios: ancla alrededor de una tarjeta (la tarjeta ocupa todo el alto de la fila). */
 .ancla-tarjeta { display: flex; flex-direction: column; scroll-margin-top: 24px; }
 .ancla-tarjeta > * { flex: 1; }
+
+/* ==========================================================================
+   Portada en el teléfono (menos de 768 px): versión compacta.
+   En escritorio no cambia nada. Lo que se oculta aquí sigue en el HTML y en las
+   páginas de detalle (/hoteles/…, /otros-negocios).
+   ========================================================================== */
+.solo-movil { display: none; }
+.tarjeta-modulo__resumen { display: none; }
+@media (max-width: 767px) {
+  .solo-movil { display: flex; }
+  .solo-escritorio { display: none; }
+  .portada-seccion { padding-top: 56px; padding-bottom: 64px; }
+  .portada-seccion > .contenedor { gap: 28px; }
+  .portada-bajada { font-size: 16px; }
+
+  /* Hero: el texto y los dos botones entran en la primera pantalla. */
+  .hero-bajada { font-size: 16px !important; line-height: 1.55 !important; }
+
+  /* El problema: cada tarjeta, solo su número y su título. */
+  #problema .rejilla { gap: 10px; }
+  .tarjeta-problema { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+  .tarjeta-problema__numero { width: 30px; height: 30px; font-size: 14px; flex-shrink: 0; }
+  .tarjeta-problema__titulo { font-size: 16px; }
+  .tarjeta-problema__texto { display: none; }
+
+  /* El sistema: título, bajada de una línea y "Ver más →", sin viñetas. */
+  .sistema-grid { gap: 12px; }
+  .tarjeta-modulo { padding: 18px; gap: 8px; }
+  .tarjeta-modulo__numero { width: 36px; height: 36px; font-size: 16px; }
+  .tarjeta-modulo__nombre { font-size: 19px; }
+  .tarjeta-modulo__vinetas { display: none; }
+  .tarjeta-modulo__resumen { display: block; margin: 0; font-size: 15px; line-height: 1.55; color: var(--texto-suave); }
+
+  /* Con y sin: una fila por punto, lo de "con" debajo de lo de "sin". */
+  .con-sin thead { display: none; }
+  .con-sin, .con-sin tbody, .con-sin tr, .con-sin td { display: block; width: auto; }
+  .con-sin tr { padding: 10px 14px; border-top: 1px solid var(--borde); }
+  .con-sin tr:first-child { border-top: none; }
+  .con-sin th, .con-sin td { padding: 0; border-top: none; }
+  .con-sin td:first-child { font-size: 13px; line-height: 1.45; }
+  .con-sin td:last-child { background: none; font-size: 15px; line-height: 1.45; margin-top: 2px; }
+  .con-sin__marca { display: inline-block; width: 14px; margin-right: 6px; }
+
+  /* Cómo funciona y Contacto (estilos en línea del sitio anterior): menos aire. */
+  #como-funciona, #contacto { padding-top: 56px !important; padding-bottom: 72px !important; }
+  #como-funciona > div[data-fade] { gap: 28px !important; }
+  #como-funciona h2 { font-size: 30px !important; }
+  [data-how-grid] { gap: 22px !important; }
+  .how-step { gap: 6px !important; padding-top: 16px !important; }
+  #contacto > div[data-fade] { gap: 24px !important; }
+  #contacto p { font-size: 16px !important; }
+  #form-contacto { gap: 10px !important; padding: 20px !important; }
+
+  /* Planes para hoteles: completos, con menos relleno. */
+  #paquetes .tarjeta-paquete { padding: 24px 20px; gap: 14px; }
+  #paquetes .tarjeta-paquete .vinetas { --vinetas-separacion: 7px; }
+  #paquetes .planes-grid { gap: 20px; }
+
+  /* Lista compacta de páginas web: nombre y precio a la izquierda, "Ver más →" a la derecha. */
+  #diseno-web .lista-precios__fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nombre enlace" "montos enlace"; gap: 2px 12px; padding: 12px 16px; }
+  #diseno-web .lista-precios__nombre { grid-area: nombre; font-size: 16px; }
+  #diseno-web .lista-precios__detalle { display: inline; margin: 0 0 0 6px; }
+  #diseno-web .lista-precios__montos { grid-area: montos; font-size: 14px; }
+  #diseno-web .lista-precios__fila .enlace { grid-area: enlace; align-self: center; }
+
+  /* Caso destacado y preguntas: mismo texto, un poco más compacto. */
+  .caso-destacado.tarjeta-caso--amplia { padding: 20px 18px; gap: 14px; }
+  .caso-destacado .tarjeta-caso__texto { font-size: 15px; line-height: 1.6; }
+  .faq { gap: 8px; }
+  .faq__pregunta { padding: 14px 16px; font-size: 15px; }
+  .faq__respuesta { padding: 0 16px 16px; }
+  .portada-cierre { gap: 12px; }
+  .portada-cierre__texto { font-size: 19px; }
+
+  /* Footer: menos aire. */
+  .pie { padding-top: 44px; padding-bottom: 24px; }
+  .pie__contenido { gap: 28px; }
+  .pie__columnas { gap: 24px 20px; }
+  .pie a { padding: 2px 0; }
+}

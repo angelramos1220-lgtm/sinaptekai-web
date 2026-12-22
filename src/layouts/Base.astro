@@ -164,6 +164,8 @@ const organizacion = {
         setTimeout(cargarGa, 10000);
       }
       if (!produccion) document.documentElement.classList.add('sitio-prueba');
+      // Anclas que se mudaron de página: /#recursos (el checklist) está ahora en /otros-negocios.
+      if (location.pathname === '/' && location.hash === '#recursos') location.replace('/otros-negocios#recursos');
       if (location.hash.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         window.__anclaInicial = location.hash;
         history.replaceState(null, '', location.pathname + location.search);

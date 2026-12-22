@@ -106,12 +106,8 @@ export const textos = {
   /** Mensaje genérico de los botones de WhatsApp (cabecera, hero, contacto, footer). */
   waMsg: 'Hola, quiero saber más sobre los servicios de SynaptekAI',
 
-  // Comentarios
-  feedbackTitle: '¿Tienes algún comentario o sugerencia?',
-  feedbackSub: 'Nos encantaría escucharte. Cuéntanos qué piensas o qué te gustaría ver en SynaptekAI.',
-  feedbackName: 'Nombre (opcional)',
-  feedbackMsg: 'Tu comentario',
-  feedbackSend: 'Enviar comentario',
+  // Comentarios (enlace del footer)
+  /** Mensaje del enlace "Déjanos un comentario" del footer: "Comentario de {esto}: ". */
   feedbackAnonimo: 'un visitante de la web',
 
   // Footer
@@ -120,6 +116,7 @@ export const textos = {
   footSocialWa: 'WhatsApp:',
   footSocialFb: 'Facebook',
   footSocialIg: 'Instagram',
+  footComentario: 'Déjanos un comentario',
   rights: '© 2026 SynaptekAI. Todos los derechos reservados.',
   footPrivacidad: 'Política de Privacidad',
   footTerminos: 'Términos del Servicio',

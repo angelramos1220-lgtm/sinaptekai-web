@@ -670,3 +670,21 @@ comentarios HTML que mencionaban el sitio de prueba.
 El hero, el chat y las tarjetas cambiaron por rendimiento sin cambiar lo que se ve: el aro del
 chat es una imagen idéntica, el hero de móvil se dibuja fuera del hilo principal y las
 tarjetas ya no llevan desenfoque de fondo (sobre fondos lisos no se notaba).
+
+## Portada más corta y más fluida en el teléfono (diciembre de 2026) — pendiente de revisión
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `Déjanos un comentario` | Footer, columna Contacto, en todas las páginas. Abre WhatsApp con `Comentario de un visitante de la web: ` (el mismo comienzo que armaba el formulario de comentarios) y lleva el ancla `#comentarios` | Tu mensaje del 22/12/2026 |
+
+No hay otros textos nuevos. Lo que cambia es dónde y cómo se ve:
+
+- **Sale de la portada:** el formulario de comentarios (queda el enlace de arriba) y el checklist con su popup, que pasan a `/otros-negocios` con los mismos textos, el mismo webhook, los mismos campos (`nombre`, `email`, `negocio`, `origen` = `seccion` o `modal`) y el mismo PDF. `/#recursos` lleva a `/otros-negocios#recursos`, y "Recursos" del footer también.
+- **Solo en el teléfono (menos de 768 px):**
+  - "El sistema": cada módulo con su título, la bajada de su página `/hoteles/…` (reutilizada, ver la Fase 2) y `Ver más →` (reutilizado), sin viñetas.
+  - "Páginas web y tiendas online": lista compacta con nombre, precio y `Ver más →` de los 4 planes, "Renueva tu Página Web" (con `Oferta`) y "Rescate y migración de web y dominio" (`Desde S/350 · Pago único`), más la nota de mantenimiento. Todo reutilizado.
+  - "El problema": cada tarjeta con su número y su título, sin el texto de abajo.
+  - "Con y sin": las mismas 5 filas, cada una en dos renglones (sin / con) en vez de dos columnas.
+  - Hero: la bajada a 16 px, para que el texto y los dos botones entren en la primera pantalla.
+- En escritorio la portada no cambia.
+- Medición: el enlace "Déjanos un comentario" registra `contacto_whatsapp` con un origen nuevo, `comentarios` (el formulario anterior no se medía).

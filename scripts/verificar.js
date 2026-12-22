@@ -78,7 +78,7 @@ const ORIGENES = ['header', 'footer', 'flotante',
   'hero-hotel', 'hero-demo', 'caso-due', 'modulo-asistente', 'modulo-web', 'modulo-google', 'plan-asistente',
   'plan-reservas-directas', 'plan-web', 'plan-google', 'faq', 'contacto-hotel',
   // Otros negocios (portada compacta y /otros-negocios).
-  'otros-negocios', 'diseno-web', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'paquete-asistente', 'paquete-360',
+  'otros-negocios', 'comentarios', 'diseno-web', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'paquete-asistente', 'paquete-360',
   'casos', 'precios', 'privacidad', 'terminos', 'gracias-checklist'];
 // Redirecciones 301 de las páginas /servicios/… (nginx.conf): origen → destino, en un solo salto.
 const REDIRECCIONES = [
@@ -823,7 +823,10 @@ async function verificarNavegador() {
       titulo('Navegador: checklist, popup y chat');
       const webhookChecklist = WEBHOOK_CHECKLIST;
       const webhookChat = WEBHOOK_CHAT;
-      await cargar('/', 1280);
+      // El checklist y su popup están en /otros-negocios (se mudaron de la portada en diciembre de 2026).
+      const sinChecklist = await (async () => { await cargar('/', 1280); return evalJs('!document.querySelector("[data-lead-form]") && !document.getElementById("lead-modal-overlay") && !document.getElementById("form-comentarios")'); })();
+      ok(sinChecklist, 'la portada ya no tiene el checklist, su popup ni el formulario de comentarios');
+      await cargar('/otros-negocios', 1280);
       capturadas = [];
       const vacio = await evalJs(`(() => {
         const f = document.querySelector('form[data-lead-source="seccion"]');
@@ -865,17 +868,19 @@ async function verificarNavegador() {
           f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         };
         enviar('form-contacto', { nombre: 'Ana', negocio: 'Hotel Ana', ciudad: 'Cusco', mensaje: 'Quiero un asistente' });
-        enviar('form-comentarios', { fbNombre: '', fbComentario: 'Muy clara la web' });
-        return { abiertas, eventos };
+        // "Déjanos un comentario" (footer): enlace a WhatsApp con el comienzo del mensaje de siempre.
+        const comentario = document.getElementById('comentarios');
+        const textoComentario = comentario && comentario.tagName === 'A' ? new URL(comentario.href).searchParams.get('text') : null;
+        return { abiertas, eventos, textoComentario, origenComentario: comentario ? comentario.closest('[data-origen]').dataset.origen : null, enPie: !!(comentario && comentario.closest('footer')) };
       })()`);
       ok(formularios.abiertas[0] === 'https://wa.me/51939584377?text=Hola, soy Ana de Hotel Ana, en Cusco. Quiero un asistente' && formularios.eventos.length === 1 && formularios.eventos[0] === 'contacto_whatsapp {"origen":"contacto-hotel","pagina":"/"}',
         'formulario de Contacto: abre WhatsApp con nombre, hotel, ciudad y mensaje, y registra contacto_whatsapp (origen contacto-hotel)', JSON.stringify(formularios));
-      ok(formularios.abiertas[1] === 'https://wa.me/51939584377?text=Comentario de un visitante de la web: Muy clara la web',
-        'formulario de Comentarios: abre WhatsApp con el comentario (' + (formularios.abiertas[1] || '').split('text=')[1] + ')', JSON.stringify(formularios.abiertas));
+      ok(formularios.textoComentario === 'Comentario de un visitante de la web: ' && formularios.origenComentario === 'comentarios' && formularios.enPie,
+        '"Déjanos un comentario" en el footer (ancla #comentarios): abre WhatsApp con "' + formularios.textoComentario + '" y origen comentarios', JSON.stringify(formularios));
 
       // ---------- Popup
       await prepararAlmacen(false);
-      await cargar('/', 1280);
+      await cargar('/otros-negocios', 1280);
       const estadoPopup = 'getComputedStyle(document.getElementById("lead-modal-overlay")).display';
       const p0 = await evalJs(estadoPopup);
       await evalJs('window.scrollTo({ top: document.documentElement.scrollHeight * 0.45, behavior: "instant" })'); await sleep(500);
@@ -889,11 +894,15 @@ async function verificarNavegador() {
       const origenModal = await evalJs('document.querySelector("#lead-modal form").dataset.leadSource');
       ok(p0 === 'none' && p45 === 'none' && p72 === 'flex' && pClave === '1' && pEsc === 'none' && origenModal === 'modal', 'popup "' + pTitulo + '": aparece al 70 % del scroll, guarda la clave y se cierra con Escape', JSON.stringify({ p0, p45, p72, pClave, pEsc, origenModal }));
       await prepararAlmacen(null);
-      await cargar('/', 1280);
+      await cargar('/otros-negocios', 1280);
       await evalJs('window.scrollTo({ top: document.documentElement.scrollHeight * 0.8, behavior: "instant" })'); await sleep(600);
       ok((await evalJs(estadoPopup)) === 'none', 'popup: no vuelve a salir en la siguiente visita');
       const sinPopup = await (async () => { await cargar('/casos', 1280); return evalJs('!document.getElementById("lead-modal-overlay")'); })();
-      dato('El popup solo existe en la portada (en /casos: ' + (sinPopup ? 'no está' : 'SÍ está') + ').');
+      dato('El popup solo existe en /otros-negocios (en /casos: ' + (sinPopup ? 'no está' : 'SÍ está') + ').');
+      // /#recursos (enlaces viejos) lleva a /otros-negocios#recursos.
+      await cargar('/#recursos', 1280, { espera: 1500 });
+      const recursos = await evalJs('({ ruta: location.pathname, hash: location.hash, hay: !!document.getElementById("recursos") })');
+      ok(recursos.ruta === '/otros-negocios' && recursos.hash === '#recursos' && recursos.hay, '/#recursos lleva a /otros-negocios#recursos', JSON.stringify(recursos));
       await prepararAlmacen(true);
 
       // ---------- Chat en una página interna

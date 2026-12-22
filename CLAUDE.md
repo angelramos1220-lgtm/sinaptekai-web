@@ -51,7 +51,8 @@ Vuelta atrás de una publicación: `git revert` del commit que se fusionó en `m
 
 Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 
-- **Checklist:** el formulario (sección Recursos y popup) hace POST JSON a un webhook de
+- **Checklist:** el formulario (sección Recursos y popup, en `/otros-negocios` desde
+  diciembre de 2026) hace POST JSON a un webhook de
   n8n con los campos `nombre`, `email`, `negocio`, `origen` (`seccion` o `modal`) y
   después lleva a `/gracias.html`. El workflow envía por correo
   `/assets/checklist-automatizacion.pdf`. **No cambiar el webhook, los nombres de los
@@ -63,10 +64,11 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
   (el workflow de n8n los recibe). La lista empieza por hoteles; "Otro tipo de negocio" abre
   la segunda (`src/data/chat.ts`).
 - **La página no llama a n8n al cargar.** Solo el formulario al enviarse y el chat al cerrarse.
-- **Formularios de Contacto y Comentarios:** no envían nada a un servidor; abren WhatsApp
-  con el mensaje prellenado.
-- **Popup "Antes de irte, llévate esto":** aparece al 70 % del scroll de la portada, una
-  vez por navegador.
+- **Formulario de Contacto** (portada) y enlace **"Déjanos un comentario"** (footer, ancla
+  `#comentarios`): no envían nada a un servidor; abren WhatsApp con el mensaje prellenado.
+- **Popup "Antes de irte, llévate esto":** aparece al 70 % del scroll de `/otros-negocios`,
+  una vez por navegador. `/#recursos` lleva a `/otros-negocios#recursos` (script en
+  línea de `Base.astro`).
 - **Claves del navegador** (se conservan las del sitio anterior): `synaptekai-lead-modal-shown`,
   `synaptekai-chat-launcher-pos`, `synaptekai-chat-greeted-session`, `synaptekai-chat-opened-session`.
 - **URLs que deben responder 200, sin redirección:** `/privacidad` y `/terminos`
@@ -79,9 +81,10 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 - **Google Analytics 4** (`G-Q01K6J04NG`) y el evento `contacto_whatsapp` en todos los
   enlaces a WhatsApp (ver "Medición").
 - **Anclas de la portada:** `/#servicios`, `/#como-funciona`, `/#casos`, `/#diseno-web`,
-  `/#paquetes`, `/#recursos`, `/#contacto`, `/#comentarios`. Y de `/otros-negocios`:
+  `/#paquetes`, `/#contacto`, `/#comentarios` (el enlace del footer) y `/#recursos` (lleva a
+  `/otros-negocios#recursos`). Y de `/otros-negocios`:
   `#paginas-web`, `#visibilidad-google`, `#socio-tecnologico`, `#automatizacion`, `#aquamatic`
-  (son destino de las 301).
+  (son destino de las 301) y `#recursos`.
 - **Testimonio:** `src/data/testimonio.ts` está en `null` y no se dibuja nada. Nunca inventar uno.
 
 ## Reglas de trabajo
@@ -265,7 +268,8 @@ Escape. Los cortes están en `src/styles/global.css`; el comportamiento, en `src
   (`hero-demo` si hay `DEMO_WHATSAPP`), `caso-due`, `modulo-asistente`, `modulo-web`,
   `modulo-google`, `plan-asistente`, `plan-reservas-directas`, `plan-web`, `plan-google`,
   `faq`, `contacto-hotel`; para otros negocios `otros-negocios`, `diseno-web`, `renueva-web`,
-  `visibilidad`, `socio-tecnologico`, `paquete-asistente`, `paquete-360`; y `casos`,
+  `visibilidad`, `socio-tecnologico`, `paquete-asistente`, `paquete-360`; `comentarios`
+  (enlace del footer); y `casos`,
   `precios`, `privacidad`, `terminos`, `gracias-checklist`. Los de la portada anterior
   (`hero`, `caso`, `contacto`, `redes`, `videos`, `inventario`, `servicio-*`) dejaron de
   existir en diciembre de 2026.
@@ -400,6 +404,15 @@ sitio sale 10-20 puntos peor. Medir enchufado; si no se puede, `--cpu 2` con un 
   escritorio no cambió.
 - Las tarjetas (`.tilt-card`) ya no llevan `backdrop-filter`: sobre fondos lisos no se
   notaba y en móviles lentos hacía esperar a la GPU.
+- En pantallas táctiles las tarjetas no usan 3D (sin `perspective` ni `preserve-3d`, y
+  `transform: none` después de la entrada): en Android trababan el deslizamiento.
+- El hero solo se redibuja si cambia el ancho (`observarAncho` en `hero.js`): la barra de
+  direcciones de Android cambia el alto de la ventana al deslizar.
+
+**Portada en el teléfono (menos de 768 px):** versión compacta definida al final de
+`componentes.css` ("El sistema" sin viñetas, páginas web como lista, "El problema" y "Con y
+sin" compactos). Mide ~40 % menos que la versión completa (11.076 px a 375 contra 18.580 en
+diciembre de 2026). Al agregar una sección a la portada, revisar su versión de teléfono.
 La portada debe pesar menos de 200 kB en la carga inicial. Fuera del dominio real el
 sitio lleva `noindex` a propósito, así que `lighthouse.js` omite ahí la única auditoría
 de SEO que exige que la página sea indexable; en `synaptekai.tech` se mide completa.

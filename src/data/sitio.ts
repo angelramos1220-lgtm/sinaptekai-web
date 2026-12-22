@@ -44,13 +44,13 @@ export const enlacesOtros: Enlace[] = [
   { href: '/otros-negocios', texto: textosPaginas.menuOtrosServicios },
 ];
 
-/** Columna "Enlaces" del footer. "Recursos" ya no está en el menú, pero su sección sigue en la portada. */
+/** Columna "Enlaces" del footer. "Recursos" (el checklist gratuito) está en /otros-negocios. */
 export const enlacesPie: Enlace[] = [
   { href: '/#inicio', texto: textos.navHome },
   { href: '/casos', texto: textos.casoLabel },
   { href: '/precios', texto: textosPaginas.menuPrecios },
   { href: '/#como-funciona', texto: textos.navHow },
-  { href: '/#recursos', texto: textos.navResources },
+  { href: '/otros-negocios#recursos', texto: textos.navResources },
   { href: '/#contacto', texto: textos.navContact },
 ];
 

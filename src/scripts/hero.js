@@ -50,11 +50,27 @@ export function colocarDiagrama(flowCanvas, caja) {
   flowCanvas.style.display = 'block';
 }
 
+/** Llama a cb (con 150 ms de espera) cuando cambia el ancho del hero, y una vez al cargar las fuentes. */
+export function observarAncho(cb) {
+  const hero = document.getElementById('inicio');
+  let ancho = Math.round(hero.getBoundingClientRect().width);
+  let espera = null;
+  const avisar = () => {
+    const nuevo = Math.round(hero.getBoundingClientRect().width);
+    if (nuevo === ancho) return;
+    ancho = nuevo;
+    clearTimeout(espera);
+    espera = setTimeout(cb, 150);
+  };
+  window.addEventListener('resize', avisar, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(avisar).observe(hero);
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(cb);
+}
+
 /** Entorno para dibujar en la página (sin worker). */
 export function crearEntornoDom() {
   const canvas = document.getElementById('hero-constellation');
   const flowCanvas = document.getElementById('hero-flow');
-  const section = document.getElementById('inicio');
   return {
     canvas,
     flowCanvas,
@@ -63,14 +79,9 @@ export function crearEntornoDom() {
     crearLienzo: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; },
     tamanoLienzo: (w, h) => { canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
     colocarDiagrama: (caja) => colocarDiagrama(flowCanvas, caja),
-    alRedimensionar: (cb) => {
-      let espera = null;
-      const avisar = () => { clearTimeout(espera); espera = setTimeout(cb, 150); };
-      window.addEventListener('resize', avisar, { passive: true });
-      // El alto del hero cambia sin que cambie la ventana (p. ej. al cargar las fuentes);
-      // el diagrama apilado depende de la posición real de su hueco.
-      if (window.ResizeObserver) new ResizeObserver(avisar).observe(section);
-    },
+    // Solo cuando cambia el ancho (no la barra de direcciones de Android): ver
+    // observarAncho, arriba.
+    alRedimensionar: (cb) => observarAncho(cb),
   };
 }
 

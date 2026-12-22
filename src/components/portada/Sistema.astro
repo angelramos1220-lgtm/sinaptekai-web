@@ -5,7 +5,7 @@
 import Encabezado from './Encabezado.astro';
 import Vinetas from '../Vinetas.astro';
 import { sistema } from '../../data/hoteles';
-import { paginaDeModulo } from '../../data/paginasServicio';
+import { paginaDeModulo, paginasServicio } from '../../data/paginasServicio';
 import { textosPaginas as tp } from '../../data/textosPaginas';
 ---
 
@@ -21,7 +21,9 @@ import { textosPaginas as tp } from '../../data/textosPaginas';
             <h3 class="tarjeta-modulo__nombre">{m.nombre}</h3>
             {m.detalle && <span class="tarjeta-modulo__detalle">{m.detalle}</span>}
           </div>
-          <Vinetas items={m.vinetas} />
+          {/* En el teléfono (menos de 768 px) va la bajada de una línea de su página, sin viñetas. */}
+          <p class="tarjeta-modulo__resumen">{paginasServicio.find((p) => p.modulo === m.id)!.bajada}</p>
+          <Vinetas items={m.vinetas} class="tarjeta-modulo__vinetas" />
           <a class="enlace" href={paginaDeModulo[m.id]}>{tp.verMas.replace(' →', '')}<span class="solo-lectores"> {tp.verMasSobre} {m.nombre}</span>&nbsp;→</a>
         </article>
       ))}

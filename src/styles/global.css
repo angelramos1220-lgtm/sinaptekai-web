@@ -164,6 +164,15 @@ a:hover { color: #4F46E5; }
      esperar a la GPU al dibujar cada tarjeta (se medía en Lighthouse). */
 }
 .tilt-card.tc-in { --enter-y: 0px; --enter-o: 1; }
+/* Táctil (sin ratón): no hay inclinación, así que tampoco 3D. Sin perspective ni
+   preserve-3d, y después de la entrada transform: none: cada tarjeta deja de ser una
+   capa 3D aparte que el teléfono tiene que componer al deslizar (en Android se trababa).
+   Se ve igual: la entrada sigue siendo el mismo desplazamiento hacia arriba. */
+@media (hover: none), (pointer: coarse) {
+  [data-tilt-grid] { perspective: none; }
+  .tilt-card { transform-style: flat; transform: translateY(var(--enter-y, 0px)); }
+  .tilt-card.tc-in { transform: none; }
+}
 .tilt-card > * { position: relative; z-index: 1; }
 .tilt-card::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 0;
@@ -342,7 +351,7 @@ a:hover { color: #4F46E5; }
   .site-header { padding: 14px var(--margen-lateral); }
   /* Espacio inferior y lateral: el botón flotante del chat (68px, abajo a la
      derecha) no debe quedar encima de la línea de confianza ni del diagrama. */
-  .hero-section { padding: 28px 20px 96px; }
+  .hero-section { padding: 24px 20px 76px; }
   .hero-trust { padding-right: 84px; }
   .hero-flow-spacer { height: min(300px, calc((100vw - 40px) * 0.7)); }
   .hero-content { gap: 16px; }

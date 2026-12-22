@@ -9,6 +9,10 @@ import { waLink } from '../lib/whatsapp';
 import logo from '../assets/marca/logo.webp';
 
 const waHref = waLink(t.waMsg);
+// "Déjanos un comentario": el mismo mensaje con el que empezaba el formulario de comentarios
+// que tenía la portada; el visitante escribe el resto en WhatsApp. Lleva el ancla
+// #comentarios (la de aquella sección), así que /#comentarios sigue llegando aquí.
+const comentarioHref = waLink(`Comentario de ${t.feedbackAnonimo}: `);
 ---
 
 <footer class="pie" data-screen-label="Footer">
@@ -40,6 +44,7 @@ const waHref = waLink(t.waMsg);
           <span class="pie__icono-wa" aria-hidden="true"></span>
           {t.footSocialWa} {negocio.whatsapp.visible}
         </a>
+        <a id="comentarios" href={comentarioHref} target="_blank" rel="noopener" data-origen="comentarios">{t.footComentario}</a>
         <a href={negocio.redes.facebook} target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
           {t.footSocialFb}

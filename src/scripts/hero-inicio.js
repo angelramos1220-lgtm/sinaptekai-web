@@ -1,5 +1,5 @@
 // Arranque del hero en la página (lo llama src/components/Hero.astro).
-import { iniciarHero, heroAnimado, medirHero, colocarDiagrama } from './hero.js';
+import { iniciarHero, heroAnimado, medirHero, colocarDiagrama, observarAncho } from './hero.js';
 // La constelación es decorativa: se dibuja cuando la página ya terminó de cargar y el
 // navegador está libre. El texto, los botones y el espacio del diagrama están en el HTML
 // desde el principio: nada se mueve al aparecer.
@@ -29,10 +29,11 @@ function enWorker(config, canvas, flowCanvas) {
     else if (e.data.tipo === 'depuracion') window.__heroDepuracion = e.data.datos;
   };
   worker.postMessage({ tipo: 'inicio', config, canvas: lienzo, flowCanvas: diagrama, medidas: medirHero() }, [lienzo, diagrama]);
-  let espera = null;
-  const avisar = () => { clearTimeout(espera); espera = setTimeout(() => worker.postMessage({ tipo: 'medidas', medidas: medirHero() }), 150); };
-  window.addEventListener('resize', avisar, { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(avisar).observe(document.getElementById('inicio'));
+  // Solo se avisa (y el worker redibuja) si cambió el ANCHO. En Android la barra de
+  // direcciones aparece y desaparece al deslizar y cambia el alto de la ventana: eso no
+  // debe redibujar nada. Además, un aviso único cuando terminan de cargar las fuentes
+  // (pueden mover el hueco del diagrama unos píxeles).
+  observarAncho(() => worker.postMessage({ tipo: 'medidas', medidas: medirHero() }));
   window.__heroConstellationDebug = () => { worker.postMessage({ tipo: 'depurar' }); return { mode: 'static', worker: true, ultimo: window.__heroDepuracion }; };
 }
 
