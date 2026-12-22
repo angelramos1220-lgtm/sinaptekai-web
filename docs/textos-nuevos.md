@@ -630,3 +630,43 @@ Ids que envía al webhook: los mismos de siempre (`asistentes`, `web`, `visibili
 Oral Dent (caso, chat, Markdown, `llms.txt`, datos estructurados), los servicios
 complementarios (portada, página, precios, chat y sus 4 archivos de video), la lista de
 rubros y las 6 páginas `/servicios/…` (ahora 301).
+
+## Fase 3 — SEO, IA, medición y limpieza
+
+### Imagen para redes (`public/assets/og-image.jpg`) — **para aprobar** (decisión 7)
+
+Reemplaza a la anterior, que decía "Automatización e inteligencia artificial para tu negocio"
+y nombraba redes, inventario y boletas. Sin el nombre ni el logo de Due Hotel. Se genera con
+`node scripts/generar-og-image.mjs` desde `scripts/og-image.html`.
+
+| Texto | Fuente |
+| --- | --- |
+| Logo y `SynaptekAI` | Marca |
+| `Para hoteles y hospedajes` | Brief (etiqueta del hero) |
+| `Convierte cada consulta de WhatsApp en una reserva directa, a cualquier hora` | Brief (H1) |
+| `Más reservas directas, sin comisión por reserva.` | Brief (bajada del hero, recortada) |
+| `synaptekai.tech` · `IMPLEMENTACIÓN 100% REMOTA · PERÚ` | Reutilizado (`llms.txt`: "Implementación 100% remota, para negocios en todo el Perú."). Antes decía "AREQUIPA · PERÚ" |
+
+### Metas y datos estructurados (no se ven en la página)
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `SynaptekAI: convierte cada consulta de WhatsApp en una reserva directa. Para hoteles y hospedajes del Perú.` | Texto alternativo de la imagen para redes (`og:image:alt`) | **Nuevo** (antes: "SynaptekAI: automatización e inteligencia artificial para negocios en Perú") |
+| `Sistema de reservas directas para hoteles y hospedajes` · `Para hoteles y hospedajes` · `Para otros negocios` | Nombres de los catálogos de servicios del negocio (JSON-LD) | **Nuevo** (antes: "Servicios principales") |
+| `Hoteles y hospedajes` | Audiencia (`BusinessAudience`) de cada servicio para hoteles | Brief |
+| `Reservas directas para hoteles y hospedajes` | `slogan` del negocio | Brief (lema del footer) |
+
+Títulos, descripciones, canonical y Open Graph de cada página: los de las fases 1 y 2. Los
+Markdown y `llms.txt` se generan de `src/data` (sus textos propios están en la Fase 2).
+
+### Franja "Sitio de prueba"
+
+Mismo texto. Ya no está en el HTML: la inserta un script solo fuera del dominio real, así que
+en producción ni los lectores de texto ni los bots la leen. También se quitaron dos
+comentarios HTML que mencionaban el sitio de prueba.
+
+### Sin textos nuevos visibles
+
+El hero, el chat y las tarjetas cambiaron por rendimiento sin cambiar lo que se ve: el aro del
+chat es una imagen idéntica, el hero de móvil se dibuja fuera del hilo principal y las
+tarjetas ya no llevan desenfoque de fondo (sobre fondos lisos no se notaba).

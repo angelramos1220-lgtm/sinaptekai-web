@@ -5,6 +5,8 @@ import '../styles/global.css';
 import '../styles/componentes.css';
 import { negocio } from '../data/negocio';
 import { servicios } from '../data/servicios';
+import { paginasServicio } from '../data/paginasServicio';
+import { audienciaHoteles } from '../lib/datosEstructurados';
 import { textosPaginas as tp } from '../data/textosPaginas';
 import { rutaMarkdown } from '../lib/rutas';
 import manropeUrl from '../assets/fonts/manrope-latin.woff2?url';
@@ -28,9 +30,11 @@ const { titulo, descripcion, ruta, ogImagenAlt, noindex = false, jsonLd = [], ma
 // Canonical absoluto a la URL limpia: /privacidad.html y /privacidad apuntan a /privacidad.
 const canonical = new URL(ruta, negocio.url).href;
 const ogImagen = `${negocio.url}/assets/og-image.jpg`;
-const altImagen = ogImagenAlt ?? 'SynaptekAI: automatización e inteligencia artificial para negocios en Perú';
+const altImagen = ogImagenAlt ?? 'SynaptekAI: convierte cada consulta de WhatsApp en una reserva directa. Para hoteles y hospedajes del Perú.';
 
 // Datos estructurados del negocio: van en todas las páginas, en el HTML del servidor.
+// schema.org no admite "audience" en ProfessionalService: la audiencia "Hoteles y hospedajes"
+// va en cada servicio del catálogo para hoteles (y en el Service de cada página de módulo).
 const organizacion = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
@@ -48,13 +52,35 @@ const organizacion = {
   },
   areaServed: { '@type': 'Country', name: negocio.ubicacion.paisNombre },
   sameAs: [negocio.redes.facebook, negocio.redes.instagram],
+  slogan: negocio.lema,
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Servicios principales',
-    itemListElement: servicios.map((s) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.titulo, description: s.descripcion },
-    })),
+    name: 'Sistema de reservas directas para hoteles y hospedajes',
+    itemListElement: [
+      {
+        '@type': 'OfferCatalog',
+        name: 'Para hoteles y hospedajes',
+        itemListElement: paginasServicio.map((p) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: p.titulo,
+            description: p.bajada,
+            url: new URL(p.ruta, negocio.url).href,
+            audience: audienciaHoteles,
+            areaServed: { '@type': 'Country', name: negocio.ubicacion.paisNombre },
+          },
+        })),
+      },
+      {
+        '@type': 'OfferCatalog',
+        name: 'Para otros negocios',
+        itemListElement: servicios.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.titulo, description: s.descripcion, url: new URL(`/otros-negocios#${s.ancla}`, negocio.url).href },
+        })),
+      },
+    ],
   },
 };
 ---
@@ -97,7 +123,7 @@ const organizacion = {
     <script type="application/ld+json" set:html={JSON.stringify(organizacion)} />
     {jsonLd.map((dato) => <script type="application/ld+json" set:html={JSON.stringify(dato)} />)}
 
-    <!-- Antes de dibujar la página:
+    {/* Antes de dibujar la página (comentario de plantilla: no llega al HTML):
          1. Producción es SOLO synaptekai.tech y www.synaptekai.tech (negocio.dominiosProduccion).
             Solo ahí se carga Google Analytics 4, y con retraso: la configuración queda en la
             cola (dataLayer) desde el principio, pero la librería gtag.js (177 kB) se pide
@@ -110,7 +136,7 @@ const organizacion = {
             en la consola. nginx aplica la misma regla para el noindex y robots.txt.
          3. Si se entra con un ancla (/#paquetes) y el visitante no pidió menos movimiento,
             se guarda y se quita de la URL para que el navegador no salte de golpe:
-            src/scripts/ancla.ts hace después el desplazamiento suave. -->
+            src/scripts/ancla.ts hace después el desplazamiento suave. */}
     <script is:inline define:vars={{ ga4: negocio.ga4, dominios: negocio.dominiosProduccion }}>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
@@ -145,7 +171,20 @@ const organizacion = {
     </script>
   </head>
   <body>
-    <div class="franja-prueba" role="status">{tp.franjaPrueba}</div>
+    {/* La franja de aviso del sitio de prueba NO está en el HTML: la inserta este script solo
+        cuando el dominio no es el de producción (el script del <head> ya marcó
+        <html class="sitio-prueba">). Corre antes de que se dibuje la página, así que no mueve
+        nada. En producción el elemento no existe: ni los lectores de texto ni los bots de IA
+        leen que es de prueba. (Comentario de plantilla: no llega al HTML.) */}
+    <script is:inline define:vars={{ franja: tp.franjaPrueba }}>
+      if (document.documentElement.classList.contains('sitio-prueba')) {
+        var aviso = document.createElement('div');
+        aviso.className = 'franja-prueba';
+        aviso.setAttribute('role', 'status');
+        aviso.textContent = franja;
+        document.body.insertBefore(aviso, document.body.firstChild);
+      }
+    </script>
     <div style="background:#0B0F19; color:#F1F5F9; min-height:100vh;">
       <slot />
     </div>

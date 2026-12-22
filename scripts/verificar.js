@@ -195,7 +195,10 @@ async function verificarServidor() {
       if (p.interna && !ld.tipos.includes('BreadcrumbList')) problemas.push('falta JSON-LD BreadcrumbList');
       if (p.servicio && !p.sinOfertas && !/"priceCurrency":"PEN"/.test(html)) problemas.push('Service sin ofertas en PEN');
       if (/"priceCurrency":"(?!PEN)/.test(html)) problemas.push('hay una oferta en otra moneda');
-      for (const re of PROHIBIDO) if (re.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) problemas.push('texto prohibido ' + re);
+      const sinScripts = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      for (const re of PROHIBIDO) if (re.test(sinScripts)) problemas.push('texto prohibido ' + re);
+      // La franja "Sitio de prueba" no está en el HTML: la inserta un script solo fuera del dominio real.
+      if (/class="franja-prueba"|Sitio de prueba/i.test(sinScripts)) problemas.push('la franja "Sitio de prueba" está en el HTML servido');
       if (ruta === p.ruta && !p.noindex) {
         if (titulos.has(t)) problemas.push('título repetido con ' + titulos.get(t)); else titulos.set(t, ruta);
         if (descripciones.has(d)) problemas.push('descripción repetida con ' + descripciones.get(d)); else descripciones.set(d, ruta);
@@ -556,7 +559,7 @@ async function verificarNavegador() {
     // "o" son las opciones de cargar(): contra localhost, el nombre del dominio real.
     const probarAnalytics = async (o, etiqueta) => {
       const urlGtag = 'https://www.googletagmanager.com/gtag/js?id=' + GA4;
-      const estado = () => evalJs('({ host: location.hostname, activo: window.__ga4Activo, scripts: Array.from(document.querySelectorAll(\'script[src*="googletagmanager"]\')).map((s) => s.src), franja: document.querySelector(".franja-prueba").getBoundingClientRect().height, cola: JSON.stringify(Array.from(window.dataLayer || []).map((x) => Array.from(x)).filter((x) => x[0] !== "js")) })');
+      const estado = () => evalJs('({ host: location.hostname, activo: window.__ga4Activo, scripts: Array.from(document.querySelectorAll(\'script[src*="googletagmanager"]\')).map((s) => s.src), franja: document.querySelectorAll(".franja-prueba").length, cola: JSON.stringify(Array.from(window.dataLayer || []).map((x) => Array.from(x)).filter((x) => x[0] !== "js")) })');
       const pidio = () => pedidas.filter((u) => u.startsWith(urlGtag)).length;
       const soloConfig = JSON.stringify([['config', GA4]]);
       const conEvento = JSON.stringify([['config', GA4], ['event', 'contacto_whatsapp', { origen: 'hero-hotel', pagina: '/' }]]);
@@ -564,7 +567,7 @@ async function verificarNavegador() {
       // 1. Recién cargada, sin tocar nada.
       await cargar('/', 1280, Object.assign({ espera: 250 }, o));
       const a = await estado();
-      ok(a.activo === true && a.franja === 0 && a.cola === soloConfig && !a.scripts.length && !pidio(), etiqueta + ': sin franja de prueba; Google Analytics ' + GA4 + ' queda configurado en la cola y gtag.js no se pide mientras la página se dibuja', JSON.stringify({ a, pedidos: pidio() }));
+      ok(a.activo === true && a.franja === 0 && a.cola === soloConfig && !a.scripts.length && !pidio(), etiqueta + ': sin franja de prueba (el elemento no existe); Google Analytics ' + GA4 + ' queda configurado en la cola y gtag.js no se pide mientras la página se dibuja', JSON.stringify({ a, pedidos: pidio() }));
 
       // 2. Un clic en WhatsApp antes de que la librería cargue: el evento espera en la cola.
       await evalJs(`(() => {

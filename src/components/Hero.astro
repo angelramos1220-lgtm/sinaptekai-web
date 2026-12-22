@@ -15,6 +15,8 @@ const flow = JSON.stringify({ nodos: FLOW_NODES, rutas: FLOW_ROUTES });
 
 <section id="inicio" class="hero-section" data-screen-label="Hero" style="position:relative; overflow:hidden; max-width:1240px; margin:0 auto; box-sizing:border-box;">
   <canvas id="hero-constellation" aria-hidden="true" data-flow={flow} style="position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; display:block;"></canvas>
+  {/* Solo en modo estático (táctil o movimiento reducido): el diagrama en su propio lienzo, nítido. */}
+  <canvas id="hero-flow" aria-hidden="true" style="position:absolute; left:0; top:0; z-index:0; pointer-events:none; display:none;"></canvas>
   <div style="position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 70% 30%, rgba(79,70,229,0.18), transparent 70%); pointer-events:none;"></div>
   <div class="hero-content" style="position:relative; max-width:680px; display:flex; flex-direction:column;">
     <span style="display:inline-flex; align-self:flex-start; align-items:center; gap:8px; border:1px solid rgba(6,182,212,0.35); color:#67E8F9; font-size:13px; font-weight:600; padding:6px 14px; border-radius:999px; letter-spacing:0.4px;">{t.badge}</span>
@@ -34,7 +36,7 @@ const flow = JSON.stringify({ nodos: FLOW_NODES, rutas: FLOW_ROUTES });
 </section>
 
 <script>
-  import { iniciarHero } from '../scripts/hero.js';
-  const canvas = document.getElementById('hero-constellation');
-  if (canvas) iniciarHero(JSON.parse(canvas.dataset.flow || '{"nodos":[],"rutas":[]}'));
+  import { iniciarHeroEnPagina } from '../scripts/hero-inicio.js';
+  // Ver src/scripts/hero-inicio.js: se dibuja cuando la página ya cargó, y en móvil fuera del hilo principal.
+  iniciarHeroEnPagina();
 </script>

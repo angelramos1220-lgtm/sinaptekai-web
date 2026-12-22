@@ -159,8 +159,9 @@ a:hover { color: #4F46E5; }
   background:
     linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
     linear-gradient(rgba(148,163,184,0.18), rgba(148,163,184,0.18)) border-box;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  /* Sin backdrop-filter (diciembre de 2026): detrás de las tarjetas solo hay fondos lisos
+     o degradados suaves, donde el desenfoque no se nota, y en móviles lentos obligaba a
+     esperar a la GPU al dibujar cada tarjeta (se medía en Lighthouse). */
 }
 .tilt-card.tc-in { --enter-y: 0px; --enter-o: 1; }
 .tilt-card > * { position: relative; z-index: 1; }
@@ -181,10 +182,9 @@ a:hover { color: #4F46E5; }
     ) border-box;
 }
 .tilt-card.is-active::after { opacity: 1; }
-/* Variante clara (Servicios, Casos de éxito): un glow sobre blanco no se
-   ve, así que en vez de resplandor uso una sombra suave que sigue al
-   cursor. Fondo ya opaco de por sí — sin backdrop-filter, no hace falta. */
-.tilt-card--light { --card-fill: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Variante clara (Casos de éxito): un glow sobre blanco no se ve, así que en
+   vez de resplandor uso una sombra suave que sigue al cursor. */
+.tilt-card--light { --card-fill: #ffffff; }
 .tilt-card--light::after { display: none; }
 .tilt-card--light.is-active {
   box-shadow: var(--shadow-x) var(--shadow-y) 32px rgba(15,23,42,0.14), 0 20px 45px -14px var(--hover-glow, rgba(79,70,229,0.15));

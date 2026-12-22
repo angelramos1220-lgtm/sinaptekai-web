@@ -6,6 +6,13 @@
  *   node scripts/lighthouse.js --base URL --out carpeta
  *   node scripts/lighthouse.js --veces 3                cada página 3 veces; informa la mediana
  *   node scripts/lighthouse.js --como-real              el contenedor local, servido como synaptekai.tech
+ *   node scripts/lighthouse.js --solo /casos             solo esa página
+ *   node scripts/lighthouse.js --cpu 2                  otro multiplicador de CPU lenta (Lighthouse usa 4)
+ *
+ * El multiplicador 4 de Lighthouse supone un equipo rápido. Si el equipo va más lento
+ * (por ejemplo, un portátil en batería), el mismo sitio sale con peor puntaje. El informe
+ * anota el "benchmarkIndex" del equipo: con 2000 o más, el 4 es el correcto; con la mitad,
+ * --cpu 2 equivale a las mismas condiciones. Las metas se miden con el valor por defecto.
  *
  * Metas: Rendimiento >= 95; Accesibilidad, Buenas prácticas y SEO = 100.
  * Deja un informe .html y .json por página en la carpeta de salida y un resumen.md.
@@ -43,11 +50,16 @@ const ES_PRODUCCION = /^https:\/\/(www\.)?synaptekai\.tech$/.test(BASE);
 const PUERTO_CHROME = 9351;
 if (COMO_REAL && !LOCAL) { console.error('--como-real solo funciona contra el contenedor local (http://localhost:PUERTO).'); process.exit(2); }
 
-const PAGINAS = [
+const SOLO = opt('solo', null);
+const CPU = opt('cpu', null);
+const PAGINAS_TODAS = [
   { ruta: '/', nombre: 'portada' },
-  { ruta: '/servicios/asistentes-whatsapp', nombre: 'servicio-asistentes-whatsapp' },
+  { ruta: '/hoteles/asistente-whatsapp', nombre: 'hoteles-asistente-whatsapp' },
   { ruta: '/casos', nombre: 'casos' },
+  { ruta: '/otros-negocios', nombre: 'otros-negocios' },
 ];
+// --solo /ruta: mide solo esa página.
+const PAGINAS = PAGINAS_TODAS.filter((p) => !SOLO || p.ruta === SOLO);
 const TODAS = [['performance', 'Rendimiento', 95], ['accessibility', 'Accesibilidad', 100], ['best-practices', 'Buenas prácticas', 100], ['seo', 'SEO', 100]];
 const CATEGORIAS = COMO_REAL ? TODAS.slice(0, 1) : TODAS;
 const METRICAS = [['first-contentful-paint', 'FCP'], ['largest-contentful-paint', 'LCP'], ['total-blocking-time', 'TBT'], ['cumulative-layout-shift', 'CLS'], ['speed-index', 'Speed Index']];
@@ -68,6 +80,7 @@ const mediana = (v) => { const o = v.slice().sort((a, b) => a - b); return o[Mat
   // Dirección que se mide y opciones de Lighthouse según el modo.
   let origen = BASE;
   const opciones = ['--only-categories=' + CATEGORIAS.map(([id]) => id).join(',')];
+  if (CPU) opciones.push('--throttling.cpuSlowdownMultiplier=' + CPU);
   if (COMO_REAL) {
     const exe = BROWSERS.find((p) => fs.existsSync(p));
     if (!exe) { console.error('no encontré Chrome ni Edge instalados'); process.exit(2); }
@@ -112,8 +125,8 @@ const mediana = (v) => { const o = v.slice().sort((a, b) => a - b); return o[Mat
       const elegida = corridas.find((c) => c.puntajes[0] === mediana(rendimientos));
       const puntajes = CATEGORIAS.map((cat, i) => mediana(corridas.map((c) => c.puntajes[i])));
       CATEGORIAS.forEach(([, , meta], i) => { if (puntajes[i] < meta) fallos++; });
-      filas.push({ p, puntajes, elegida, rendimientos, version: elegida.j.lighthouseVersion });
-      console.log(p.ruta + ' → ' + CATEGORIAS.map(([, n], i) => n + ' ' + puntajes[i]).join(' · ') + (VECES > 1 ? ' (corridas: ' + rendimientos.join(', ') + ')' : '') +
+      filas.push({ p, puntajes, elegida, rendimientos, version: elegida.j.lighthouseVersion, indice: elegida.j.environment.benchmarkIndex });
+      console.log('[benchmarkIndex ' + Math.round(elegida.j.environment.benchmarkIndex) + ', CPU ×' + (CPU || 4) + '] ' + p.ruta + ' → ' + CATEGORIAS.map(([, n], i) => n + ' ' + puntajes[i]).join(' · ') + (VECES > 1 ? ' (corridas: ' + rendimientos.join(', ') + ')' : '') +
         ' | ' + METRICAS.map(([, n], i) => n + ' ' + elegida.metricas[i]).join(' · ') + ' | ' + elegida.kb + ' kB' + (elegida.analytics ? ', con gtag.js dentro de la medición' : ', sin gtag.js en la medición'));
       // Auditorías con puntaje que no llegan a 0.9 (las "insight" informativas no puntúan).
       for (const [id, nombre] of CATEGORIAS) {
@@ -126,7 +139,7 @@ const mediana = (v) => { const o = v.slice().sort((a, b) => a - b); return o[Mat
   } finally {
     if (navegador) navegador.kill();
   }
-  lineas.push('Lighthouse ' + filas[0].version + ', emulación móvil con red y procesador lentos simulados.' + (VECES > 1 ? ' Cada página se midió ' + VECES + ' veces; se informa la mediana.' : ''), '');
+  lineas.push('Lighthouse ' + filas[0].version + ', emulación móvil con red y procesador lentos simulados (CPU ×' + (CPU || 4) + '; benchmarkIndex del equipo: ' + Math.round(filas[0].indice) + ').' + (VECES > 1 ? ' Cada página se midió ' + VECES + ' veces; se informa la mediana.' : ''), '');
   if (COMO_REAL) lineas.push('El contenedor local se abrió con el nombre synaptekai.tech: la página carga Google Analytics de verdad, pero el envío de datos está bloqueado (no queda ninguna visita registrada). Solo se mide Rendimiento.', '');
   else if (!ES_PRODUCCION) lineas.push('Esta dirección no es el dominio real: el sitio va en modo de prueba (con noindex y sin Google Analytics), así que en SEO se omite la auditoría "la página se puede indexar" y el rendimiento no incluye el peso de Analytics. En synaptekai.tech se mide completo.', '');
   lineas.push('| Página | ' + CATEGORIAS.map(([, n]) => n).join(' | ') + ' | ' + METRICAS.map(([, n]) => n).join(' | ') + ' | Peso | gtag.js medido |');

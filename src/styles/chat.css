@@ -58,17 +58,18 @@
   top: auto; bottom: -7px; right: 24px; margin-top: 0;
   border-width: 8px 7px 0 7px; border-color: #1E293B transparent transparent transparent;
 }
-/* Anillo giratorio alrededor del botón: conic-gradient recortado a un aro
-   con mask-composite, paleta vibrante, girando de forma continua.
+/* Anillo giratorio alrededor del botón, paleta vibrante, girando de forma continua.
    Puramente decorativo (pointer-events:none). Este SÍ gira solo a
    propósito — es el launcher del chat, no una tarjeta de contenido; no
-   forma parte del sistema de tarjetas reactivas de arriba. */
+   forma parte del sistema de tarjetas reactivas de arriba.
+   Es una imagen (scripts/generar-aro-chat.mjs) que gira con transform: el
+   conic-gradient con mask-composite de antes se repintaba en cada vuelta y en
+   móviles lentos bloqueaba el hilo principal más de un segundo. Se ve igual. */
 #sk-launcher::before {
-  content: ''; position: absolute; inset: -6px; border-radius: 50%; padding: 3px;
-  background: conic-gradient(from 0deg, #4338CA, #06B6D4, #22D3EE, #34D399, #FBBF24, #F472B6, #7C3AED, #4338CA);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  background: url('../assets/chat/aro.webp') center / 100% 100% no-repeat;
   animation: sk-launcher-ring-spin 4s linear infinite;
+  will-change: transform;
   pointer-events: none; z-index: -1;
 }
 @keyframes sk-launcher-ring-spin { to { transform: rotate(360deg); } }

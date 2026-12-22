@@ -6,6 +6,9 @@ import type { PaginaServicio, PreguntaFrecuente } from '../data/paginasServicio'
 
 const url = (ruta: string) => new URL(ruta, negocio.url).href;
 
+/** Audiencia de la oferta para hoteles (schema.org/BusinessAudience). */
+export const audienciaHoteles = { '@type': 'BusinessAudience', audienceType: 'Hoteles y hospedajes' } as const;
+
 export interface MigaRuta {
   texto: string;
   /** Ruta limpia. La última miga (la página actual) también la lleva. */
@@ -49,6 +52,7 @@ export function servicioJsonLd(pagina: PaginaServicio): object {
     url: url(pagina.ruta),
     provider: { '@id': `${negocio.url}/#organizacion` },
     areaServed: { '@type': 'Country', name: negocio.ubicacion.paisNombre },
+    audience: audienciaHoteles,
     ...(pagina.ofertas.length
       ? {
           offers: pagina.ofertas.map((o) => ({

@@ -1,6 +1,10 @@
 # SynaptekAI — sitio web (sinaptekai-web)
 
 Sitio de SynaptekAI: https://synaptekai.tech. Solo en español, precios solo en soles.
+Desde diciembre de 2026 vende **el sistema de reservas directas para hoteles y hospedajes del
+Perú** (asistente de reservas por WhatsApp, web del hotel y Google); lo demás (páginas web,
+Visibilidad, Socio Tecnológico, paquetes) vive en `/otros-negocios`. Brief, plan y decisiones:
+`docs/brief-hoteles.md` y `docs/plan-hoteles.md`.
 Este archivo existe para que una sesión nueva no arranque de cero. No contiene
 contraseñas, tokens ni URLs de webhooks, y no debe contenerlos.
 
@@ -53,8 +57,11 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
   `/assets/checklist-automatizacion.pdf`. **No cambiar el webhook, los nombres de los
   campos, la ruta del PDF ni la URL de la página de gracias.**
 - **Chat:** envía un resumen de la conversación a otro webhook, una sola vez por carga de
-  página. No cambiar el cuerpo ni los 8 valores de `servicioElegido` (`asistentes`, `web`,
-  `visibilidad`, `socio`, `automatizacion`, `redes`, `videos`, `inventario`).
+  página. No cambiar el cuerpo ni los valores de `servicioElegido`: hoy se envían 5
+  (`asistentes`, `web`, `visibilidad`, `socio`, `automatizacion`); `redes`, `videos` e
+  `inventario` dejaron de enviarse en diciembre de 2026. **Un id nuevo hay que avisarlo antes**
+  (el workflow de n8n los recibe). La lista empieza por hoteles; "Otro tipo de negocio" abre
+  la segunda (`src/data/chat.ts`).
 - **La página no llama a n8n al cargar.** Solo el formulario al enviarse y el chat al cerrarse.
 - **Formularios de Contacto y Comentarios:** no envían nada a un servidor; abren WhatsApp
   con el mensaje prellenado.
@@ -65,13 +72,16 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 - **URLs que deben responder 200, sin redirección:** `/privacidad` y `/terminos`
   (registradas en la pantalla de consentimiento OAuth de Google), sus variantes `.html`,
   `/gracias` y `/gracias.html`, `/bot` y `/bot.html` (el bot de prospección se identifica
-  con `/bot`), `/index.md`, `/llms.txt`, `/robots.txt`, `/sitemap.xml` y todo `/assets/`.
-- **Videos diferidos:** al cargar no se pide ningún video ni su portada; la portada baja al
-  abrir "Ver ejemplo" y el video al pulsar reproducir.
+  con `/bot`), `/index.md`, `/llms.txt`, `/robots.txt`, `/sitemap.xml` y los archivos en uso
+  de `/assets/` (los 4 videos de los complementarios se borraron en diciembre de 2026).
+- **Redirecciones 301** (nginx): las 6 páginas `/servicios/…`, con sus `.html`, barra final
+  y `.md`, van en un solo salto a `/hoteles/asistente-whatsapp` o a `/otros-negocios#…`.
 - **Google Analytics 4** (`G-Q01K6J04NG`) y el evento `contacto_whatsapp` en todos los
   enlaces a WhatsApp (ver "Medición").
 - **Anclas de la portada:** `/#servicios`, `/#como-funciona`, `/#casos`, `/#diseno-web`,
-  `/#paquetes`, `/#recursos`, `/#contacto`, `/#comentarios`.
+  `/#paquetes`, `/#recursos`, `/#contacto`, `/#comentarios`. Y de `/otros-negocios`:
+  `#paginas-web`, `#visibilidad-google`, `#socio-tecnologico`, `#automatizacion`, `#aquamatic`
+  (son destino de las 301).
 - **Testimonio:** `src/data/testimonio.ts` está en `null` y no se dibuja nada. Nunca inventar uno.
 
 ## Reglas de trabajo
@@ -81,12 +91,21 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 - **No inventar datos, cifras, clientes, funciones ni promesas.** Todo texto que no exista
   ya en el sitio se lista en `docs/textos-nuevos.md`, en una sección nueva al final, hasta
   que Angel lo revise.
-- **Los textos de los casos (Due Hotel, Aquamatic, Oral Dent) se copian exactos.** Están
-  aprobados por el cliente solo para este sitio web: no se resumen, no se reescriben y no
-  se usan en piezas para redes sociales.
-- Nunca usar la palabra "hostal": Due Hotel es un hotel corporativo.
-- Como clientes solo se nombran los tres casos vigentes. Ningún cliente anterior se
-  menciona en el sitio ni en sus archivos.
+- **Los textos de los casos (Due Hotel, Aquamatic) se copian exactos.** Están aprobados por
+  el cliente solo para este sitio web: no se resumen, no se reescriben y no se usan en piezas
+  para redes sociales (tampoco en la imagen para redes).
+- **Cualquier cifra nueva de Due Hotel necesita el visto bueno del cliente antes de llegar a
+  producción.** Las cifras van en `METRICAS_DUE_HOTEL` (`src/data/banderas.ts`); con `null`
+  el caso sale sin cifras. "En segundos" (tiempo de respuesta) solo vuelve si esas cifras lo
+  confirman.
+- Prohibido en todo el sitio: "hostal", "boutique", "lujo" (como palabra; "flujo" sí),
+  porcentajes de comisión de Booking o Airbnb, "primeros lugares en Google", tiempos de
+  respuesta concretos y "confirma la reserva" o "cobra" referido al asistente (en Due Hotel
+  la confirmación y el cobro los hace recepción). No se ataca a Booking ni a Airbnb.
+- El asistente del producto se llama "tu asistente de reservas". "Sofía" es el de Due Hotel
+  y solo aparece en su caso.
+- Como clientes solo se nombran los dos casos vigentes. Ningún cliente anterior (Oral Dent
+  incluido) se menciona en el sitio ni en sus archivos.
 - Solo español. Precios solo en soles, y **solo en `src/data/precios.ts`**.
 - Verificar cada cambio en **375, 768, 1280 y 1440 px**.
 - No tocar, borrar ni subir las copias locales `.gstack/`, `Pagina WEB/`,
@@ -113,30 +132,31 @@ src/
   lib/           formato.ts (soles), whatsapp.ts (enlaces), markdown.ts, datosEstructurados.ts, rutas.ts.
   legal/         Texto de Privacidad y Términos, tal cual (HTML). No reescribir.
   assets/        Fuentes y logo (Astro les pone un hash en el nombre).
-public/          Se publica tal cual: assets/ (PDF, favicons, og-image, videos), bot.html, robots.txt, robots-prueba.txt.
+public/          Se publica tal cual: assets/ (PDF, favicons, og-image), bot.html, robots.txt, robots-prueba.txt.
 nginx.conf       Servidor: URLs sin extensión, Markdown por negociación, caché, 404, modo de prueba, www.
 Dockerfile       Build con Node y sitio final con nginx.
-docs/            textos-nuevos.md (textos revisados) y el registro de la migración.
-scripts/         verificar.js, lighthouse.js, fuentes-respaldo.js y optimizar-logo.mjs (ver "Verificación").
+docs/            textos-nuevos.md (textos y su fuente), brief-hoteles.md y plan-hoteles.md.
+scripts/         verificar.js, lighthouse.js, fuentes-respaldo.js y los generadores de imágenes (ver "Verificación").
 ```
 
 | Qué | Archivo en `src/data/` |
 |---|---|
-| **Todos los montos** | `precios.ts` (única fuente; `src/lib/formato.ts` los escribe como "S/800") |
+| **Todos los montos** | `precios.ts` (única fuente; `src/lib/formato.ts` los escribe como "S/800"). `hotel` = PRECIOS_HOTEL |
+| **Banderas** (lo que depende de que algo exista de verdad) | `banderas.ts`: `RESENA_GOOGLE_EN_PRODUCCION`, `COMO_NOS_CONOCISTE_EN_PRODUCCION`, `DEMO_WHATSAPP`, `METRICAS_DUE_HOTEL`. Con `false`/`null` lo que depende no se dibuja en ninguna parte. **Revisarlo antes de cada paso a producción** |
+| La oferta para hoteles: el problema, los 3 módulos, "Con y sin", planes y preguntas | `hoteles.ts` |
+| Conversación de ejemplo (hotel ficticio, montos inventados) | `conversacionEjemplo.ts` |
 | Nombre, correo, WhatsApp, redes, GA4, dominios, webhooks, claves del navegador | `negocio.ts` |
 | Textos de la portada (hero, títulos de sección, botones, formularios, footer) | `textos.ts` |
 | Textos de las páginas internas, de la 404, de gracias y de las versiones Markdown | `textosPaginas.ts` |
-| Las 6 tarjetas de Servicios de la portada (y su línea "En uso en:") | `servicios.ts` |
-| Páginas de servicio: título, bajada, SEO, qué incluye, precio, casos, preguntas frecuentes | `paginasServicio.ts` |
-| Casos de éxito | `casos.ts` |
+| Servicios para otros negocios (nombres, frases y ancla en `/otros-negocios`) | `servicios.ts` |
+| Páginas de los módulos (`/hoteles/…`): título, bajada, SEO, qué incluye, planes, caso, preguntas | `paginasServicio.ts` |
+| Casos de éxito (con su `grupo`: hoteles u otros) | `casos.ts` |
 | Testimonio | `testimonio.ts` |
 | Paquetes y su comparativa | `paquetes.ts` |
-| Más servicios (Visibilidad, Socio Tecnológico) | `masServicios.ts` |
-| Servicios complementarios y sus videos | `complementarios.ts` |
+| Más servicios (Visibilidad, Socio Tecnológico) y el rescate de web | `masServicios.ts` |
 | Planes de Diseño Web y "Renueva tu Página Web" | `planesWeb.ts` |
-| Filas de `/precios` | `paginaPrecios.ts` |
+| Grupos, filas y notas de `/precios` | `paginaPrecios.ts` |
 | Pasos de "Cómo funciona" | `pasos.ts` |
-| Rubros sobre los paquetes | `rubros.ts` |
 | Diagrama animado del hero | `flow.ts` |
 | Chat: servicios, palabras clave y textos | `chat.ts` |
 | Menú, footer y sitemap | `sitio.ts` |
@@ -149,10 +169,11 @@ que mantener a mano.
 
 | URL | Archivo | Notas |
 |---|---|---|
-| `/` | `pages/index.astro` | Portada. Secciones en `components/`. |
-| `/servicios/<slug>` | `pages/servicios/[slug].astro` | Plantilla única; una entrada por página en `paginasServicio.ts`. |
-| `/casos` | `pages/casos.astro` | Anclas `#due-hotel`, `#aquamatic`, `#oral-dent`. |
-| `/precios` | `pages/precios.astro` | |
+| `/` | `pages/index.astro` | Portada para hoteles. Secciones nuevas en `components/portada/`. |
+| `/hoteles/<slug>` | `pages/hoteles/[slug].astro` | `asistente-whatsapp`, `pagina-web`, `google`. Plantilla única; una entrada por página en `paginasServicio.ts`. |
+| `/otros-negocios` | `pages/otros-negocios.astro` | Web, Visibilidad, Socio Tecnológico, paquetes y caso Aquamatic. |
+| `/casos` | `pages/casos.astro` | Grupos "Hoteles" y "Otros negocios". Anclas `#due-hotel`, `#aquamatic`. |
+| `/precios` | `pages/precios.astro` | Primero hoteles, después otros negocios. |
 | `/privacidad`, `/terminos` | `pages/privacidad.astro`, `terminos.astro` | Contenido en `src/legal/`. Sin chat. |
 | `/gracias.html` | `pages/gracias.astro` | `noindex`. Sin chat. |
 | 404 | `pages/404.astro` | nginx la entrega con código 404. |
@@ -161,18 +182,16 @@ que mantener a mano.
 Todas responden con y sin `.html`; la `canonical` apunta siempre a la URL limpia.
 Las URLs van **sin barra final** (`/casos/` redirige a `/casos`).
 
-### Agregar un servicio
+### Agregar una página para hoteles
 
-1. `src/data/precios.ts`: sus montos.
+1. `src/data/precios.ts` (`hotel`) y `src/data/hoteles.ts`: sus montos, su módulo y su plan.
 2. `src/data/paginasServicio.ts`: una entrada nueva (y su `slug` en el tipo
-   `PaginaServicioSlug`). Con eso ya existen la página, su `.md`, su lugar en el menú, en el
-   footer, en el sitemap y en `llms.txt`.
-3. Si "Qué incluye" lleva tarjetas propias (como paquetes o planes), agregar su caso en
-   `pages/servicios/[slug].astro` y en `incluyeServicio()` de `src/lib/markdown.ts`.
-   Si son solo viñetas, basta el campo `incluye`.
-4. Si también va como tarjeta en la portada: `servicios.ts` y `paginaDeServicio`.
-5. El `origen` nuevo se agrega a la lista `ORIGENES` de `scripts/verificar.js`, y el slug a `SERVICIOS`.
-6. El menú tiene que seguir cabiendo en una fila: lo revisa `verificar.js`.
+   `PaginaServicioSlug`). Con eso ya existen la página, su `.md`, su lugar en el menú
+   ("Para hoteles"), en el footer, en el sitemap, en `llms.txt` y en el catálogo JSON-LD.
+3. Si lleva contenido propio (como la conversación de ejemplo), su caso en
+   `pages/hoteles/[slug].astro`.
+4. El `origen` nuevo se agrega a la lista `ORIGENES` de `scripts/verificar.js`, y el slug a `SERVICIOS`.
+5. El menú tiene que seguir cabiendo en una fila: lo revisa `verificar.js`.
 
 Las preguntas frecuentes solo repiten hechos que el sitio ya afirma: sin plazos, garantías
 ni resultados que no estén escritos en otra parte.
@@ -180,10 +199,10 @@ ni resultados que no estén escritos en otra parte.
 ### Agregar un caso
 
 1. `src/data/casos.ts`: una entrada nueva (y su `id` en el tipo `CasoId`), con el texto
-   aprobado por el cliente. Aparece solo en la portada, en `/casos` (con su ancla), en los
-   `.md` y en `llms.txt`.
-2. Para que salga en "En uso en" de una página de servicio: su `id` en `enUso`, en
-   `paginasServicio.ts`. Para la línea "En uso en:" de la tarjeta de la portada: `servicios.ts`.
+   aprobado por el cliente y su `grupo` (`hoteles` u `otros`). Aparece solo en `/casos` (con
+   su ancla y en su grupo), en los `.md` y en `llms.txt`. La portada destaca solo Due Hotel.
+2. Para que salga en "En uso en" de una página de módulo: su `id` en `enUso`, en
+   `paginasServicio.ts`.
 
 ## Fuentes
 
@@ -214,12 +233,15 @@ quede por debajo de 0,05 en las cuatro páginas principales.
 
 ## Cabecera y menú
 
-Menú: Servicios (submenú con las 6 páginas) · Casos de éxito · Precios · Cómo funciona ·
-Recursos · Contacto · botón de WhatsApp. Siempre en una sola fila:
+Menú: Soluciones ▾ (dos grupos: "Para hoteles" con las 3 páginas `/hoteles/…`, y "Para
+cualquier negocio" con Páginas web y tiendas online y Otros servicios) · Caso de éxito ·
+Precios · Cómo funciona · Contacto · botón de WhatsApp. "Recursos" sigue en el footer.
+Footer: Hoteles, Otros negocios, Enlaces, Contacto (con las redes) y Legal. Siempre en una
+sola fila:
 
 - desde 1240 px: menú completo y botón "Hablar por WhatsApp" con texto;
 - de 1024 a 1239 px: menú completo y botón de WhatsApp solo ícono;
-- menos de 1024 px: menú hamburguesa, con "Servicios" expandible.
+- menos de 1024 px: menú hamburguesa, con "Soluciones" expandible.
 
 El submenú se abre con clic, Enter, flecha abajo o al pasar el ratón, y se cierra con
 Escape. Los cortes están en `src/styles/global.css`; el comportamiento, en `src/scripts/menu.ts`.
@@ -239,11 +261,14 @@ Escape. Los cortes están en `src/styles/global.css`; el comportamiento, en `src
 - Un único listener delegado (`src/scripts/medicion.ts`) dispara `contacto_whatsapp` en
   cada clic a un enlace `wa.me`, con dos parámetros: `origen` (el `data-origen` del enlace
   o de su contenedor) y `pagina` (la ruta, sin `.html`).
-- Orígenes en uso: `header`, `hero`, `caso`, `renueva-web`, `diseno-web`, `paquete-asistente`,
-  `paquete-360`, `visibilidad`, `socio-tecnologico`, `redes`, `videos`, `inventario`,
-  `contacto`, `footer`, `flotante` (chat), `privacidad`, `terminos`, y los de las páginas
-  nuevas: `servicio-asistentes`, `servicio-web`, `servicio-visibilidad`, `servicio-socio`,
-  `servicio-automatizacion`, `servicio-complementarios`, `casos`, `precios`, `gracias-checklist`.
+- Orígenes en uso: `header`, `footer`, `flotante` (chat); para hoteles `hero-hotel`
+  (`hero-demo` si hay `DEMO_WHATSAPP`), `caso-due`, `modulo-asistente`, `modulo-web`,
+  `modulo-google`, `plan-asistente`, `plan-reservas-directas`, `plan-web`, `plan-google`,
+  `faq`, `contacto-hotel`; para otros negocios `otros-negocios`, `diseno-web`, `renueva-web`,
+  `visibilidad`, `socio-tecnologico`, `paquete-asistente`, `paquete-360`; y `casos`,
+  `precios`, `privacidad`, `terminos`, `gracias-checklist`. Los de la portada anterior
+  (`hero`, `caso`, `contacto`, `redes`, `videos`, `inventario`, `servicio-*`) dejaron de
+  existir en diciembre de 2026.
 - Un enlace nuevo a WhatsApp necesita su `data-origen`; sin él se registra como `sin-origen`
   (`verificar.js` lo marca como fallo). Usar `BotonWhatsApp.astro` y `waLink()`.
 
@@ -256,7 +281,8 @@ nombre —`nuevo.synaptekai.tech`, un dominio `*.easypanel.host`, la IP del serv
 
 - nginx agrega `X-Robots-Tag: noindex, nofollow` a todas las respuestas;
 - `/robots.txt` responde `Disallow: /` (el archivo `public/robots-prueba.txt`);
-- la página muestra arriba una franja delgada "Sitio de prueba";
+- la página muestra arriba una franja delgada "Sitio de prueba" (no está en el HTML: la
+  inserta un script en `Base.astro` solo en ese caso; en producción el elemento no existe);
 - Google Analytics no se carga: los eventos se escriben en la consola.
 
 Así, una copia del sitio nunca compite con el real en Google ni ensucia sus datos, aunque
@@ -266,14 +292,18 @@ se cambian juntos: `nginx.conf` (mapa `$sitio_prueba`) y `src/data/negocio.ts`
 
 ## Para asistentes de IA y buscadores
 
-- **Versión Markdown** de la portada, las 6 páginas de servicio, `/casos` y `/precios`
-  (`/index.md`, `/casos.md`, `/servicios/paginas-web.md`…), y **`/llms.txt`**. Todo se
-  genera desde `src/data` en `src/lib/markdown.ts`.
+- **Versión Markdown** de la portada, las 3 páginas `/hoteles/…`, `/casos`, `/precios` y
+  `/otros-negocios` (`/index.md`, `/hoteles/google.md`, `/otros-negocios.md`…), y
+  **`/llms.txt`** (hoteles primero, otros negocios al final). Todo se genera desde `src/data`
+  en `src/lib/markdown.ts`.
 - nginx entrega el `.md` de una página cuando la petición trae `Accept: text/markdown`, y
   responde con `Vary: Accept` y una cabecera `Link` hacia el `.md`.
-- **Datos estructurados** (JSON-LD): el negocio en todas las páginas (`Base.astro`);
-  `Service` con ofertas en PEN, `FAQPage` y `BreadcrumbList` en las páginas de servicio;
-  `BreadcrumbList` en el resto de las internas (`src/lib/datosEstructurados.ts`).
+- **Datos estructurados** (JSON-LD): el negocio (`ProfessionalService`, área Perú) en todas
+  las páginas (`Base.astro`), con un catálogo "Para hoteles y hospedajes" (audiencia
+  `BusinessAudience` "Hoteles y hospedajes": schema.org no la admite en el negocio mismo) y
+  otro "Para otros negocios"; `Service` con ofertas en PEN y audiencia, `FAQPage` y
+  `BreadcrumbList` en las páginas de módulo; `FAQPage` en la portada; `BreadcrumbList` en el
+  resto de las internas (`src/lib/datosEstructurados.ts`).
 - `sitemap.xml` se genera desde `src/data/sitio.ts` (sin gracias, sin 404).
 - `public/robots.txt` conserva la directiva `Content-Signal` (ai-train=no). No quitarla.
 
@@ -288,8 +318,9 @@ e inmutable para `/_astro/` (nombres con hash) y `no-cache` para HTML, Markdown 
 página 404 propia; `X-Content-Type-Options` y `Referrer-Policy`; redirección 301 de
 `www.synaptekai.tech` a `synaptekai.tech`; y el modo de prueba.
 
-Si se agrega una página con versión Markdown fuera de `/`, `/casos`, `/precios` o
-`/servicios/…`, hay que sumarla al mapa `$pagina_md`.
+Si se agrega una página con versión Markdown fuera de `/`, `/casos`, `/precios`,
+`/otros-negocios` o `/hoteles/…`, hay que sumarla al mapa `$pagina_md`. Las 301 de
+`/servicios/…` son bloques `location ~` con `return 301` (sin `add_header` dentro).
 
 ## Build
 
@@ -332,8 +363,9 @@ node scripts/verificar.js --navegador     # solo navegador
 node scripts/verificar.js --capturas dir  # además, capturas de cada página a 375 y 1280 px
 node scripts/verificar.js --base https://nuevo.synaptekai.tech   # el entorno de prueba
 node scripts/verificar.js --base https://synaptekai.tech         # el sitio real
-node scripts/lighthouse.js                # Lighthouse móvil en /, un servicio y /casos (acepta --base)
+node scripts/lighthouse.js                # Lighthouse móvil en /, /hoteles/asistente-whatsapp, /casos y /otros-negocios (acepta --base)
 node scripts/lighthouse.js --como-real --veces 3   # el contenedor local servido como synaptekai.tech
+node scripts/lighthouse.js --solo /casos --cpu 2   # una página; otro multiplicador de CPU (ver abajo)
 node scripts/fuentes-respaldo.js          # mide las fuentes y calcula los ajustes de respaldo (ver "Fuentes")
 ```
 
@@ -346,10 +378,28 @@ sitio real tampoco deja rastro: no envía formularios ni visitas a Analytics.
 
 Revisa cada página a 375, 768, 1280 y 1440 px (consola, peticiones fallidas, desborde
 horizontal, cabecera en una fila), los enlaces a WhatsApp y su evento, el menú, las
-anclas, el checklist, el popup, el chat, los videos diferidos y que la página no salte
-cuando las fuentes llegan tarde.
+anclas, el checklist, el popup, el chat, las 301, la franja de prueba y que la página no
+salte cuando las fuentes llegan tarde. Marca como fallo "Oral Dent", "Óptica", "hostal",
+"boutique", "lujo" y "complementarios" en lo publicado.
 
 Metas de Lighthouse (móvil): Rendimiento ≥ 95; Accesibilidad, Buenas prácticas y SEO = 100.
+
+**El equipo cambia la medición.** Lighthouse simula un teléfono lento multiplicando por 4 lo
+que tarda el equipo, y supone un equipo rápido. El informe anota su `benchmarkIndex`: con
+2000 o más, el ×4 es el correcto; un portátil en batería baja a ~1200 y entonces el mismo
+sitio sale 10-20 puntos peor. Medir enchufado; si no se puede, `--cpu 2` con un índice de
+~1200 equivale a las mismas condiciones (decirlo siempre al informar).
+
+**Qué pesaba en móvil y cómo se resolvió (diciembre de 2026)** — no deshacerlo:
+- El aro del botón del chat era un `conic-gradient` con máscara que se repintaba al girar:
+  ahora es una imagen (`src/assets/chat/aro.webp`, `scripts/generar-aro-chat.mjs`) que gira
+  con `transform`.
+- El hero en táctil o con movimiento reducido se dibuja una sola vez, después de `load`, en
+  un worker (`src/scripts/hero-worker.js`, `OffscreenCanvas`): la constelación a densidad 1
+  y el diagrama en su propio lienzo chico (#hero-flow), nítido. El modo animado de
+  escritorio no cambió.
+- Las tarjetas (`.tilt-card`) ya no llevan `backdrop-filter`: sobre fondos lisos no se
+  notaba y en móviles lentos hacía esperar a la GPU.
 La portada debe pesar menos de 200 kB en la carga inicial. Fuera del dominio real el
 sitio lleva `noindex` a propósito, así que `lighthouse.js` omite ahí la única auditoría
 de SEO que exige que la página sea indexable; en `synaptekai.tech` se mide completa.
@@ -364,4 +414,7 @@ Nota: si el equipo tiene apagadas las animaciones del sistema, Chrome informa
 para probar el sitio con movimiento; el modo reducido se prueba aparte.
 
 `scripts/optimizar-logo.mjs` generó `src/assets/marca/logo.webp` a partir del logo
-original; se conserva por si cambia el logo.
+original; se conserva por si cambia el logo. `scripts/generar-aro-chat.mjs` genera el aro
+del chat y `scripts/generar-og-image.mjs` la imagen para redes (`public/assets/og-image.jpg`)
+desde la plantilla `scripts/og-image.html`, con los textos de la portada y sin nombres ni
+logos de clientes.

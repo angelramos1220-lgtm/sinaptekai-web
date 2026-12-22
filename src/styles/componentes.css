@@ -234,8 +234,8 @@
 .lista-enlaces a { display: inline-flex; align-items: center; min-height: 40px; }
 
 /* --- Franja del sitio de prueba -------------------------------------------- */
-.franja-prueba { display: none; }
-html.sitio-prueba .franja-prueba { display: block; background: #F59E0B; color: #451A03; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; padding: 4px 12px; }
+/* Solo existe fuera del dominio real: la inserta Base.astro. */
+.franja-prueba { display: block; background: #F59E0B; color: #451A03; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; padding: 4px 12px; }
 
 /* --- Móvil ----------------------------------------------------------------- */
 @media (max-width: 767px) {
