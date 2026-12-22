@@ -1,18 +1,21 @@
 // /precios: los grupos de precios y sus notas. Lo usan la página (src/pages/precios.astro)
 // y su versión Markdown (src/lib/markdown.ts), para que digan siempre lo mismo.
+// Orden: primero "Hoteles" (PRECIOS_HOTEL), después "Otros negocios" (web, Visibilidad,
+// Socio Tecnológico y paquetes generales).
 // Los montos no se escriben aquí: llegan de src/data/precios.ts a través de los datos
-// de paquetes, más servicios, planes web y complementarios.
+// de cada oferta.
 
+import { planesHotel } from './hoteles';
+import { paginaDeModulo } from './paginasServicio';
 import { paquetes } from './paquetes';
 import { masServicios } from './masServicios';
 import { planesWeb, renuevaWeb, notaMantenimiento } from './planesWeb';
-import { complementarios } from './complementarios';
 import { textos as t } from './textos';
 import { textosPaginas as tp } from './textosPaginas';
 
 export interface FilaPrecio {
   concepto: string;
-  /** Insignia junto al nombre: "Recomendado", "Oferta", "Bajo pedido". */
+  /** Insignia junto al nombre: "Recomendado", "Oferta". */
   detalle?: string;
   monto: string;
   nota?: string;
@@ -23,38 +26,35 @@ export interface FilaPrecio {
 export interface GrupoPrecios {
   /** Ancla de la sección en /precios. */
   id: string;
+  /** "Hoteles" u "Otros negocios": rótulo sobre el título. */
+  etiqueta: string;
   titulo: string;
   bajada?: string;
   filas: FilaPrecio[];
+  /** Notas bajo la lista. */
+  notas: string[];
 }
 
 const x = tp.precios;
+const moduloDePlan = { 'asistente-reservas': 'asistente', 'reservas-directas': 'asistente', 'web-hotel': 'web', 'google-hotel': 'google' } as const;
 
 export const gruposPrecios: GrupoPrecios[] = [
   {
-    id: 'paquetes',
-    titulo: x.paquetes,
-    filas: paquetes.map((p) => ({
+    id: 'hoteles',
+    etiqueta: x.hoteles,
+    titulo: planesHotel.titulo,
+    filas: planesHotel.planes.map((p) => ({
       concepto: p.nombre,
       detalle: p.insignia,
-      monto: `${t.pkgDesde} ${p.instalacion}`,
-      nota: `${t.pkgInstallWord} · ${p.mensual}`,
-      enlace: { href: '/servicios/asistentes-whatsapp' },
+      monto: p.monto,
+      nota: p.nota,
+      enlace: { href: paginaDeModulo[moduloDePlan[p.id]] },
     })),
-  },
-  {
-    id: 'mas-servicios',
-    titulo: x.masServicios,
-    bajada: x.masServiciosBajada,
-    filas: masServicios.map((m) => ({
-      concepto: m.nombre,
-      monto: m.precio,
-      nota: m.notaPrecio,
-      enlace: { href: m.id === 'visibilidad' ? '/servicios/visibilidad-google-ia' : '/servicios/socio-tecnologico' },
-    })),
+    notas: [planesHotel.notaSistema, planesHotel.notaWeb, planesHotel.notaGoogle],
   },
   {
     id: 'diseno-web',
+    etiqueta: x.otros,
     titulo: x.web,
     bajada: x.webBajada,
     filas: [
@@ -62,27 +62,36 @@ export const gruposPrecios: GrupoPrecios[] = [
         concepto: plan.nombre,
         monto: plan.precio,
         nota: `${plan.notaPago} · ${plan.mantenimiento}`,
-        enlace: { href: '/servicios/paginas-web' },
+        enlace: { href: '/otros-negocios#paginas-web' },
       })),
-      { concepto: renuevaWeb.nombre, detalle: renuevaWeb.insignia, monto: renuevaWeb.precio, nota: renuevaWeb.notaPago, enlace: { href: '/servicios/paginas-web' } },
+      { concepto: renuevaWeb.nombre, detalle: renuevaWeb.insignia, monto: renuevaWeb.precio, nota: renuevaWeb.notaPago, enlace: { href: '/otros-negocios#paginas-web' } },
     ],
+    notas: [notaMantenimiento, renuevaWeb.notaHosting],
   },
   {
-    id: 'complementarios',
-    titulo: x.complementarios,
-    bajada: x.complementariosBajada,
-    filas: complementarios.map((c) => ({
-      concepto: c.nombre,
-      detalle: t.compBadge,
-      monto: c.precios[0],
-      nota: c.precios[1],
-      enlace: { href: `/servicios/complementarios#${c.id}` },
+    id: 'mas-servicios',
+    etiqueta: x.otros,
+    titulo: x.masServicios,
+    bajada: x.masServiciosBajada,
+    filas: masServicios.map((m) => ({
+      concepto: m.nombre,
+      monto: m.precio,
+      nota: m.notaPrecio,
+      enlace: { href: m.id === 'visibilidad' ? '/otros-negocios#visibilidad-google' : '/otros-negocios#socio-tecnologico' },
     })),
+    notas: masServicios.map((m) => m.notaAparte).filter(Boolean),
+  },
+  {
+    id: 'paquetes',
+    etiqueta: x.otros,
+    titulo: x.paquetes,
+    filas: paquetes.map((p) => ({
+      concepto: p.nombre,
+      detalle: p.insignia,
+      monto: `${t.pkgDesde} ${p.instalacion}`,
+      nota: `${t.pkgInstallWord} · ${p.mensual}`,
+      enlace: { href: '/otros-negocios#automatizacion' },
+    })),
+    notas: [t.pkgPriceNote],
   },
 ];
-
-// Notas: frases que ya están en la portada, junto a cada precio.
-const [, videos, inventario] = complementarios;
-const aparte = masServicios.map((m) => m.notaAparte).filter(Boolean);
-// En el orden de las listas de la página: paquetes, más servicios, diseño web, complementarios.
-export const notasPrecios: string[] = [t.pkgPriceNote, ...aparte, notaMantenimiento, renuevaWeb.notaHosting, videos.vinetas[2], inventario.vinetas[2], inventario.nota];

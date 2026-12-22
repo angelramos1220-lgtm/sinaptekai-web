@@ -520,3 +520,113 @@ estos cambios (ya aplicados arriba):
   información de tu hotel…`. **"En segundos" se puede volver a poner si `METRICAS_DUE_HOTEL`
   lo confirma** con una cifra medida y aprobada por el cliente.
 - La tarjeta "Asistente de reservas" baja a 5 viñetas cortas; "Reservas Directas" queda igual.
+## Fase 2 — Páginas, menú, footer y chat
+
+### Menú y footer
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `Soluciones` ▾ con los grupos `Para hoteles` (`Asistente de reservas` · `Página web del hotel` · `Google`) y `Para cualquier negocio` (`Páginas web y tiendas online` → `/otros-negocios#paginas-web` · `Otros servicios` → `/otros-negocios`) | Menú (escritorio y hamburguesa) | Brief |
+| `Caso de éxito` · `Precios` · `Cómo funciona` · `Contacto` | Menú | Brief ("Recursos" sale del menú; sigue en el footer) |
+| `Reservas directas para hoteles y hospedajes` | Lema del footer | Brief |
+| Columnas `Hoteles`, `Otros negocios`, `Enlaces`, `Contacto`, `Legal` | Footer y 404 | Brief. Facebook e Instagram pasan a "Contacto" |
+| `Asistente virtual y automatización` | Columna "Otros negocios" del footer, `/otros-negocios` y chat (reemplaza a "Automatización de Procesos") | Brief |
+| `Soluciones` en las migas: `Inicio / Soluciones / {página}` | Páginas `/hoteles/…` | Brief (nombre del menú) |
+
+### Páginas `/hoteles/asistente-whatsapp`, `/hoteles/pagina-web` y `/hoteles/google`
+
+Rótulo `Para hoteles y hospedajes` (reutilizado: hero). Título: el nombre del módulo (Brief).
+"Qué incluye": las viñetas del módulo (Brief). "Precio": las tarjetas de los planes de la
+portada, con la nota del sistema completo (reutilizado). "En uso en": el caso Due Hotel
+(resultado y línea de cliente, aprobados). Cierre: el título y la bajada del Contacto de la
+portada (Fase 1, aprobados). Enlace `Ver más →` desde cada módulo de "El sistema" de la
+portada (reutilizado).
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `Tu asistente de reservas atiende en tu mismo número de WhatsApp, cotiza con tus tarifas reales y deja cada solicitud registrada con aviso a recepción.` | Bajada de `/hoteles/asistente-whatsapp`, chat y `llms.txt` | **Nuevo** (une viñetas aprobadas del módulo 1) |
+| `Rápida y pensada para el celular, con habitaciones, tarifas, ubicación y reserva directa, y conectada a tu asistente de reservas.` | Bajada de `/hoteles/pagina-web` y chat | **Nuevo** (viñeta del módulo 2 + "conectada al asistente") |
+| `Que tu hotel aparezca bien en Google Maps y en las búsquedas, con reseñas reales y la medición de cada contacto.` | Bajada de `/hoteles/google` y chat | **Nuevo** (adapta la frase publicada de Visibilidad: "Que te encuentren en Google Maps, en el buscador…") |
+| `Asistente de reservas por WhatsApp para hoteles \| SynaptekAI` · `Página web para hoteles y hospedajes \| SynaptekAI` · `Google para hoteles: Maps, búsquedas y anuncios \| SynaptekAI` | Títulos para Google | **Nuevo** |
+| Bajada + precio (`Instalación desde S/800 · S/100/mes.`, `S/900 – S/1,500, pago único.`, `Instalación desde S/500 · S/80/mes.`) | Descripciones para Google | **Nuevo** (combinación) |
+| `Hola, tengo un hotel/hospedaje y quiero más reservas directas` | WhatsApp del asistente | Reutilizado (hero) |
+| `Hola, quiero cotizar la página web de mi hotel` · `Hola, quiero que mi hotel se vea mejor en Google` | WhatsApp de las páginas web y Google | **Nuevo** |
+
+Preguntas frecuentes:
+
+- **Asistente:** cinco de la portada (reemplaza, mismo número, sistema de reservas, inventar precios, Booking/Airbnb). Brief.
+- **Página web:** de la portada solo aplica "¿Trabajan fuera de Arequipa?". Se suman dos ya publicadas en la página de Páginas Web anterior, tal cual: "¿A nombre de quién quedan el dominio y el hosting?" y "¿La web queda preparada para Google?". Reutilizado. **Revísalo**: la primera dice "a nombre de tu negocio".
+- **Google:** "¿Trabajan fuera de Arequipa?" más tres ya publicadas en la página de Visibilidad anterior, tal cual: "¿Cómo consiguen más reseñas?", "¿La publicidad en Google está incluida?" y "¿Cómo sé si está funcionando?". Reutilizado.
+
+### Conversación de ejemplo (`/hoteles/asistente-whatsapp`)
+
+Todo **Nuevo** (decisión 6). Hotel ficticio, montos inventados (S/165 la noche, S/330 por dos
+noches; no coinciden con las tarifas de Due Hotel), en `src/data/conversacionEjemplo.ts`.
+
+- Cabecera: `Hotel Ejemplo` · `Asistente de reservas` · insignia `Ejemplo`.
+- Pie: `Ejemplo: así se ve una conversación. Hotel Ejemplo es un hotel ficticio. Los montos son solo para ilustrar.`
+- Mensajes:
+  1. Huésped: `Hola, ¿tienen habitación doble para este viernes y sábado? Somos dos.`
+  2. Asistente: `¡Hola! Gracias por escribir a Hotel Ejemplo. La habitación doble cuesta S/165 por noche, con desayuno: 2 noches, del viernes al domingo, son S/330. El ingreso es desde las 2:00 p. m. ¿Te ayudo a dejar la solicitud?`
+  3. Huésped: `Sí, por favor.`
+  4. Asistente: `Perfecto. Envíame en un solo mensaje tu nombre completo, un celular de contacto y si necesitas boleta o factura.`
+  5. Huésped: `Ana Torres, este mismo número, con boleta.`
+  6. Asistente: `Listo, Ana. Dejé registrada tu solicitud: habitación doble, 2 noches, del viernes al domingo, S/330, con boleta. Recepción confirma la disponibilidad y te escribe por aquí para completar la reserva.`
+- Solo para lectores de pantalla: `Huésped:` / `Asistente:` antes de cada mensaje.
+
+### `/otros-negocios`
+
+| Texto | Fuente |
+| --- | --- |
+| `También trabajamos con otros negocios` (título) | Brief |
+| `Páginas web y tiendas online, presencia en Google, soporte técnico y asistentes virtuales para cualquier tipo de negocio.` (bajada y `llms.txt`) | **Nuevo** |
+| `Páginas web, Google y automatización para cualquier negocio \| SynaptekAI` · `También trabajamos con otros negocios: páginas web y tiendas online a medida, visibilidad en Google e IA, Socio Tecnológico y asistentes virtuales por WhatsApp.` | **Nuevo** (título y descripción para Google) |
+| `Páginas web a medida` · `Asistente virtual y automatización` (títulos de sección) | Brief |
+| `Visibilidad en Google e IA y Socio Tecnológico` (título de la sección con las dos tarjetas) | **Nuevo** (los dos nombres publicados) |
+| Rótulos `Diseño de Páginas Web`, `Más servicios`, `Paquetes`, `Caso de éxito`; bajadas de Diseño Web y de Más servicios; bajada de automatización (`Conecta Google Calendar, Sheets y tu correo…`) | Reutilizado |
+| 4 planes, nota de mantenimiento, banner "Renueva", tarjetas de Visibilidad y Socio, paquetes, comparativa, nota "desde" y caso Aquamatic | Reutilizado, tal cual |
+| `Hola, quiero saber más sobre los servicios de SynaptekAI para mi negocio` (WhatsApp de la página) | **Nuevo** |
+| Cierre `¿Listo para automatizar tu negocio?` | Reutilizado |
+
+Crecimiento 360° pierde la viñeta "Publicación automática en Facebook e Instagram" y su fila
+de la comparativa (Brief).
+
+### `/casos` y `/precios`
+
+| Texto | Dónde | Fuente |
+| --- | --- | --- |
+| `Hoteles` · `Otros negocios` | Títulos de grupo en `/casos`; rótulos de sección en `/precios` | Brief |
+| `Negocios reales que ya trabajan con nosotros: Due Hotel, hotel corporativo en Trujillo, y Aquamatic Lavandería.` | Descripción para Google de `/casos` | **Nuevo** (sin Oral Dent) |
+| `Todos los precios están en soles (S/).` | Bajada de `/precios` | Reutilizado (`/precios.md` y `llms.txt`) |
+| `Todos los precios de SynaptekAI en soles: planes para hoteles y hospedajes, y páginas web, visibilidad en Google, Socio Tecnológico y paquetes para otros negocios.` | Descripción para Google de `/precios` | **Nuevo** |
+
+En `/precios` las notas van debajo de cada lista (antes iban todas juntas en "Para tener en
+cuenta"): hoteles lleva las tres notas de `PRECIOS_HOTEL`; las demás, las que ya tenían.
+Salen las notas de videos, boletas y SUNAT.
+
+### Chat
+
+| Texto | Fuente |
+| --- | --- |
+| `Reservas directas para hoteles` (subtítulo) | **Nuevo** (del lema) |
+| `¡Hola! Soy el asistente de SynaptekAI.<br>¿Qué te gustaría mejorar en tu hotel?` (saludo) | **Nuevo** (antes: "¿Qué te gustaría automatizar?") |
+| `Asistente de reservas` · `Página web del hotel` · `Google para hoteles` · `Otro tipo de negocio` | Brief / plan |
+| `¿Qué servicio te interesa para tu negocio?` (al pulsar "Otro tipo de negocio") · `← Para hoteles` (volver) | **Nuevo** |
+| Descripción de "Asistente virtual y automatización": `Asistente virtual por WhatsApp y automatización: conectamos tus herramientas para que las tareas repetitivas —reportes, seguimientos, alertas— corran solas.` | **Nuevo** el comienzo; el resto es la descripción publicada |
+| Precio de "Asistente virtual y automatización": `Desde S/800 instalación + S/100/mes` (el del paquete Asistente Virtual; antes, "Depende del proceso") | **Revísalo** |
+
+Ids que envía al webhook: los mismos de siempre (`asistentes`, `web`, `visibilidad`, `socio`,
+`automatizacion`). `redes`, `videos` e `inventario` dejan de enviarse. No hay ids nuevos.
+
+### `llms.txt` e `/index.md`
+
+| Texto | Fuente |
+| --- | --- |
+| Presentación de `llms.txt`: `SynaptekAI es el sistema de reservas directas para hoteles y hospedajes del Perú: un asistente de reservas por WhatsApp, la página web propia del hotel y su presencia en Google. Más reservas directas, sin comisión por reserva y con la recepción siempre al mando: la confirmación y el cobro los hace el equipo del hotel. También hace páginas web, presencia en Google y asistentes virtuales para otros negocios (al final de este documento). El sitio es solo en español y todos los precios están en soles (S/).` | **Nuevo** (reemplaza a "SynaptekAI es una agencia de automatización…") |
+| Portada en el índice de páginas: `el sistema para hoteles, el caso Due Hotel, cómo funciona, planes, preguntas frecuentes y páginas web para cualquier negocio.` | **Nuevo** |
+
+### Sale del sitio
+
+Oral Dent (caso, chat, Markdown, `llms.txt`, datos estructurados), los servicios
+complementarios (portada, página, precios, chat y sus 4 archivos de video), la lista de
+rubros y las 6 páginas `/servicios/…` (ahora 301).

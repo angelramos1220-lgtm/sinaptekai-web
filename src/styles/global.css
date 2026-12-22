@@ -273,27 +273,8 @@ a:hover { color: #4F46E5; }
 .how-num { display: inline-block; }
 @keyframes howNumPulse { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .how-step.is-active .how-num { animation: howNumPulse .5s ease; }
-/* Video con play manual — sin autoplay ni muted, arranca (con audio) solo
-   con un gesto explícito del usuario. El botón desaparece una vez que el
-   video arrancó; de ahí en adelante manda el control nativo. */
-.sk-video-wrap { position: relative; }
-.sk-video-play-btn {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 56px; height: 56px; padding: 0; border: none; border-radius: 50%;
-  background: rgba(15, 23, 42, 0.55); cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: background .2s ease, transform .2s ease;
-}
-.sk-video-play-btn svg { width: 22px; height: 22px; margin-left: 3px; }
-.sk-video-play-btn:hover { background: rgba(15, 23, 42, 0.78); transform: translate(-50%, -50%) scale(1.06); }
-.sk-video-play-btn:focus-visible { outline: 3px solid #67E8F9; outline-offset: 3px; }
-.sk-video-wrap.sk-video-started .sk-video-play-btn { display: none; }
-/* Grillas con columnas fijas por ancho: con auto-fit, 6 servicios o 3 casos
-   dejaban huecos o filas desparejas según el ancho. */
-.svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.casos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+/* Grillas con columnas fijas por ancho (con auto-fit quedaban filas desparejas). */
 .pkg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; gap: 24px; }
-.comp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 /* Diseño Web: 4 planes en fila y, debajo, "Renueva tu Página Web" a todo el
    ancho. En escritorio la promo es un banner horizontal (texto | viñetas |
    precio y botón); por debajo de 1024px se apila como una tarjeta normal. */
@@ -317,12 +298,6 @@ a:hover { color: #4F46E5; }
 .cmp-mark { padding: 12px 8px; font-weight: 700; text-align: center; align-self: center; }
 /* Mismo ancho que las 2 tarjetas de paquetes, para que la comparativa y "Más servicios" alineen con ellas. */
 .pkg-narrow { width: 100%; max-width: 824px; margin: 0 auto; }
-.comp-ejemplo summary { cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #22D3EE; padding: 6px 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
-.comp-ejemplo summary::-webkit-details-marker { display: none; }
-.comp-ejemplo summary:hover { color: #67E8F9; }
-.comp-ejemplo summary:focus-visible { outline: 2px solid #06B6D4; outline-offset: 2px; border-radius: 6px; }
-.comp-ejemplo[open] summary .comp-ejemplo-arrow { transform: rotate(180deg); }
-.comp-ejemplo-arrow { display: inline-block; transition: transform .25s ease; }
 /* Diagrama del hero: por debajo de 1056px no cabe al lado del texto, así que
    se dibuja en este espacio reservado debajo de la línea de confianza.
    initHeroConstellation detecta el modo por la altura de este elemento. */
@@ -348,15 +323,13 @@ a:hover { color: #4F46E5; }
   .mobile-nav-toggle { display: flex; }
   .promo-banner { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
   .promo-price, .promo-cta { align-self: auto; }
-  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .casos-grid, .comp-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1024px) {
   /* Si el panel quedó abierto y la ventana se agranda, no debe verse junto al menú completo. */
   #mobile-nav-panel { display: none; }
 }
 @media (max-width: 639px) {
-  .svc-grid, .pkg-grid, .web-grid { grid-template-columns: minmax(0, 1fr); }
+  .pkg-grid, .web-grid { grid-template-columns: minmax(0, 1fr); }
   .cmp-row { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); }
   .cmp-label { padding: 10px 12px; font-size: 13px; }
   .cmp-row--head .cmp-label { padding: 12px; font-size: 12px; }

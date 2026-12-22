@@ -311,3 +311,4 @@ Los textos de la Fase 1 quedaron aprobados, incluidos los que redactó Claude Co
 - **13/12/2026** · Fase 1 terminada: commit local `12d0bd5` en `astro`, sin push.
 - **21/12/2026** · La revisión de la Fase 1 no se llegó a aplicar (la conversación de Claude Code se perdió). Siguiente paso: aplicarla en su propio commit y seguir con la Fase 2 y la Fase 3, deteniéndose al terminar la 3.
 - **21/12/2026** · Revisión de la Fase 1 aplicada (puntos 1 y 2) en su propio commit local. El punto 3 (Lighthouse de la portada) va en la Fase 3.
+- **21/12/2026** · Fase 2 terminada en su commit local: páginas `/hoteles/…` y `/otros-negocios`, `/casos` y `/precios` por grupos, 301, menú "Soluciones ▾", footer y chat (sin ids nuevos). Fuera Oral Dent, complementarios y videos.

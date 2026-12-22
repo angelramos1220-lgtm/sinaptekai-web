@@ -5,12 +5,19 @@ import { textos } from './textos';
 
 export const textosPaginas = {
   // Menú, migas y footer
+  menuSoluciones: 'Soluciones',
+  grupoHoteles: 'Para hoteles',
+  grupoOtros: 'Para cualquier negocio',
+  menuWebOtros: 'Páginas web y tiendas online',
+  menuOtrosServicios: 'Otros servicios',
   menuPrecios: 'Precios',
   migasInicio: 'Inicio',
   migasEtiqueta: 'Estás en',
   menuPrincipal: 'Menú principal',
-  pieServicios: textos.svcLabel,
+  pieHoteles: 'Hoteles',
+  pieOtros: 'Otros negocios',
   pieSitio: textos.footLinks,
+  pieLegal: 'Legal',
   pieEtiqueta: 'Pie de página',
 
   // Portada
@@ -30,16 +37,13 @@ export const textosPaginas = {
   llamadoBajada: textos.ctaSub,
   llamadoCorreo: textos.orEmail,
 
-  // Secciones propias de algunas páginas de servicio
-  paquetesTitulo: textos.pkgTitle,
+  // Secciones propias de algunas páginas
   comparativaTitulo: 'Comparativa de los paquetes',
-  planesTitulo: textos.webTitle,
-  complementariosTitulo: 'Los tres servicios',
 
   // /casos
   casos: {
     seoTitulo: 'Casos de éxito | SynaptekAI',
-    seoDescripcion: 'Negocios reales que ya trabajan con nosotros: Due Hotel, Aquamatic Lavandería y Oral Dent.',
+    seoDescripcion: 'Negocios reales que ya trabajan con nosotros: Due Hotel, hotel corporativo en Trujillo, y Aquamatic Lavandería.',
     etiqueta: textos.casosLabel,
     titulo: textos.casosTitle,
     origen: 'casos',
@@ -48,20 +52,35 @@ export const textosPaginas = {
   // /precios
   precios: {
     seoTitulo: 'Precios | SynaptekAI',
-    seoDescripcion: 'Todos los precios de SynaptekAI en soles: paquetes, más servicios, diseño de páginas web y servicios complementarios.',
+    seoDescripcion: 'Todos los precios de SynaptekAI en soles: planes para hoteles y hospedajes, y páginas web, visibilidad en Google, Socio Tecnológico y paquetes para otros negocios.',
     etiqueta: 'Precios',
     titulo: 'Todos los precios, en una sola página',
-    bajada: textos.pkgSub,
+    bajada: 'Todos los precios están en soles (S/).',
+    hoteles: 'Hoteles',
+    otros: 'Otros negocios',
     paquetes: textos.pkgLabel,
     masServicios: textos.addonsLabel,
     masServiciosBajada: textos.addonsTitle,
     web: textos.webLabel,
     webBajada: textos.webSub,
-    complementarios: textos.compLabel,
-    complementariosBajada: textos.compSub,
-    notasTitulo: 'Para tener en cuenta',
     mensajeWhatsApp: 'Hola, quiero una cotización para mi negocio',
     origen: 'precios',
+  },
+
+  // /otros-negocios
+  otrosNegocios: {
+    seoTitulo: 'Páginas web, Google y automatización para cualquier negocio | SynaptekAI',
+    seoDescripcion: 'También trabajamos con otros negocios: páginas web y tiendas online a medida, visibilidad en Google e IA, Socio Tecnológico y asistentes virtuales por WhatsApp.',
+    etiqueta: 'Otros negocios',
+    titulo: 'También trabajamos con otros negocios',
+    bajada: 'Páginas web y tiendas online, presencia en Google, soporte técnico y asistentes virtuales para cualquier tipo de negocio.',
+    web: 'Páginas web a medida',
+    visibilidad: 'Visibilidad en Google e IA',
+    socio: 'Socio Tecnológico',
+    automatizacion: 'Asistente virtual y automatización',
+    caso: textos.casoLabel,
+    mensajeWhatsApp: 'Hola, quiero saber más sobre los servicios de SynaptekAI para mi negocio',
+    origen: 'otros-negocios',
   },
 
   // Página de gracias (mismos textos que la anterior)
@@ -101,12 +120,12 @@ export const textosPaginas = {
   markdown: {
     tituloPortada: 'SynaptekAI — Reservas directas para hoteles y hospedajes',
     /** Presentación de llms.txt. */
-    llmsIntro: 'SynaptekAI es una agencia de automatización e inteligencia artificial para negocios. Crea agentes virtuales que atienden, agendan y venden por WhatsApp y Telegram las 24 horas, construye páginas web a medida y ordena la presencia de un negocio en Google. El sitio es solo en español y todos los precios están en soles (S/).',
+    llmsIntro: 'SynaptekAI es el sistema de reservas directas para hoteles y hospedajes del Perú: un asistente de reservas por WhatsApp, la página web propia del hotel y su presencia en Google. Más reservas directas, sin comisión por reserva y con la recepción siempre al mando: la confirmación y el cobro los hace el equipo del hotel. También hace páginas web, presencia en Google y asistentes virtuales para otros negocios (al final de este documento). El sitio es solo en español y todos los precios están en soles (S/).',
     remoto: 'Implementación 100% remota, para negocios en todo el Perú.',
     soles: 'Todos los precios están en soles (S/).',
     paginas: 'Páginas del sitio en Markdown',
     portada: 'Portada',
-    portadaDescripcion: 'servicios, cómo funciona, casos de éxito, paquetes y precios.',
+    portadaDescripcion: 'el sistema para hoteles, el caso Due Hotel, cómo funciona, planes, preguntas frecuentes y páginas web para cualquier negocio.',
     masDetalle: 'Página de casos:',
     casoCompleto: 'Caso completo:',
     // Encabezados de tablas

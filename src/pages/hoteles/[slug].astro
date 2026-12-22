@@ -1,0 +1,86 @@
+---
+// Plantilla única de las páginas de los módulos para hoteles. Datos: src/data/paginasServicio.ts.
+// Orden fijo: encabezado · qué incluye · precio · caso Due Hotel (en uso en) · preguntas · cierre.
+import Pagina from '../../layouts/Pagina.astro';
+import CabeceraPagina from '../../components/pagina/CabeceraPagina.astro';
+import Seccion from '../../components/pagina/Seccion.astro';
+import EnUso from '../../components/pagina/EnUso.astro';
+import PreguntasFrecuentes from '../../components/pagina/PreguntasFrecuentes.astro';
+import LlamadoFinal from '../../components/pagina/LlamadoFinal.astro';
+import ConversacionEjemplo from '../../components/pagina/ConversacionEjemplo.astro';
+import BotonWhatsApp from '../../components/BotonWhatsApp.astro';
+import Vinetas from '../../components/Vinetas.astro';
+import TarjetaPlanHotel from '../../components/tarjetas/TarjetaPlanHotel.astro';
+import { paginasServicio, type PaginaServicio } from '../../data/paginasServicio';
+import { textos as t } from '../../data/textos';
+import { textosPaginas as tp } from '../../data/textosPaginas';
+import { migasJsonLd, servicioJsonLd, faqJsonLd } from '../../lib/datosEstructurados';
+
+export function getStaticPaths() {
+  return paginasServicio.map((pagina) => ({ params: { slug: pagina.slug }, props: { pagina } }));
+}
+
+interface Props {
+  pagina: PaginaServicio;
+}
+const { pagina } = Astro.props;
+// El asistente lleva al lado de sus viñetas la conversación de ejemplo.
+const conEjemplo = pagina.slug === 'asistente-whatsapp';
+const variosPlanes = pagina.planes.length > 1;
+
+const jsonLd = [
+  migasJsonLd([
+    { texto: tp.migasInicio, ruta: '/' },
+    { texto: pagina.menu, ruta: pagina.ruta },
+  ]),
+  servicioJsonLd(pagina),
+  faqJsonLd(pagina.faqs),
+];
+---
+
+<Pagina titulo={pagina.seo.titulo} descripcion={pagina.seo.descripcion} ruta={pagina.ruta} jsonLd={jsonLd} markdown>
+  <CabeceraPagina
+    migas={[{ texto: tp.migasInicio, href: '/' }, { texto: tp.menuSoluciones, href: '/#servicios' }, { texto: pagina.menu }]}
+    etiqueta={pagina.etiqueta}
+    titulo={pagina.titulo}
+    bajada={pagina.bajada}
+  >
+    <BotonWhatsApp mensaje={pagina.mensajeWhatsApp} origen={pagina.origen} texto={tp.botonWhatsApp} />
+  </CabeceraPagina>
+
+  <Seccion id="incluye" titulo={tp.incluyeTitulo} disposicion={conEjemplo ? 'apilada' : 'lateral'} borde>
+    {conEjemplo ? (
+      <div class="rejilla rejilla--ejemplo">
+        {pagina.incluye.map((bloque) => <Vinetas items={bloque.vinetas} variante="grandes" />)}
+        <ConversacionEjemplo />
+      </div>
+    ) : (
+      pagina.incluye.map((bloque) => (
+        <div class="pila" data-fade="1">
+          {bloque.titulo && <h3 class="titulo-bloque">{bloque.titulo}</h3>}
+          {bloque.texto && <p class="texto">{bloque.texto}</p>}
+          <Vinetas items={bloque.vinetas} variante="grandes" />
+        </div>
+      ))
+    )}
+  </Seccion>
+
+  <Seccion id="precio" titulo={tp.precioTitulo} disposicion={variosPlanes ? 'apilada' : 'lateral'} borde>
+    <div class:list={['planes-grid', !variosPlanes && 'planes-grid--uno']} data-tilt-grid>
+      {pagina.planes.map((plan) => <TarjetaPlanHotel plan={plan} />)}
+    </div>
+    {pagina.notasPrecio.map((nota) => <p class="texto texto--pequeno">{nota}</p>)}
+  </Seccion>
+
+  {pagina.enUso.length > 0 && (
+    <Seccion id="en-uso" titulo={tp.enUsoTitulo} clara>
+      <EnUso ids={pagina.enUso} />
+    </Seccion>
+  )}
+
+  <Seccion id="preguntas" titulo={tp.faqTitulo} disposicion="lateral">
+    <PreguntasFrecuentes preguntas={pagina.faqs} />
+  </Seccion>
+
+  <LlamadoFinal titulo={t.contactoTitulo} bajada={t.contactoBajada} mensaje={pagina.mensajeWhatsApp} origen={pagina.origen} />
+</Pagina>

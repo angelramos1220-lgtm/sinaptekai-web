@@ -27,23 +27,6 @@ export const precios = {
       rescateMigracion: 350,
     },
   },
-  complementarios: {
-    redes: { instalacion: 400, mensual: 80 },
-    videos: {
-      basico: { instalacion: 500, mensual: 80 },
-      full: { instalacion: 650, mensual: 100 },
-      /** Videos que incluye al mes cada plan. */
-      videosAlMesBasico: 2,
-      videosAlMesFull: 4,
-      videoAdicional: { min: 60, max: 80 },
-    },
-    inventario: {
-      tienda: { instalacion: 700, mensual: 100 },
-      supermercado: { instalacion: 950, mensual: 110 },
-      boletasIncluidasAlMes: 300,
-      boletaAdicional: 0.4,
-    },
-  },
   web: {
     landing: { min: 450, max: 700, mantenimiento: { min: 50, max: 80 } },
     corporativo: { min: 900, max: 1500, mantenimiento: { min: 80, max: 120 } },

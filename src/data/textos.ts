@@ -5,11 +5,7 @@
 export const textos = {
   // Menú y cabecera
   navHome: 'Inicio',
-  navSvc: 'Servicios',
   navHow: 'Cómo funciona',
-  navCase: 'Casos de éxito',
-  navWeb: 'Diseño Web',
-  navPkg: 'Paquetes',
   navResources: 'Recursos',
   navContact: 'Contacto',
   waHeader: 'Hablar por WhatsApp',
@@ -30,13 +26,6 @@ export const textos = {
   trust3: 'Tu equipo toma el control cuando quiere',
   /** Mensaje de WhatsApp de los botones para hoteles (hero, preguntas, contacto). */
   hotelWaMsg: 'Hola, tengo un hotel/hospedaje y quiero más reservas directas',
-
-  // Servicios
-  svcLabel: 'Servicios',
-  svcTitle: 'Tecnología que trabaja mientras tú te enfocas en tu negocio',
-  svcUsedIn: 'En uso en:',
-  svcMore: 'También tenemos, bajo pedido: redes sociales con IA, videos con avatar de IA e inventario con boletas electrónicas.',
-  svcMoreLink: 'Ver servicios complementarios →',
 
   // Cómo funciona (los pasos están en src/data/pasos.ts)
   howLabel: 'Cómo funciona',
@@ -59,32 +48,20 @@ export const textos = {
   webPortadaTitulo: 'Páginas web y tiendas online para cualquier negocio',
   webVerOtros: 'Ver todos los servicios para otros negocios\u00A0→',
   webLabel: 'Diseño de Páginas Web',
-  webTitle: 'Tu página web, lista para vender',
   webSub: 'Sitios a medida para tu negocio, desde una landing page simple hasta una tienda online completa.',
-  webCtaText: '¿Qué tipo de página necesita tu negocio? Escríbenos',
   webCtaBtn: 'Escríbenos por WhatsApp',
   webWaMsg: 'Hola, quiero cotizar el diseño de una página web para mi negocio',
 
   // Paquetes
   pkgLabel: 'Paquetes',
-  pkgTitle: 'Paquetes para hacer crecer tu negocio',
-  pkgSub: 'Planes listos para instalar, con instalación desde un monto base y cuota mensual fija — funcionan para cualquier tipo de negocio.',
   pkgDesde: 'Desde',
   pkgInstallWord: 'Instalación',
   pkgCtaBtn: 'Quiero este paquete',
   pkgPriceNote: 'El monto de instalación varía según la complejidad del proyecto. Si tu negocio necesita más de un paquete, coordinamos un precio personalizado.',
-  compareShow: 'Ver comparativa completa',
-  compareHide: 'Ocultar comparativa',
   compareFeature: 'Característica',
   addonsLabel: 'Más servicios',
   addonsTitle: 'Súmalos a tu paquete o contrátalos por separado',
   masCta: 'Quiero este servicio',
-  compLabel: 'Servicios complementarios',
-  compTitle: 'Bajo pedido',
-  compSub: 'Herramientas que ya tenemos listas y activamos cuando tu negocio las necesita.',
-  compBadge: 'Bajo pedido',
-  compCta: 'Consultar',
-  compVerEjemplo: 'Ver ejemplo',
 
   // Recursos (checklist) y popup
   resourcesLabel: 'Recurso gratuito',
@@ -125,13 +102,9 @@ export const textos = {
   ctaWaBig: 'Escríbenos por WhatsApp',
   orEmail: 'o escríbenos a',
   formName: 'Nombre',
-  formBiz: 'Negocio',
-  formMsg: '¿Qué te gustaría automatizar?',
   formSend: 'Enviar por WhatsApp',
   /** Mensaje genérico de los botones de WhatsApp (cabecera, hero, contacto, footer). */
   waMsg: 'Hola, quiero saber más sobre los servicios de SynaptekAI',
-  /** Formulario de contacto: lo que se envía si el visitante no escribe mensaje. */
-  formMsgPorDefecto: 'Quiero saber más sobre los servicios de SynaptekAI.',
 
   // Comentarios
   feedbackTitle: '¿Tienes algún comentario o sugerencia?',
@@ -144,7 +117,6 @@ export const textos = {
   // Footer
   footLinks: 'Enlaces',
   footContact: 'Contacto',
-  footSocial: 'Redes sociales',
   footSocialWa: 'WhatsApp:',
   footSocialFb: 'Facebook',
   footSocialIg: 'Instagram',

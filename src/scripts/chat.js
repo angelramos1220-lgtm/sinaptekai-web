@@ -63,8 +63,7 @@ export function iniciarChat(config) {
     var mensajePrefijado = TXT.mensajeServicio + servicio.nombre;
     var precioHtml = servicio.precio ? '<p class="sk-precio">' + esc(servicio.precio) + '</p>' : '';
     var calendlyHtml = CALENDLY_URL ? '<a class="sk-btn sk-btn-secondary" href="' + CALENDLY_URL + '" target="_blank" rel="noopener">' + esc(TXT.botonCalendly) + '</a>' : '';
-    var bajoPedidoHtml = servicio.bajoPedido ? '<p class="sk-bajo-pedido">' + esc(TXT.bajoPedido) + '</p>' : '';
-    var html = bajoPedidoHtml + '<p>' + esc(servicio.desc) + '</p>' +
+    var html = '<p>' + esc(servicio.desc) + '</p>' +
       precioHtml +
       '<div class="sk-actions">' +
       '<a class="sk-btn sk-btn-primary" href="' + waLink(mensajePrefijado) + '" target="_blank" rel="noopener">' + esc(TXT.botonWhatsApp) + '</a>' +
@@ -81,9 +80,9 @@ export function iniciarChat(config) {
     addMsg('bot', html);
   }
 
-  // Gana la palabra clave más larga (la más específica): así "videos con ia" va a
-  // Videos y no a Asistentes por el "ia", y "rescatar mi web y dominio" va a Socio
-  // Tecnológico y no a Páginas Web. A igual largo, manda el orden de SERVICIOS.
+  // Gana la palabra clave más larga (la más específica): así "tienda online" va a Páginas
+  // Web a Medida y no a la web del hotel, y "rescatar mi web y dominio" va a Socio
+  // Tecnológico. A igual largo, manda el orden de SERVICIOS (primero los de hoteles).
   function matchServicio(texto) {
     var t = texto.toLowerCase();
     var mejor = null, largo = 0;
@@ -103,14 +102,35 @@ export function iniciarChat(config) {
     if (s) { renderServicio(s); } else { renderFallback(); }
   }
 
-  chips.innerHTML = SERVICIOS.map(function (s) {
-    return '<button type="button" class="sk-chip' + (s.bajoPedido ? ' sk-chip-bajo-pedido' : '') + '" data-id="' + s.id + '">' + esc(s.nombre) + '</button>';
-  }).join('');
+  // Dos listas: primero la de hoteles, con un botón "Otro tipo de negocio" que muestra la
+  // segunda (y esta, uno para volver). Ese botón no elige servicio: solo cambia la lista.
+  // data-clave identifica cada opción; data-id es el valor que viaja en servicioElegido.
+  function pintarChips(grupo) {
+    var html = SERVICIOS.filter(function (s) { return s.grupo === grupo; }).map(function (s) {
+      return '<button type="button" class="sk-chip" data-clave="' + s.clave + '" data-id="' + s.id + '">' + esc(s.nombre) + '</button>';
+    }).join('');
+    html += grupo === 'hoteles'
+      ? '<button type="button" class="sk-chip sk-chip-otros" data-lista="otros">' + esc(TXT.otroNegocio) + '</button>'
+      : '<button type="button" class="sk-chip sk-chip-otros" data-lista="hoteles">' + esc(TXT.volverHoteles) + '</button>';
+    chips.innerHTML = html;
+  }
+  pintarChips('hoteles');
 
   chips.addEventListener('click', function (e) {
     var btn = e.target.closest('.sk-chip');
     if (!btn) return;
-    var s = SERVICIOS.filter(function (x) { return x.id === btn.getAttribute('data-id'); })[0];
+    var lista = btn.getAttribute('data-lista');
+    if (lista) {
+      if (lista === 'otros') {
+        addMsg('user', esc(TXT.otroNegocio));
+        addMsg('bot', '<p>' + esc(TXT.preguntaOtros) + '</p>');
+      }
+      pintarChips(lista);
+      var primero = chips.querySelector('.sk-chip');
+      if (primero) primero.focus();
+      return;
+    }
+    var s = SERVICIOS.filter(function (x) { return x.clave === btn.getAttribute('data-clave'); })[0];
     if (!s) return;
     addMsg('user', esc(s.nombre));
     renderServicio(s);

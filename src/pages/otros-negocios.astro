@@ -1,0 +1,78 @@
+---
+// /otros-negocios: lo que ofrecemos a negocios que no son hoteles, con los textos y precios
+// ya publicados. Anclas: #paginas-web (4 planes + "Renueva tu Página Web"),
+// #visibilidad-google, #socio-tecnologico, #automatizacion (paquetes y comparativa) y
+// #aquamatic (caso completo, texto aprobado exacto).
+import Pagina from '../layouts/Pagina.astro';
+import CabeceraPagina from '../components/pagina/CabeceraPagina.astro';
+import Seccion from '../components/pagina/Seccion.astro';
+import LlamadoFinal from '../components/pagina/LlamadoFinal.astro';
+import BotonWhatsApp from '../components/BotonWhatsApp.astro';
+import TarjetaPlanWeb from '../components/tarjetas/TarjetaPlanWeb.astro';
+import BannerRenueva from '../components/tarjetas/BannerRenueva.astro';
+import TarjetaMasServicio from '../components/tarjetas/TarjetaMasServicio.astro';
+import TarjetaPaquete from '../components/tarjetas/TarjetaPaquete.astro';
+import Comparativa from '../components/tarjetas/Comparativa.astro';
+import TarjetaCaso from '../components/tarjetas/TarjetaCaso.astro';
+import { planesWeb, notaMantenimiento } from '../data/planesWeb';
+import { masServicios } from '../data/masServicios';
+import { paquetes } from '../data/paquetes';
+import { servicioPorId } from '../data/servicios';
+import { casoPorId } from '../data/casos';
+import { textos as t } from '../data/textos';
+import { textosPaginas as tp } from '../data/textosPaginas';
+import { migasJsonLd } from '../lib/datosEstructurados';
+
+const x = tp.otrosNegocios;
+const anclas = { visibilidad: 'visibilidad-google', 'socio-tecnologico': 'socio-tecnologico' } as const;
+const jsonLd = [migasJsonLd([{ texto: tp.migasInicio, ruta: '/' }, { texto: x.etiqueta, ruta: '/otros-negocios' }])];
+---
+
+<Pagina titulo={x.seoTitulo} descripcion={x.seoDescripcion} ruta="/otros-negocios" jsonLd={jsonLd} markdown>
+  <CabeceraPagina
+    migas={[{ texto: tp.migasInicio, href: '/' }, { texto: x.etiqueta }]}
+    etiqueta={x.etiqueta}
+    titulo={x.titulo}
+    bajada={x.bajada}
+  >
+    <BotonWhatsApp mensaje={x.mensajeWhatsApp} origen={x.origen} texto={tp.botonWhatsApp} />
+  </CabeceraPagina>
+
+  <Seccion id="paginas-web" etiqueta={t.webLabel} titulo={x.web} bajada={t.webSub} borde>
+    <div class="web-grid" data-tilt-grid>
+      {planesWeb.map((plan) => <TarjetaPlanWeb plan={plan} />)}
+      <p class="web-nota">{notaMantenimiento}</p>
+      <BannerRenueva />
+    </div>
+    <div>
+      <BotonWhatsApp mensaje={t.webWaMsg} origen="diseno-web" texto={t.webCtaBtn} />
+    </div>
+  </Seccion>
+
+  <Seccion etiqueta={t.addonsLabel} titulo={`${x.visibilidad} y ${x.socio}`} bajada={t.addonsTitle} borde>
+    <div class="pkg-grid" data-tilt-grid>
+      {masServicios.map((m) => (
+        <div id={anclas[m.id]} class="ancla-tarjeta">
+          <TarjetaMasServicio servicio={m} nivel="h3" />
+        </div>
+      ))}
+    </div>
+  </Seccion>
+
+  <Seccion id="automatizacion" etiqueta={t.pkgLabel} titulo={x.automatizacion} bajada={servicioPorId('automatizacion').descripcion} borde>
+    <div class="pkg-grid" data-tilt-grid>
+      {paquetes.map((p) => <TarjetaPaquete paquete={p} />)}
+    </div>
+    <div class="pila pkg-narrow">
+      <h3 class="titulo-bloque">{tp.comparativaTitulo}</h3>
+      <Comparativa />
+      <p class="texto texto--pequeno">{t.pkgPriceNote}</p>
+    </div>
+  </Seccion>
+
+  <Seccion etiqueta={x.caso} clara>
+    <TarjetaCaso caso={casoPorId('aquamatic')} amplia nivel="h2" />
+  </Seccion>
+
+  <LlamadoFinal mensaje={x.mensajeWhatsApp} origen={x.origen} />
+</Pagina>

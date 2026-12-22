@@ -5,6 +5,8 @@
 import Encabezado from './Encabezado.astro';
 import Vinetas from '../Vinetas.astro';
 import { sistema } from '../../data/hoteles';
+import { paginaDeModulo } from '../../data/paginasServicio';
+import { textosPaginas as tp } from '../../data/textosPaginas';
 ---
 
 <section id="servicios" class="portada-seccion" data-screen-label="El sistema">
@@ -20,6 +22,7 @@ import { sistema } from '../../data/hoteles';
             {m.detalle && <span class="tarjeta-modulo__detalle">{m.detalle}</span>}
           </div>
           <Vinetas items={m.vinetas} />
+          <a class="enlace" href={paginaDeModulo[m.id]}>{tp.verMas.replace(' →', '')}<span class="solo-lectores"> {tp.verMasSobre} {m.nombre}</span>&nbsp;→</a>
         </article>
       ))}
     </div>
