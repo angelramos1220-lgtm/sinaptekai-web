@@ -424,6 +424,8 @@
 .conversacion__mensaje--huesped { align-self: flex-end; background: #0F5A4E; border-bottom-right-radius: 4px; }
 .conversacion__mensaje--asistente { align-self: flex-start; background: #1E293B; border-bottom-left-radius: 4px; }
 .conversacion__hora { position: absolute; right: 10px; bottom: 4px; font-size: 11px; color: rgba(226, 232, 240, 0.7); }
+/* Sobre el verde del huésped, 0,7 daba un contraste de 4,1:1 (PageSpeed pide 4,5:1); con 0,85 es 5,2:1. */
+.conversacion__mensaje--huesped .conversacion__hora { color: rgba(226, 232, 240, 0.85); }
 .conversacion__pie { margin: 0; font-size: 13px; line-height: 1.6; color: var(--texto-tenue); }
 .conversacion__pie strong { color: var(--texto-suave); }
 
