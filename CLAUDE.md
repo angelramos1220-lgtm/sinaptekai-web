@@ -399,9 +399,15 @@ sitio sale 10-20 puntos peor. Medir enchufado; si no se puede, `--cpu 2` con un 
   ahora es una imagen (`src/assets/chat/aro.webp`, `scripts/generar-aro-chat.mjs`) que gira
   con `transform`.
 - El hero en táctil o con movimiento reducido se dibuja una sola vez, después de `load`, en
-  un worker (`src/scripts/hero-worker.js`, `OffscreenCanvas`): la constelación a densidad 1
-  y el diagrama en su propio lienzo chico (#hero-flow), nítido. El modo animado de
-  escritorio no cambió.
+  un worker (`src/scripts/hero-worker.js`) sobre sus propios `OffscreenCanvas`; la página
+  recibe las imágenes terminadas (`ImageBitmap`) y las muestra en sus `<canvas>` normales con
+  `bitmaprenderer`. La constelación va a densidad 1 y el diagrama en su propio lienzo chico
+  (#hero-flow), nítido. El modo animado de escritorio no cambió.
+  **No usar `transferControlToOffscreen`:** un lienzo transferido queda como una superficie
+  aparte para el compositor, y en un Android de gama de entrada (Redmi, Chrome 159) la
+  portada descartaba ~16 % de los frames al deslizar, contra 0,6 % con lienzos normales
+  (medido en el teléfono, diciembre de 2026). La emulación de Chrome en el equipo no lo
+  reproduce: estas cosas se miden en un teléfono real por USB (adb + CDP).
 - Las tarjetas (`.tilt-card`) ya no llevan `backdrop-filter`: sobre fondos lisos no se
   notaba y en móviles lentos hacía esperar a la GPU.
 - En pantallas táctiles las tarjetas no usan 3D (sin `perspective` ni `preserve-3d`, y

@@ -13,8 +13,8 @@
 // la GPU: en móviles lentos (y en Lighthouse) bloqueaba la página más de un segundo.
 //
 // Además, el modo estático se dibuja fuera del hilo principal cuando el navegador lo admite:
-// los dos lienzos se transfieren a un worker (src/scripts/hero-worker.js, OffscreenCanvas)
-// que corre este mismo código. Así el dibujo no bloquea la página aunque el teléfono tarde.
+// un worker (src/scripts/hero-worker.js) corre este mismo código sobre sus propios
+// OffscreenCanvas y le pasa a la página las imágenes terminadas. Así el dibujo no bloquea la página aunque el teléfono tarde.
 // Por eso, en el modo estático este archivo no toca el DOM directamente: todo pasa por el
 // "entorno" (crearEntornoDom aquí, o el del worker). El modo animado es solo de escritorio y
 // corre en la página, como siempre.
@@ -687,7 +687,12 @@ export function iniciarHero(config, entorno = crearEntornoDom()) {
       cola.push(...tareasConexiones());
       const LOTE = 60;
       for (let desde = 0; desde < n; desde += LOTE) cola.push(() => drawNodesStatic(desde, Math.min(n, desde + LOTE)));
-      cola.push(() => { prepararLienzoDiagrama(); drawFlowDiagram(3000, -9999, -9999, false); });
+      cola.push(() => {
+        prepararLienzoDiagrama();
+        drawFlowDiagram(3000, -9999, -9999, false);
+        // En el worker: pasa las dos imágenes terminadas a la página.
+        if (entorno.publicar) entorno.publicar();
+      });
     }];
     const trabajar = () => {
       if (turno !== turnoDibujo) return;

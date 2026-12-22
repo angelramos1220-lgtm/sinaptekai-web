@@ -351,10 +351,10 @@ a:hover { color: #4F46E5; }
   .site-header { padding: 14px var(--margen-lateral); }
   /* Espacio inferior y lateral: el botón flotante del chat (68px, abajo a la
      derecha) no debe quedar encima de la línea de confianza ni del diagrama. */
-  .hero-section { padding: 24px 20px 76px; }
+  .hero-section { padding: 14px 20px 76px; }
   .hero-trust { padding-right: 84px; }
   .hero-flow-spacer { height: min(300px, calc((100vw - 40px) * 0.7)); }
-  .hero-content { gap: 16px; }
+  .hero-content { gap: 12px; }
   /* Riel vertical del paso a paso: dentro del contenedor (left positivo),
      nunca con offset negativo — un padre con overflow:hidden lo recortaría. */
   [data-how-grid] { padding-left: 20px; }

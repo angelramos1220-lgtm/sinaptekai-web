@@ -4,12 +4,16 @@ import { iniciarHero, heroAnimado, medirHero, colocarDiagrama, observarAncho } f
 // navegador está libre. El texto, los botones y el espacio del diagrama están en el HTML
 // desde el principio: nada se mueve al aparecer.
 //
-// Modo estático (táctil o movimiento reducido): si el navegador lo admite, los lienzos se
-// transfieren a un worker (src/scripts/hero-worker.js) que dibuja fuera del hilo principal.
-// En un teléfono lento ese dibujo hacía esperar a la página casi medio segundo. Si no lo
-// admite, se dibuja aquí, igual que en el modo animado de escritorio.
+// Modo estático (táctil o movimiento reducido): si el navegador lo admite, un worker
+// (src/scripts/hero-worker.js) dibuja en sus propios OffscreenCanvas y le pasa a la página
+// las imágenes terminadas, que se muestran en los <canvas> normales con "bitmaprenderer".
+// Así el dibujo no bloquea la página (en un teléfono lento hacía esperar casi medio
+// segundo) y los lienzos siguen siendo lienzos normales para el compositor: transferirlos
+// con transferControlToOffscreen trababa el deslizamiento en Android de gama de entrada.
+// Si el navegador no lo admite, o el worker falla, se dibuja aquí, igual que en el modo
+// animado de escritorio.
 
-/** ¿Admite workers de tipo módulo? (sin eso no se puede transferir el lienzo con seguridad) */
+/** ¿Admite workers de tipo módulo? */
 function workerModulo() {
   let admite = false;
   try {
@@ -20,15 +24,37 @@ function workerModulo() {
   return admite;
 }
 
+/** ¿Puede el worker dibujar y la página mostrar sus imágenes? */
+function admiteImagenesDeWorker() {
+  try {
+    return typeof OffscreenCanvas !== 'undefined' && 'transferToImageBitmap' in OffscreenCanvas.prototype &&
+      !!document.createElement('canvas').getContext('bitmaprenderer') && workerModulo();
+  } catch (e) { return false; }
+}
+
 function enWorker(config, canvas, flowCanvas) {
   const worker = new Worker(new URL('./hero-worker.js', import.meta.url), { type: 'module' });
-  const lienzo = canvas.transferControlToOffscreen();
-  const diagrama = flowCanvas.transferControlToOffscreen();
+  // El contexto "bitmaprenderer" se pide recién con la primera imagen: si el worker falla
+  // antes, los lienzos siguen libres para dibujar aquí.
+  let cielo = null;
+  let diagrama = null;
+  let recibio = false;
   worker.onmessage = (e) => {
-    if (e.data.tipo === 'diagrama') colocarDiagrama(flowCanvas, e.data.caja);
-    else if (e.data.tipo === 'depuracion') window.__heroDepuracion = e.data.datos;
+    const d = e.data;
+    if (d.tipo === 'imagenes') {
+      recibio = true;
+      cielo = cielo || canvas.getContext('bitmaprenderer');
+      diagrama = diagrama || flowCanvas.getContext('bitmaprenderer');
+      cielo.transferFromImageBitmap(d.cielo);
+      diagrama.transferFromImageBitmap(d.diagrama);
+    } else if (d.tipo === 'diagrama') colocarDiagrama(flowCanvas, d.caja);
+    else if (d.tipo === 'depuracion') window.__heroDepuracion = d.datos;
   };
-  worker.postMessage({ tipo: 'inicio', config, canvas: lienzo, flowCanvas: diagrama, medidas: medirHero() }, [lienzo, diagrama]);
+  worker.onerror = () => {
+    worker.terminate();
+    if (!recibio) iniciarHero(config);
+  };
+  worker.postMessage({ tipo: 'inicio', config, medidas: medirHero() });
   // Solo se avisa (y el worker redibuja) si cambió el ANCHO. En Android la barra de
   // direcciones aparece y desaparece al deslizar y cambia el alto de la ventana: eso no
   // debe redibujar nada. Además, un aviso único cuando terminan de cargar las fuentes
@@ -43,8 +69,8 @@ export function iniciarHeroEnPagina() {
   if (!canvas) return;
   const config = JSON.parse(canvas.dataset.flow || '{"nodos":[],"rutas":[]}');
   const arrancar = () => {
-    if (!heroAnimado() && flowCanvas && 'transferControlToOffscreen' in canvas && workerModulo()) {
-      try { enWorker(config, canvas, flowCanvas); return; } catch (e) { /* no se transfirió: se dibuja aquí */ }
+    if (!heroAnimado() && flowCanvas && admiteImagenesDeWorker()) {
+      try { enWorker(config, canvas, flowCanvas); return; } catch (e) { /* sin worker: se dibuja aquí */ }
     }
     iniciarHero(config);
   };
