@@ -32,7 +32,7 @@ consúltalo con la plataforma antes de publicar una tarifa distinta en tu web.
 
 ## ¿Dónde se pierden las reservas directas?
 
-En casi todos los hoteles, en uno de estos cuatro puntos:
+Lo habitual es que se pierdan en uno de estos cuatro puntos:
 
 1. **No te encuentran.** El huésped busca tu nombre o "hotel en [tu ciudad]" y no aparece tu
    ficha de Google, o aparece con fotos viejas, otro teléfono o un horario equivocado.
@@ -52,16 +52,18 @@ el nombre, la dirección, el teléfono, el WhatsApp, el sitio web y el horario e
 Sube fotos reales y recientes de las habitaciones, la fachada y las áreas comunes.
 
 Google también muestra, en la búsqueda y en Maps, **enlaces de reserva gratuitos**: los hoteles
-no pagan por ellos y llevan al huésped a reservar en tu propio sitio. Para que aparezcan, Google
-necesita recibir tus tarifas y tu disponibilidad; según su ayuda, desde julio de 2025 eso se
-hace a través de un socio conectado, como tu motor de reservas. Pregúntale a tu proveedor de
-reservas si ya está conectado con Google.
+no pagan por ellos y llevan al huésped a la página de reserva que hayas indicado.
+
+Para que aparezcan, Google necesita recibir tus tarifas y tu disponibilidad. Desde el 30 de julio
+de 2025 ya no se pueden poner a mano desde el Perfil de Empresa: las envía un socio conectado,
+como tu motor de reservas. Si no tienes uno, tu ficha se muestra igual, pero sin precios.
+Pregúntale a tu proveedor si ya está conectado con Google.
 
 ### 2. Que tu web responda lo básico
 
 El huésped que llega a tu web quiere saber, en este orden: qué habitaciones tienes y cómo son,
 cuánto cuestan y qué incluyen, dónde estás y cómo te contacto. Si eso no se encuentra en el
-celular en pocos segundos de lectura, vuelve a la plataforma. En la guía
+celular en pocos segundos de lectura, puede volver a la plataforma. En la guía
 [Qué debe tener la página web de un hotel](/guias/pagina-web-para-hotel) está la lista completa.
 
 ### 3. Que alguien conteste el WhatsApp
@@ -76,7 +78,7 @@ paso en [Cómo atender el WhatsApp de tu hotel de noche](/guias/whatsapp-hotel-d
 
 Una cotización sin respuesta no es un "no". A veces el huésped está esperando que le confirme su
 jefe, su familia o su vuelo. Un mensaje amable al día siguiente, con la cotización y una pregunta
-concreta, puede recuperar algunas de esas conversaciones. Anota a quién le escribiste para no repetir.
+concreta, a veces retoma la conversación. Anota a quién le escribiste para no repetir.
 
 ## Para copiar: lista de revisión de 10 puntos
 
@@ -114,7 +116,7 @@ plataforma también hizo su parte.
 ### ¿Conviene dejar las plataformas para tener solo reservas directas?
 
 No necesariamente. Las plataformas te traen huéspedes que todavía no te conocen. Lo que conviene
-es que, cuando alguien te busque por tu cuenta, encuentre fácil cómo reservar contigo.
+es que, cuando alguien te busque por su cuenta, encuentre fácil cómo reservar contigo.
 
 ### ¿Puedo poner en mi web una tarifa más baja que en las plataformas?
 
@@ -134,7 +136,7 @@ necesitas a nadie para dejarlos listos.
 
 ---
 
-**Autor:** Arturo Ramos, fundador de SynaptekAI *(propuesta: confirmar)*
+**Autor:** Arturo Ramos, fundador de SynaptekAI
 **Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
 
 **Sigue leyendo:** [Qué debe tener la página web de un hotel](/guias/pagina-web-para-hotel) ·
@@ -148,28 +150,12 @@ de reservas, web y Google. Mira los [planes para hoteles](/#paquetes) o escríbe
 
 ## Fuentes (consultadas el 29/12/2026)
 
-- Google, Ayuda de Hotel Center, "Cómo encuentran los viajeros enlaces a reserva de hoteles":
-  https://support.google.com/hotelprices/answer/9238462?hl=es
-- Google, Ayuda de Hotel Center, "Cómo añadir y gestionar las tarifas y la disponibilidad en
-  Perfil de Empresa en Google" (cambio desde el 30/07/2025):
-  https://support.google.com/hotelprices/answer/10684696?hl=es
-- Google, Ayuda de Perfil de Empresa, "Gestionar la información de un hotel":
-  https://support.google.com/business/answer/9177958?hl=es
+- Google, Ayuda de Hotel Center, "Cómo encuentran los viajeros enlaces a reserva de hoteles": https://support.google.com/hotelprices/answer/9238462?hl=es
+- Google, Ayuda de Hotel Center, "Acerca de los enlaces a reserva de hotel gratuitos": https://support.google.com/hotelprices/answer/10472393?hl=es
+- Google, Ayuda de Hotel Center, cambio en las tarifas del Perfil de Empresa desde el 30/07/2025: https://support.google.com/hotelprices/answer/16483843?hl=es
+- Google, Ayuda de Hotel Center, cómo se muestra un hotel sin tarifas conectadas: https://support.google.com/hotelprices/answer/11946931?hl=es
+- Google, Ayuda de Perfil de Empresa, "Gestionar la información de un hotel": https://support.google.com/business/answer/9177958?hl=es
 
-## Dudas para Arturo
+## Revisión
 
-1. **Enlaces de reserva gratuitos:** según la ayuda de Google, desde el 30/07/2025 ya no se
-   suben tarifas a mano desde el Perfil de Empresa: hace falta un socio conectado (motor de
-   reservas, sistema central). ¿Lo confirmamos con Due Hotel u otro hotel antes de publicar?
-2. **Beneficio en vez de precio distinto:** lo dejé condicionado al contrato. ¿Te parece bien o
-   lo quitamos para no rozar el tema de paridad?
-3. **Seguimiento:** digo que un mensaje al día siguiente "puede recuperar algunas" cotizaciones.
-   Es prudente, pero no tenemos datos propios. ¿Lo dejamos?
-
-## Notas de revisión
-
-- Menciones a SynaptekAI en el cuerpo: 0 (solo en el autor y en el llamado final, que nombra
-  la oferta).
-- Sin porcentajes de comisión, sin ataques a las plataformas y con la advertencia sobre los
-  contratos.
-- Sin montos ni cifras propias. La fecha del 30/07/2025 es de la ayuda de Google.
+Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.

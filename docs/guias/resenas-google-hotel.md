@@ -27,7 +27,9 @@ Por eso conviene tener reseñas recientes y reales, y responderlas.
 
 ## ¿Qué permite y qué prohíbe Google?
 
-Google lo deja claro en su política de contenido de Maps y en la ayuda del Perfil de Empresa.
+Google lo deja claro en su
+[política de contenido de Maps](https://support.google.com/contributionpolicy/answer/7400114?hl=es)
+y en la [ayuda del Perfil de Empresa](https://support.google.com/business/answer/3474122?hl=es).
 
 **Lo que sí puedes hacer**
 
@@ -43,8 +45,11 @@ Google lo deja claro en su política de contenido de Maps y en la ayuda del Perf
   falsa y lo prohíbe.
 - **Pedir reseñas solo a los contentos:** Google no permite solicitar reseñas positivas de forma
   selectiva ni desalentar las negativas.
+- **Pedir que escriban algo en particular,** como el nombre de quien los atendió.
+- **Poner metas de reseñas al personal,** por ejemplo "cinco por turno".
 - **Escribir reseñas falsas** o pedir a tu equipo, a familiares o a amigos que las escriban sin
-  haber sido huéspedes.
+  haber sido huéspedes. También cuentan las de trabajadores actuales o antiguos y las de sus
+  familiares.
 
 Las reseñas que incumplen estas reglas se pueden retirar, y Google permite denunciar a los
 negocios que las incentivan.
@@ -58,7 +63,7 @@ agradecer algo.
 **La mejor forma** es la más fácil para el huésped:
 
 1. Abre tu Perfil de Empresa, busca la opción para conseguir más reseñas y copia el enlace o
-   descarga el código QR.
+   descarga el código QR (el QR se genera desde una computadora).
 2. Envía el enlace por WhatsApp o correo, con un mensaje corto y personal.
 3. Pon el código QR en recepción, donde el huésped espera para pagar o entregar la llave.
 
@@ -117,7 +122,7 @@ Firma las respuestas con tu nombre o tus iniciales: se leen más cercanas.
 ### ¿Puedo pedirle la reseña al huésped mientras está en recepción?
 
 Sí puedes recordarle que puede dejar una reseña y mostrarle el código QR, pero sin presionarlo
-ni pedirle que la escriba ahí mismo. La reseña tiene que ser voluntaria y sobre su experiencia.
+ni pedirle que la escriba ahí mismo: Google pide no exigir ni presionar dentro del local. La reseña tiene que ser voluntaria y sobre su experiencia.
 
 ### ¿Puedo borrar una reseña mala?
 
@@ -138,7 +143,7 @@ amigos que escriban reseñas va contra las reglas de Google.
 
 ---
 
-**Autor:** Arturo Ramos, fundador de SynaptekAI *(propuesta: confirmar)*
+**Autor:** Arturo Ramos, fundador de SynaptekAI
 **Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
 
 **Sigue leyendo:** [Cómo conseguir más reservas directas en tu hotel](/guias/reservas-directas-hotel)
@@ -151,30 +156,12 @@ reseñas reales, siguiendo las reglas de Google. Escríbenos.
 
 ## Fuentes (consultadas el 29/12/2026)
 
-- Google, Política de contenido aportado por los usuarios de Maps, "Contenido prohibido y
-  restringido": https://support.google.com/contributionpolicy/answer/7400114?hl=es
-- Google, Ayuda de Perfil de Empresa, "Consejos para conseguir más reseñas":
-  https://support.google.com/business/answer/3474122?hl=es
-- Google, Ayuda de Perfil de Empresa, "Gestionar reseñas de clientes":
-  https://support.google.com/business/answer/3474050?hl=es
-- Google, Ayuda de Perfil de Empresa, "Crear un enlace de Google o un código QR para solicitar
-  reseñas": https://support.google.com/business/answer/16816815?hl=es
-- Google, Ayuda de Google Maps, "Denunciar empresas en Google Maps":
-  https://support.google.com/maps/answer/16109801?hl=es
+- Google, política de contenido de Maps, "Contenido prohibido y restringido": https://support.google.com/contributionpolicy/answer/7400114?hl=es
+- Google, Ayuda de Perfil de Empresa, "Consejos para conseguir más reseñas": https://support.google.com/business/answer/3474122?hl=es
+- Google, Ayuda de Perfil de Empresa, "Gestionar reseñas de clientes": https://support.google.com/business/answer/3474050?hl=es
+- Google, Ayuda de Perfil de Empresa, "Crear un enlace de Google o un código QR para solicitar reseñas": https://support.google.com/business/answer/16816815?hl=es
+- Google, Ayuda de Google Maps, "Denunciar empresas en Google Maps": https://support.google.com/maps/answer/16109801?hl=es
 
-## Dudas para Arturo
+## Revisión
 
-1. **Pedirla en recepción:** la política de Google habla de no presionar ni exigir la reseña en
-   el local. Lo redacté como "recordarle, sin presionarlo". ¿Te parece bien así?
-2. **"Nos ayudaría mucho":** es el tono de un mensaje de hotel, no una afirmación nuestra. ¿Lo
-   dejamos?
-3. **Tarjetas QR/NFC:** no las mencioné por nombre para no vender. En la página de Google para
-   hoteles ya están. ¿Las nombramos aquí?
-4. **"Prioriza las negativas":** es un consejo práctico mío, no de Google. ¿Lo dejamos?
-
-## Notas de revisión
-
-- Menciones a SynaptekAI en el cuerpo: 0 (autor y llamado final).
-- Política de Google enlazada en su fuente oficial. Sin incentivos y sin pedir solo a los
-  contentos.
-- Sin cifras ni tiempos de respuesta. Sin montos.
+Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.

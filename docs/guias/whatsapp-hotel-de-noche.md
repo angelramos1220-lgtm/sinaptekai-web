@@ -18,7 +18,7 @@ que recepción la confirme.
 
 Muchas consultas llegan cuando nadie está mirando el teléfono: de noche, en un cambio de turno
 o mientras recepción atiende a alguien en el mostrador. El huésped que pregunta a esa hora suele
-estar comparando opciones. Si no recibe ninguna respuesta, sigue buscando. Esta guía te
+estar comparando opciones. Si no recibe ninguna respuesta, es probable que siga buscando. Esta guía te
 muestra qué puedes hacer hoy sin pagar nada y cómo darte cuenta de cuándo eso ya no alcanza.
 
 ## ¿Qué puedes hacer hoy con WhatsApp Business, sin pagar nada?
@@ -26,7 +26,8 @@ muestra qué puedes hacer hoy sin pagar nada y cómo darte cuenta de cuándo eso
 WhatsApp Business es gratuito y trae tres herramientas que sirven para la noche:
 
 1. **Mensaje de ausencia.** Se envía solo cuando alguien te escribe en el horario que tú
-   elijas: siempre, fuera del horario comercial o en un horario personalizado. También puedes
+   elijas: siempre, fuera del horario comercial (si lo definiste en tu perfil) o en un horario
+   personalizado. También puedes
    elegir a quién le llega: a todos, solo a quienes no tienes guardados o a una lista. Se
    configura en *Herramientas → Mensaje de ausencia*. El teléfono necesita estar conectado a
    internet para que se envíe.
@@ -42,8 +43,7 @@ tiene que escribir lo mismo una y otra vez.
 
 ## ¿Cómo organizar los turnos para que el WhatsApp no se quede solo?
 
-Las herramientas ayudan, pero alguien tiene que leer los mensajes. Tres acuerdos simples evitan
-la mayoría de los problemas:
+Las herramientas ayudan, pero alguien tiene que leer los mensajes. Tres acuerdos simples evitan muchos problemas:
 
 - **Un responsable por turno.** Que se sepa quién lee el WhatsApp en cada horario, también en
   la noche, aunque solo sea para lo urgente.
@@ -51,7 +51,8 @@ la mayoría de los problemas:
   problema con una reserva del mismo día) y qué puede esperar a la mañana (una cotización para
   el próximo mes).
 - **Un cierre de turno.** Antes de irse, quien sale deja anotado qué chats quedaron pendientes.
-  Las etiquetas de WhatsApp Business ayudan a marcarlos.
+  Las [etiquetas de WhatsApp Business](https://faq.whatsapp.com/3398508707096369/?locale=es_LA)
+  ayudan a marcarlos; en algunas versiones ahora se llaman listas.
 
 ## ¿Qué datos pedir en el primer mensaje?
 
@@ -99,7 +100,7 @@ hotel, a cualquier hora. Si decides usar uno, sea cual sea el proveedor, exige e
 
 - Inventar precios, promociones o servicios que no tienes.
 - Confirmar una reserva: la disponibilidad la confirma recepción.
-- Cobrar o pedir datos de pago antes de que recepción confirme.
+- Cobrar o pedir datos de tarjeta: el pago lo coordina recepción.
 - Seguir respondiendo cuando tu equipo ya tomó la conversación.
 
 En SynaptekAI hacemos asistentes con estas reglas; puedes ver cómo funciona uno en un hotel real
@@ -131,7 +132,7 @@ Cambia lo que está entre corchetes.
 **3. Seguimiento de la mañana**
 
 > ¡Buenos días, [nombre]! Gracias por esperar. Revisamos tu consulta para el [fechas]: la
-> habitación [tipo] cuesta [tarifa] por noche, [incluye / no incluye] desayuno. Tenemos
+> habitación [tipo] cuesta [tarifa final] por noche, con impuestos. [Incluye / No incluye] desayuno. Tenemos
 > disponibilidad y podemos dejarla reservada a tu nombre. ¿Te la separamos?
 
 ## Preguntas frecuentes
@@ -144,7 +145,9 @@ mensajes de ausencia. Deja el teléfono de recepción encendido y conectado.
 ### ¿Puedo usar WhatsApp Business en el mismo número que ya uso?
 
 Sí: WhatsApp Business permite pasar un número a la aplicación de negocios. Antes de hacerlo,
-haz una copia de seguridad de tus chats y revisa la guía oficial de WhatsApp para tu teléfono.
+haz una copia de seguridad de tus chats y revisa la
+[guía oficial de WhatsApp](https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android).
+No se puede usar el mismo número en las dos aplicaciones a la vez.
 
 ### ¿Cuántas respuestas rápidas conviene tener?
 
@@ -160,7 +163,7 @@ mismo lugar.
 
 ---
 
-**Autor:** Arturo Ramos, fundador de SynaptekAI *(propuesta: confirmar)*
+**Autor:** Arturo Ramos, fundador de SynaptekAI
 **Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
 
 **Sigue leyendo:** [Cómo conseguir más reservas directas en tu hotel](/guias/reservas-directas-hotel)
@@ -174,25 +177,12 @@ contestar? Escríbenos y vemos juntos qué te conviene.
 ## Fuentes (consultadas el 29/12/2026)
 
 - WhatsApp, "Cómo usar los mensajes de ausencia": https://faq.whatsapp.com/2565868990219715/?locale=es_LA
-- WhatsApp, "Cómo usar las respuestas rápidas": https://faq.whatsapp.com/2740839775981177/?locale=es_ES
 - WhatsApp, "Cómo usar los mensajes de bienvenida": https://faq.whatsapp.com/es/android/26000100/
-- Reglas del asistente (qué hace y qué no): las del sitio, `src/data/hoteles.ts` (módulo 1) y
-  `docs/brief-hoteles.md`.
+- WhatsApp, "Cómo usar las respuestas rápidas": https://faq.whatsapp.com/2740839775981177/?locale=es_ES
+- WhatsApp, ayuda sobre las etiquetas: https://faq.whatsapp.com/3398508707096369/?locale=es_LA
+- WhatsApp, cómo pasar tu número a WhatsApp Business: https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android
+- WhatsApp, ayuda sobre usar un número en las dos aplicaciones: https://faq.whatsapp.com/663543925287107/?locale=es_LA
 
-## Dudas para Arturo
+## Revisión
 
-1. **Etiquetas de WhatsApp Business:** las menciono para marcar chats pendientes. Existen en la
-   app, pero no busqué su página de ayuda. ¿Las dejamos o las quito?
-2. **Pasar el número a WhatsApp Business:** la respuesta es genérica y no enlaza la guía oficial
-   de migración. ¿La agrego con su enlace en la Fase 2 o quitamos la pregunta?
-3. **Huéspedes de otra plataforma:** reformulé la pregunta de la portada para no repetirla. ¿Te
-   parece bien el consejo de gestionar el cambio por la plataforma?
-4. **"Boleta o factura… el RUC":** es lo que pide Sofía, pero aquí va como consejo general. ¿Lo
-   dejamos?
-
-## Notas de revisión
-
-- Menciones a SynaptekAI en el cuerpo: 1 ("En SynaptekAI hacemos asistentes…"), más el autor y
-  el llamado final.
-- Due Hotel: solo el enlace a `/casos#due-hotel`, sin datos nuevos.
-- Sin montos, sin cifras propias y sin tiempos de respuesta.
+Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.

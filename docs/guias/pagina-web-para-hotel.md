@@ -23,9 +23,10 @@ respuestas. Ordénalas así:
 
 1. **Habitaciones con fotos reales.** Una sección por tipo de habitación, con fotos actuales,
    tipo de cama, capacidad y lo que incluye (baño propio, televisión, escritorio, aire
-   acondicionado o ventilador). Evita las fotos de catálogo: el huésped las reconoce y desconfía.
-2. **Tarifa y qué incluye.** Si tus tarifas cambian por temporada, muestra un "desde" y aclara
-   si incluye desayuno e impuestos.
+   acondicionado o ventilador). Evita las fotos de catálogo: si al llegar la habitación
+   es otra, tendrás un reclamo.
+2. **Tarifa y qué incluye.** Muestra el precio final, con impuestos incluidos, y aclara si trae
+   desayuno. Si tus tarifas cambian por temporada, usa un "desde".
 3. **Ubicación.** Dirección completa, un mapa y cómo llegar desde el terminal o el aeropuerto
    más cercano. Si estás cerca de oficinas, hospitales o zonas turísticas, dilo.
 4. **Horarios de ingreso y salida.** Y si se puede llegar antes o salir después, y en qué
@@ -42,13 +43,14 @@ algo.
 ## ¿Qué necesita Google para mostrar tu web?
 
 **Que funcione bien en el celular.** Google rastrea e indexa principalmente la versión móvil de
-las páginas. Si en el celular faltan textos, fotos o datos que sí están en la computadora, para
-Google no existen.
+las páginas. Si en el celular faltan textos, fotos o datos que sí están en la computadora, es probable
+que Google no los tenga en cuenta.
 
-**Que cargue rápido y sin saltos.** Google mide la experiencia de carga con las métricas Core
-Web Vitals y recomienda, por ejemplo, que el contenido principal aparezca en los primeros 2,5
+**Que cargue rápido y sin saltos.** Google mide la experiencia de carga con las métricas
+[Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals) y
+recomienda, por ejemplo, que el contenido principal aparezca en los primeros 2,5
 segundos y que la página no se mueva mientras carga. Puedes revisar tu web gratis en
-PageSpeed Insights.
+[PageSpeed Insights](https://pagespeed.web.dev/).
 
 **Una página por tema.** Una página para cada tipo de habitación o servicio importante ayuda a
 que Google entienda de qué trata cada una y la muestre cuando alguien busca justo eso. Una web de
@@ -74,19 +76,29 @@ Pide por escrito los accesos y guárdalos en un lugar seguro.
 
 ## ¿Qué obligaciones tiene la web de un hotel en Perú?
 
-Estas son las dos que más suelen aplicar a una web de hotel. No es asesoría legal: **consulta tu
+Estas son tres que suelen aplicar a la web de un hotel. No es asesoría legal: **consulta tu
 caso con tu contador o abogado.**
 
-**Libro de Reclamaciones virtual.** Según el Indecopi y el Reglamento del Libro de Reclamaciones
-(Decreto Supremo N.° 011-2011-PCM), los proveedores que usan medios virtuales para vender o
-prestar servicios deben tener, además del libro físico, un Libro de Reclamaciones virtual
-accesible desde su web, con un aviso visible en la página de inicio que enlace a él.
+**Precio final.** El [Código de Protección y Defensa del Consumidor](https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17)
+pide mostrar el precio total, con tributos, comisiones y cargos incluidos (artículo 4), y prohíbe
+a los hospedajes cobrar montos adicionales al precio final, salvo el recargo por servicio que
+prevé la ley (artículo 5). Si publicas tarifas en dólares, ponlas también en soles (artículo 6).
 
-**Datos personales.** Si tu web tiene un formulario (de contacto, de reserva, de suscripción),
-estás recogiendo datos personales. La Ley N.° 29733, Ley de Protección de Datos Personales, y su
-reglamento (Decreto Supremo N.° 016-2024-JUS) piden, entre otras cosas, el consentimiento de la
-persona y que la información sobre el uso de sus datos esté disponible, por ejemplo en una
-política de privacidad fácil de encontrar.
+**Libro de Reclamaciones.** Es obligatorio para los establecimientos abiertos al público y, desde
+la [Ley N.° 32495](https://busquedas.elperuano.pe/dispositivo/NL/2457203-1/) (noviembre de 2025),
+también para toda plataforma digital de comercio electrónico, que debe mostrar el enlace siempre
+visible y fácil de encontrar. Si tu web enseña habitaciones y tarifas, lo más prudente es que lo
+tenga aunque la reserva se cierre por WhatsApp o en recepción. Pon el enlace en la página de
+inicio. El Indecopi ofrece una
+[herramienta gratuita](https://consumidor.gob.pe/2025/11/25/tulibrodereclamaciones/) para generarlo.
+
+**Datos personales.** Si tu web tiene un formulario, estás recogiendo datos personales. La
+[Ley N.° 29733 y su reglamento](https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23)
+(Decreto Supremo N.° 016-2024-JUS) piden informar para qué los usas y contar con el consentimiento
+de la persona. La política de privacidad debe ser fácil de encontrar, pero publicarla no reemplaza
+al consentimiento.
+
+
 
 ## Para copiar: lo que debes juntar antes de pedir tu web
 
@@ -97,7 +109,7 @@ Tenerlo listo ahorra idas y vueltas con quien haga tu web:
 - [ ] Nombre del hotel, dirección exacta y referencias para llegar.
 - [ ] Teléfono, número de WhatsApp y correo.
 - [ ] Tipos de habitación: nombre, camas, capacidad y qué incluye cada uno.
-- [ ] Tarifas por tipo de habitación (o "desde") y si incluyen desayuno e impuestos.
+- [ ] Tarifa final por tipo de habitación (o "desde"), con impuestos, y si incluye desayuno.
 - [ ] Horarios de ingreso y salida, y condiciones para llegar antes o salir después.
 - [ ] Servicios: cochera, desayuno, mascotas, wifi, lavandería, traslados.
 - [ ] Políticas: cancelación, garantía, menores, mascotas.
@@ -115,7 +127,8 @@ Tenerlo listo ahorra idas y vueltas con quien haga tu web:
 - [ ] Alrededores: la calle, lo que está cerca.
 - [ ] Logotipo en buena calidad.
 
-Si en tus fotos aparecen huéspedes o niños, necesitas su autorización para publicarlas. Lo más
+Si en tus fotos aparecen huéspedes o niños, pide su autorización por escrito antes de
+publicarlas. Lo más
 simple es tomarlas sin personas.
 
 ## Preguntas frecuentes
@@ -127,9 +140,8 @@ por tu nombre, y donde puede reservar directo contigo. Las dos cosas se compleme
 
 ### ¿Sirve una página de Facebook o Instagram en lugar de una web?
 
-Ayudan a mostrar el día a día del hotel, pero no reemplazan a una web: no las controlas tú,
-Google no las muestra igual y no puedes tener ahí el Libro de Reclamaciones virtual de la forma
-en que lo pide el reglamento.
+Ayudan a mostrar el día a día del hotel, pero no reemplazan a una web: dependes de las
+reglas de cada red y es más difícil ordenar ahí las habitaciones, las tarifas y las condiciones.
 
 ### ¿Cada cuánto debo actualizar mi web?
 
@@ -138,7 +150,7 @@ habitaciones remodeladas. Una web con datos viejos genera reclamos y consultas i
 
 ---
 
-**Autor:** Arturo Ramos, fundador de SynaptekAI *(propuesta: confirmar)*
+**Autor:** Arturo Ramos, fundador de SynaptekAI
 **Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
 
 **Sigue leyendo:** [Cómo conseguir más reservas directas en tu hotel](/guias/reservas-directas-hotel)
@@ -151,41 +163,14 @@ conectadas a tu WhatsApp. Escríbenos cuando tengas tu lista y te decimos cómo 
 
 ## Fuentes (consultadas el 29/12/2026)
 
-- Google Search Central, "Announcing mobile first indexing for the whole web" (2020):
-  https://developers.google.com/search/blog/2020/03/announcing-mobile-first-indexing-for
-- Google Search Central, "Mobile-indexing vLast final final" (2024, rastreo solo con Googlebot
-  para smartphones): https://developers.google.com/search/blog/2024/06/mobile-indexing-vlast-final-final.doc
-- Google Search Central, "Understanding Core Web Vitals and Google search results":
-  https://developers.google.com/search/docs/appearance/core-web-vitals
-- Google Search Central, galería de datos estructurados (Local business):
-  https://developers.google.com/search/docs/appearance/structured-data/search-gallery
-- Indecopi, "Libro de Reclamaciones": https://www.indecopi.gob.pe/es/web/dpc/libro-de-reclamaciones
-- Decreto Supremo N.° 011-2011-PCM, Reglamento del Libro de Reclamaciones (gob.pe):
-  https://cdn.www.gob.pe/uploads/document/file/662494/Decreto_Supremo_N_011-2011-PCM.pdf
-- Decreto Supremo N.° 016-2024-JUS, Reglamento de la Ley N.° 29733 (gob.pe):
-  https://www.gob.pe/institucion/smv/normas-legales/6426760-016-2024-jus
-- Autoridad Nacional de Protección de Datos Personales, "Nuevo Reglamento de Protección de Datos
-  Personales" (gob.pe): https://www.gob.pe/institucion/anpd/campa%C3%B1as/128319-nuevo-reglamento-de-proteccion-de-datos-personales
+- Google Search Central, "Mobile-first indexing best practices": https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
+- Google Search Central, "Understanding Core Web Vitals and Google search results": https://developers.google.com/search/docs/appearance/core-web-vitals
+- Google Search Central, datos estructurados de un negocio local: https://developers.google.com/search/docs/appearance/structured-data/local-business
+- Código de Protección y Defensa del Consumidor, texto actualizado (El Peruano): https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17
+- Ley N.° 32495, sobre el Libro de Reclamaciones (El Peruano): https://busquedas.elperuano.pe/dispositivo/NL/2457203-1/
+- Indecopi, herramienta gratuita para generar el Libro de Reclamaciones: https://consumidor.gob.pe/2025/11/25/tulibrodereclamaciones/
+- Ley N.° 29733, de Protección de Datos Personales, con su reglamento (El Peruano): https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23
 
-## Dudas para Arturo
+## Revisión
 
-1. **Libro de Reclamaciones virtual:** la norma habla de proveedores que usan medios virtuales
-   para vender o prestar servicios. Un tribunal del Indecopi lo aplicó también a webs sin
-   compra en línea, pero no usé esa resolución. ¿Dejamos la frase como está o la acotamos a
-   "webs donde se reserva o se contrata"?
-2. **Ley 29733:** no encontré en gob.pe la página de la ley misma (solo el reglamento y copias en
-   PDF de otras entidades). ¿Enlazamos el PDF de El Peruano alojado en el Congreso o una copia en
-   gob.pe de otra entidad?
-3. **Facebook e Instagram y el Libro de Reclamaciones:** la frase "no puedes tenerlo ahí de la
-   forma en que lo pide el reglamento" es mi lectura. ¿La quito para no rozar la asesoría legal?
-4. **Autorización para fotos con personas:** es un consejo general, sin norma citada. ¿Lo dejamos
-   así o lo quitamos?
-5. **Cifra de 2,5 segundos:** es el umbral oficial de Google (LCP), con fuente. ¿Te parece bien
-   tenerla o la quitamos para que no se lea como una promesa nuestra?
-
-## Notas de revisión
-
-- Menciones a SynaptekAI en el cuerpo: 0 (autor y llamado final).
-- Normas peruanas solo con enlaces a gob.pe e Indecopi, y con la frase "consulta tu caso con tu
-  contador o abogado".
-- Sin montos ni cifras propias.
+Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.
