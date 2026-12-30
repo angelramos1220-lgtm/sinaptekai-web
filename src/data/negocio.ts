@@ -7,7 +7,8 @@ export const negocio = {
   lema: 'Reservas directas para hoteles y hospedajes',
   /** Título y descripción de la portada (Google, redes, datos estructurados, llms.txt). */
   titulo: 'SynaptekAI | Reservas directas por WhatsApp para hoteles en Perú',
-  descripcion: 'Asistente de reservas por WhatsApp, web propia y presencia en Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva. Implementación 100% remota.',
+  /** Entre 110 y 155 caracteres (Bing marca las más largas; lo revisa scripts/verificar.js). */
+  descripcion: 'Asistente de reservas por WhatsApp, página web y Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva.',
   correo: 'synaptekai92@gmail.com',
   whatsapp: {
     /** Formato wa.me: código de país + número, sin signos. */

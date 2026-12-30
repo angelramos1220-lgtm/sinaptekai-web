@@ -1,5 +1,10 @@
 // Casos de éxito. El orden es el orden en pantalla.
 //
+// Fundación Juventud que Transforma: Sandra, su representante legal, autorizó el 29/12/2026
+// mostrar el sitio como ejemplo (nombre y enlace). Sin captura ni fotos (en su sitio hay niños
+// y las autorizaciones de imagen están pendientes), sin decir que paga ni cuánto, y sin cifras
+// de impacto de la fundación.
+//
 // IMPORTANTE: los textos de Due Hotel y Aquamatic están aprobados por
 // el cliente, solo para este sitio web. Se copian EXACTOS: no se resumen, no se
 // reescriben y no se usan en piezas para redes sociales.
@@ -10,13 +15,13 @@
 
 import { METRICAS_DUE_HOTEL, type Metrica } from './banderas';
 
-export type CasoId = 'due-hotel' | 'aquamatic';
+export type CasoId = 'due-hotel' | 'aquamatic' | 'fundacion';
 
-/** En /casos los casos van en dos grupos: primero hoteles, después otros negocios. */
+/** En /casos los casos van en dos grupos: primero hoteles, después otros negocios y organizaciones. */
 export type GrupoCaso = 'hoteles' | 'otros';
 
 export interface Caso {
-  /** También es el ancla de la tarjeta (#due-hotel, #aquamatic). */
+  /** También es el ancla de la tarjeta (#due-hotel, #aquamatic, #fundacion). */
   id: CasoId;
   grupo: GrupoCaso;
   nombre: string;
@@ -32,6 +37,8 @@ export interface Caso {
   cierre: string;
   /** Opcional: ruta a una captura real (nunca base64). Vacío no se muestra. */
   imagen: string;
+  /** Opcional: enlace al sitio del caso (se abre en otra pestaña). Sin él no se muestra nada. */
+  enlace?: { texto: string; url: string };
 }
 
 export const casos: Caso[] = [
@@ -59,6 +66,19 @@ export const casos: Caso[] = [
     resultado: 'Web con puntaje de 99–100 en Lighthouse, la prueba de calidad de Google. Su Perfil de Google pasó de 3.9★ (7 reseñas) a 4.4★ (14 reseñas) en dos semanas.',
     imagen: '',
   },
+  {
+    id: 'fundacion',
+    grupo: 'otros',
+    nombre: 'Fundación Juventud que Transforma',
+    chips: ['Página web', 'Fundación sin ánimo de lucro', 'Chigorodó, Colombia'],
+    problema: 'Necesitaba un lugar propio en internet para presentar sus proyectos, su equipo y las formas de apoyarla.',
+    solucion: 'Diseñamos y construimos su página web a medida, con los colores de la fundación, pensada para el celular, con contacto directo por WhatsApp y medición con Google Analytics. El dominio está a nombre de la fundación.',
+    resultado: 'En línea desde octubre de 2026.',
+    metricas: null,
+    cierre: '',
+    imagen: '',
+    enlace: { texto: 'Ver fundajutrans.org →', url: 'https://fundajutrans.org' },
+  },
 ];
 
 export function casoPorId(id: CasoId): Caso {
@@ -68,5 +88,5 @@ export function casoPorId(id: CasoId): Caso {
 /** Grupos de /casos, en orden: primero hoteles, después otros negocios. */
 export const gruposCasos: { id: GrupoCaso; titulo: string }[] = [
   { id: 'hoteles', titulo: 'Hoteles' },
-  { id: 'otros', titulo: 'Otros negocios' },
+  { id: 'otros', titulo: 'Otros negocios y organizaciones' },
 ];

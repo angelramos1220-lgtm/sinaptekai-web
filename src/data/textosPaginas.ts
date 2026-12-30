@@ -52,7 +52,7 @@ export const textosPaginas = {
   // /precios
   precios: {
     seoTitulo: 'Precios | SynaptekAI',
-    seoDescripcion: 'Todos los precios de SynaptekAI en soles: planes para hoteles y hospedajes, y páginas web, visibilidad en Google, Socio Tecnológico y paquetes para otros negocios.',
+    seoDescripcion: 'Precios en soles: planes para hoteles y hospedajes, páginas web, visibilidad en Google y paquetes de automatización para otros negocios.',
     etiqueta: 'Precios',
     titulo: 'Todos los precios, en una sola página',
     bajada: 'Todos los precios están en soles (S/).',
@@ -70,7 +70,7 @@ export const textosPaginas = {
   // /otros-negocios
   otrosNegocios: {
     seoTitulo: 'Páginas web, Google y automatización para cualquier negocio | SynaptekAI',
-    seoDescripcion: 'También trabajamos con otros negocios: páginas web y tiendas online a medida, visibilidad en Google e IA, Socio Tecnológico y asistentes virtuales por WhatsApp.',
+    seoDescripcion: 'Páginas web y tiendas online a medida, visibilidad en Google e IA, soporte técnico y asistentes virtuales por WhatsApp para cualquier negocio.',
     etiqueta: 'Otros negocios',
     titulo: 'También trabajamos con otros negocios',
     bajada: 'Páginas web y tiendas online, presencia en Google, soporte técnico y asistentes virtuales para cualquier tipo de negocio.',

@@ -46,6 +46,7 @@ function casoCompleto(caso: Caso, nivel: '##' | '###'): string {
   if (caso.resultado) lineas.push(`- **${t.casoResultado}** ${caso.resultado}`);
   for (const x of caso.metricas ?? []) lineas.push(`  - **${x.valor}** ${x.texto}`);
   if (caso.cierre) lineas.push(`- ${caso.cierre}`);
+  if (caso.enlace) lineas.push(`- [${caso.enlace.texto.replace(/\s*→$/, '')}](${caso.enlace.url})`);
   return `${nivel} ${caso.nombre} — ${caso.chips.join(' · ')}\n\n${lineas.join('\n')}`;
 }
 
@@ -232,6 +233,7 @@ export function markdownOtrosNegocios(): string {
     tablaPlanesWeb(),
     notaMantenimiento,
     parrafoRenueva(),
+    casoCompleto(casoPorId('fundacion'), '###'),
 
     ...bloquesMasServicios('##'),
 
@@ -292,7 +294,7 @@ export function llmsTxt(): string {
     servicioPorId('automatizacion').descripcion,
     paquetes.map((p) => [`- ${nombrePlan(p)}: ${t.pkgDesde.toLowerCase()} ${p.instalacion} (${t.pkgInstallWord.toLowerCase()}) · ${p.mensual}.`, ...p.vinetas.map((v) => `  - ${v}`)].join('\n')).join('\n'),
     t.pkgPriceNote,
-    casoCompleto(casoPorId('aquamatic'), '###'),
+    ...casos.filter((c) => c.grupo === 'otros').map((c) => casoCompleto(c, '###')),
 
     `## ${t.footContact}`,
     lista([

@@ -33,5 +33,6 @@ const { caso, amplia = false, destacada = false, nivel: Titulo = 'h3' } = Astro.
     )}
     {caso.cierre && <p class="tarjeta-caso__texto">{caso.cierre}</p>}
   </div>
+  {caso.enlace && <a class="enlace tarjeta-caso__enlace" href={caso.enlace.url} target="_blank" rel="noopener">{caso.enlace.texto}</a>}
   <slot />
 </article>

@@ -688,3 +688,35 @@ No hay otros textos nuevos. Lo que cambia es dónde y cómo se ve:
   - Hero: la bajada a 16 px, para que el texto y los dos botones entren en la primera pantalla.
 - En escritorio la portada no cambia.
 - Medición: el enlace "Déjanos un comentario" registra `contacto_whatsapp` con un origen nuevo, `comentarios` (el formulario anterior no se medía).
+
+## Descripciones más cortas y caso de la Fundación (29/12/2026) — pendiente de revisión
+
+Fuente de todo: `docs/brief-ajustes-fundacion.md`. Los montos salen de `src/data/precios.ts`.
+
+### Descripciones para Google y Bing (no se ven en la página)
+
+| Página | Texto | Caracteres | Fuente |
+| --- | --- | --- | --- |
+| `/` (también redes, datos estructurados y `llms.txt`) | `Asistente de reservas por WhatsApp, página web y Google para hoteles y hospedajes del Perú. Más reservas directas, sin comisión por reserva.` | 140 | Brief |
+| `/hoteles/asistente-whatsapp` | `Asistente de reservas en el mismo WhatsApp de tu hotel: cotiza con tus tarifas reales y avisa a recepción. Instalación desde S/800 · S/100/mes.` | 143 | Brief |
+| `/hoteles/pagina-web` | `Página web para hoteles, rápida y pensada para el celular: habitaciones, tarifas, ubicación y reserva directa. S/900 – S/1,500, pago único.` | 139 | Brief |
+| `/precios` | `Precios en soles: planes para hoteles y hospedajes, páginas web, visibilidad en Google y paquetes de automatización para otros negocios.` | 136 | Brief |
+| `/otros-negocios` | `Páginas web y tiendas online a medida, visibilidad en Google e IA, soporte técnico y asistentes virtuales por WhatsApp para cualquier negocio.` | 142 | Brief |
+
+En las páginas `/hoteles/…` la bajada visible no cambia (antes compartía texto con la
+descripción). `/hoteles/google` y `/casos` quedan igual. La portada deja de decir
+"Implementación 100% remota." en su descripción; sigue en `llms.txt` y en las preguntas
+frecuentes.
+
+### Caso: Fundación Juventud que Transforma
+
+En `/casos` (grupo de otros negocios, después de Aquamatic, ancla `#fundacion`), en la sección
+de páginas web de `/otros-negocios`, en `/casos.md`, `/otros-negocios.md` y `llms.txt`. No va
+en la portada ni en las páginas `/hoteles/…`. Sin captura ni fotos.
+
+| Texto | Fuente |
+| --- | --- |
+| `Fundación Juventud que Transforma` · chips `Página web` · `Fundación sin ánimo de lucro` · `Chigorodó, Colombia` | Brief |
+| Problema, Solución y Resultado (`En línea desde octubre de 2026.`) | Brief, tal cual |
+| `Ver fundajutrans.org →` (abre https://fundajutrans.org en otra pestaña) | Brief |
+| `Otros negocios y organizaciones` (título del grupo en `/casos`; antes "Otros negocios") | Brief |
