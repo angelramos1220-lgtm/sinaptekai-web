@@ -2,9 +2,11 @@
 import type { APIContext } from 'astro';
 import { paginasServicio, type PaginaServicio } from '../../data/paginasServicio';
 import { markdownServicio, respuestaTexto } from '../../lib/markdown';
+import { obtenerGuias } from '../../lib/guias';
 
 export function getStaticPaths() {
   return paginasServicio.map((pagina) => ({ params: { slug: pagina.slug }, props: { pagina } }));
 }
 
-export const GET = ({ props }: APIContext<{ pagina: PaginaServicio }>) => respuestaTexto(markdownServicio(props.pagina), 'text/markdown');
+export const GET = async ({ props }: APIContext<{ pagina: PaginaServicio }>) =>
+  respuestaTexto(markdownServicio(props.pagina, await obtenerGuias()), 'text/markdown');

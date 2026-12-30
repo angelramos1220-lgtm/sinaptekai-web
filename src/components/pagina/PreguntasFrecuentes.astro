@@ -14,7 +14,7 @@ const { preguntas } = Astro.props;
   {preguntas.map((p) => (
     <details class="faq__item">
       <summary class="faq__pregunta"><h3>{p.pregunta}</h3></summary>
-      <p class="faq__respuesta">{p.respuesta}</p>
+      <p class="faq__respuesta">{p.respuesta}{p.enlace && <> <a class="enlace" href={p.enlace.url} target="_blank" rel="noopener">{p.enlace.texto}</a></>}</p>
     </details>
   ))}
 </div>

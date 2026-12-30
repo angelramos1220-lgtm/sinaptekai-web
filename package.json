@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "indexnow": "node scripts/indexnow.js"
   },
   "dependencies": {
     "astro": "^5.18.2"

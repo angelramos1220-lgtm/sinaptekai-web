@@ -49,6 +49,7 @@ export const enlacesPie: Enlace[] = [
   { href: '/#inicio', texto: textos.navHome },
   { href: '/casos', texto: textos.casoLabel },
   { href: '/precios', texto: textosPaginas.menuPrecios },
+  { href: '/guias', texto: textosPaginas.guias.etiqueta },
   { href: '/#como-funciona', texto: textos.navHow },
   { href: '/otros-negocios#recursos', texto: textos.navResources },
   { href: '/#contacto', texto: textos.navContact },
@@ -59,12 +60,14 @@ export const enlacesLegales: Enlace[] = [
   { href: '/terminos', texto: textos.footTerminos },
 ];
 
-/** Páginas que van al sitemap (rutas limpias, sin .html). La de gracias y la 404 no van. */
+/** Páginas que van al sitemap (rutas limpias, sin .html). La de gracias y la 404 no van.
+    Cada guía la agrega src/pages/sitemap.xml.ts, con su fecha de actualización. */
 export const rutasSitemap: { ruta: string; prioridad: string; frecuencia: string; /** Fecha del último cambio (AAAA-MM-DD). Sin ella se usa la fecha de publicación. */ actualizado?: string }[] = [
   { ruta: '/', prioridad: '1.0', frecuencia: 'weekly' },
   ...paginasServicio.map((p) => ({ ruta: p.ruta, prioridad: '0.9', frecuencia: 'monthly' })),
   { ruta: '/casos', prioridad: '0.8', frecuencia: 'monthly' },
   { ruta: '/precios', prioridad: '0.8', frecuencia: 'monthly' },
+  { ruta: '/guias', prioridad: '0.7', frecuencia: 'monthly' },
   { ruta: '/otros-negocios', prioridad: '0.6', frecuencia: 'monthly' },
   // Contenido fijo: al cambiar el texto legal o la página del bot, actualizar su fecha.
   { ruta: '/privacidad', prioridad: '0.3', frecuencia: 'yearly', actualizado: '2026-09-01' },

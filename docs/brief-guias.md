@@ -78,6 +78,10 @@ Cada una de 900 a 1.400 palabras, en español de Perú y tuteando. Estructura co
 
 ## Fases
 
+> Estado (29/12/2026): Fase 1 revisada (`docs/revision-guias.md`) y Fase 2 construida en `astro`.
+> Los textos viven en `src/content/guias/`. Antes de la Fase 3, poner en cada guía la fecha real de
+> publicación (`publicado` y `actualizado`).
+
 **Fase 1 — Borradores.** Revisa `git status` y que `astro` esté al día con `main`. Escribe las 4 guías en `docs/guias/*.md`, cada una con su lista de fuentes (enlace y fecha de consulta) y las dudas que tengas. No toques el sitio. Haz commit local y DETENTE: Arturo aprueba los textos.
 
 **Fase 2 — Páginas.** Con los textos aprobados, construye la sección, actualiza `verificar.js`, `CLAUDE.md` y `docs/textos-nuevos.md`, haz push de `astro` y avisa para el Deploy en `sitio-web-nuevo`. Verifica en `https://nuevo.synaptekai.tech` y DETENTE.

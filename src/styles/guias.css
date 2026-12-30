@@ -1,0 +1,79 @@
+/* Guías para hoteles (/guias y /guias/…). Solo lo que no está en componentes.css. */
+
+/* --- Índice de guías -------------------------------------------------------- */
+.guias-lista { list-style: none; padding: 0; }
+.guia-tarjeta { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); background: rgba(15, 23, 42, 0.6); }
+.guia-tarjeta:hover { border-color: rgba(129, 140, 248, 0.45); }
+.guia-tarjeta a { color: var(--texto); }
+/* Toda la tarjeta se puede tocar. */
+.guia-tarjeta a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio-tarjeta); }
+.guia-tarjeta a:focus-visible { outline: none; }
+.guia-tarjeta:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.guia-tarjeta .enlace { margin-top: auto; font-size: 15px; }
+
+/* --- Página de una guía ------------------------------------------------------ */
+.guia__firma { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.6; color: var(--texto-tenue); }
+.guia__firma strong { color: var(--texto-suave); }
+
+.guia { padding: 56px var(--margen-lateral) 72px; border-top: 1px solid var(--borde); box-sizing: border-box; }
+.guia__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+.guia__indice { display: none; }
+.guia__articulo { min-width: 0; max-width: 720px; display: flex; flex-direction: column; gap: 40px; }
+@media (min-width: 1024px) {
+  .guia__cuerpo { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .guia__indice { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; padding: 20px; border: 1px solid var(--borde); border-radius: 16px; background: rgba(15, 23, 42, 0.5); }
+}
+.guia__indice-titulo { margin-bottom: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--texto); }
+.guia__indice a { padding: 6px 0; font-size: 14px; line-height: 1.45; color: var(--texto-tenue); }
+.guia__indice a:hover { color: var(--cian); }
+.guia__indice a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+.guia__corta { margin: 0; padding: 22px 24px; border: 1px solid rgba(129, 140, 248, 0.35); border-radius: 16px; background: rgba(79, 70, 229, 0.08); font-size: 17px; line-height: 1.7; color: var(--texto-claro); }
+.guia__corta strong { color: var(--violeta); }
+
+.guia :is(h2, h3) { font-family: var(--fuente-titulos); font-weight: 700; color: var(--texto); text-wrap: balance; scroll-margin-top: 24px; }
+.guia h2 { margin: 0; font-size: clamp(23px, 3vw, 28px); line-height: 1.2; letter-spacing: -0.6px; }
+.guia__texto h2 { margin: 48px 0 16px; }
+.guia__texto h3 { margin: 32px 0 12px; font-size: 19px; line-height: 1.3; }
+.guia__texto :is(p, ul, ol) { margin: 0 0 16px; font-size: 16px; line-height: 1.75; color: var(--texto-suave); }
+.guia__texto > :first-child { margin-top: 0; }
+.guia__texto > :last-child { margin-bottom: 0; }
+.guia__texto strong { color: var(--texto); }
+.guia__texto :is(ul, ol) { padding-left: 24px; }
+.guia__texto li { margin-bottom: 8px; }
+.guia__texto li::marker { color: var(--violeta); font-weight: 700; }
+.guia__texto a, .guia__fuentes a { color: var(--cian); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.guia__texto a:hover, .guia__fuentes a:hover { color: var(--cian-claro); }
+.guia :is(.guia__texto, .guia__fuentes) a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+.guia__texto code { padding: 2px 6px; border-radius: 6px; background: var(--borde); font-size: 0.9em; color: var(--texto-claro); }
+
+/* Mensajes para copiar. */
+.guia__texto blockquote { margin: 0 0 24px; padding: 18px 20px; border-left: 3px solid var(--wa); border-radius: 0 14px 14px 0; background: var(--superficie); }
+.guia__texto blockquote :is(p, ol) { margin-bottom: 8px; color: var(--texto-claro); }
+.guia__texto blockquote > :last-child { margin-bottom: 0; }
+.boton-copiar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--borde-campo); border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--cian); cursor: pointer; }
+.boton-copiar:hover { border-color: currentColor; color: var(--cian-claro); }
+.boton-copiar:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.boton-copiar__listo, .boton-copiar.es-copiado .boton-copiar__hojas { display: none; }
+.boton-copiar.es-copiado .boton-copiar__listo { display: inline; }
+.boton-copiar.es-copiado { color: var(--wa); }
+
+/* Listas para marcar: las casillas reemplazan a la viñeta. */
+.guia__texto .contains-task-list { padding-left: 0; list-style: none; }
+.guia__texto ol.contains-task-list { padding-left: 28px; list-style: decimal; }
+.guia__texto .task-list-item { position: relative; padding-left: 30px; }
+.casilla { position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border: 2px solid var(--texto-apagado); border-radius: 5px; box-sizing: border-box; }
+.guia__texto ol .task-list-item { padding-left: 32px; }
+.guia__texto ol .casilla { left: 4px; }
+
+.guia__tabla { margin: 0 0 16px; overflow-x: auto; border: 1px solid var(--borde); border-radius: 14px; }
+.guia__tabla:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.guia__tabla table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.guia__tabla :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); color: var(--texto-suave); }
+.guia__tabla th { font-weight: 700; color: var(--texto); background: var(--superficie); }
+.guia__tabla tr:last-child td { border-bottom: none; }
+
+.guia__bloque { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
+.guia__bloque .lista-enlaces a { padding: 4px 0; line-height: 1.45; }
+.guia__fuentes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.guia__fuentes :is(li, p) { margin: 0; font-size: 14px; line-height: 1.6; color: var(--texto-tenue); }

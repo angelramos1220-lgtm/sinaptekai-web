@@ -8,6 +8,7 @@
  *   node scripts/verificar.js --navegador           solo la parte de navegador
  *   node scripts/verificar.js --capturas [carpeta]  además guarda capturas de página completa a 375 y 1280 px
  *   node scripts/verificar.js --anchos-captura 375,768,1280,1440   con --capturas: otros anchos
+ *   node scripts/verificar.js --paralelo           lo mismo que todo, en 8 partes, 4 a la vez (mucho más rápido)
  *   node scripts/verificar.js --solo /casos         en el navegador, solo esa página
  *
  * Qué revisa:
@@ -48,9 +49,17 @@ const OUT = path.resolve(ROOT, '.work/verificacion');
 const CAPTURAS = args.includes('--capturas');
 const DIR_CAPTURAS = path.resolve(ROOT, opt('capturas', '.work/verificacion/capturas'));
 const SOLO = opt('solo', null);
-const HACER_HTTP = args.includes('--http') || !args.includes('--navegador');
-const HACER_NAVEGADOR = args.includes('--navegador') || !args.includes('--http');
-const PORT = 9342;
+const HACER_HTTP = opt('parte', null) ? opt('parte') === 'http' : args.includes('--http') || !args.includes('--navegador');
+const HACER_NAVEGADOR = opt('parte', null) ? opt('parte') !== 'http' : args.includes('--navegador') || !args.includes('--http');
+// --paralelo reparte la revisión completa en procesos independientes, cada uno con su navegador:
+// "http", "paginas-1" … "paginas-3" (cada página y sus enlaces), "menu" (cabecera, dominio
+// real y menú), "acciones" (anclas, checklist y chat), "fuentes-portada" y "cargas" (fuentes
+// tardías en las demás páginas y peso). --parte es de uso interno.
+const PARTES = ['http', 'paginas-1', 'paginas-2', 'paginas-3', 'menu', 'acciones', 'fuentes-portada', 'cargas'];
+const N_PAGINAS = PARTES.filter((x) => x.startsWith('paginas-')).length;
+const PARTE = opt('parte', null);
+const toca = (...partes) => !PARTE || partes.includes(PARTE);
+const PORT = 9342 + Math.max(0, PARTES.indexOf(PARTE));
 const DOMINIO = 'https://synaptekai.tech';
 const DOMINIO_PRUEBA = 'nuevo.synaptekai.tech';
 const WIDTHS = [375, 768, 1280, 1440];
@@ -61,11 +70,15 @@ const WIDTHS_CABECERA = [320, 375, 768, 1023, 1024, 1100, 1239, 1240, 1280, 1440
 // Páginas del sitio. "servicio": lleva Service + FAQPage. "interna": lleva BreadcrumbList.
 // Las páginas de los módulos para hoteles (src/data/paginasServicio.ts).
 const SERVICIOS = ['asistente-whatsapp', 'pagina-web', 'google'];
+// Las guías (src/content/guias): Article + FAQPage, autor, fechas y fuentes a la vista.
+const GUIAS = { 'whatsapp-hotel-de-noche': 'guia-whatsapp', 'reservas-directas-hotel': 'guia-reservas', 'pagina-web-para-hotel': 'guia-web', 'resenas-google-hotel': 'guia-resenas' };
 const PAGINAS = [
   { ruta: '/', nombre: 'portada', md: '/index.md', faq: true },
   ...SERVICIOS.map((s) => ({ ruta: '/hoteles/' + s, nombre: 'hoteles-' + s, servicio: true, interna: true, md: '/hoteles/' + s + '.md' })),
   { ruta: '/casos', nombre: 'casos', interna: true, md: '/casos.md' },
   { ruta: '/precios', nombre: 'precios', interna: true, md: '/precios.md' },
+  { ruta: '/guias', nombre: 'guias', interna: true, md: '/guias.md' },
+  ...Object.keys(GUIAS).map((g) => ({ ruta: '/guias/' + g, nombre: 'guia-' + g, guia: GUIAS[g], faq: true, interna: true, md: '/guias/' + g + '.md' })),
   { ruta: '/otros-negocios', nombre: 'otros-negocios', interna: true, md: '/otros-negocios.md' },
   { ruta: '/privacidad', nombre: 'privacidad', interna: true },
   { ruta: '/terminos', nombre: 'terminos', interna: true },
@@ -77,6 +90,8 @@ const ORIGENES = ['header', 'footer', 'flotante',
   // Portada y páginas para hoteles. "hero-demo" solo existe si banderas.ts tiene DEMO_WHATSAPP.
   'hero-hotel', 'hero-demo', 'caso-due', 'modulo-asistente', 'modulo-web', 'modulo-google', 'plan-asistente',
   'plan-reservas-directas', 'plan-web', 'plan-google', 'faq', 'contacto-hotel',
+  // Cierre de cada guía.
+  ...Object.values(GUIAS),
   // Otros negocios (portada compacta y /otros-negocios).
   'otros-negocios', 'comentarios', 'diseno-web', 'renueva-web', 'visibilidad', 'socio-tecnologico', 'paquete-asistente', 'paquete-360',
   'casos', 'precios', 'privacidad', 'terminos', 'gracias-checklist'];
@@ -98,6 +113,9 @@ const PALABRA = (p) => new RegExp('(?<!\\p{L})' + p + '(?!\\p{L})', 'iu');
 const PROHIBIDO = [PALABRA('hostal(?:es)?'), PALABRA('boutiques?'), PALABRA('lujos?'), /[óÓoO]ptica/, /visual lents/i, /US\$|USD|d[óo]lares/,
   /primeros lugares/i, /confirma la reserva/i, /\d+\s?%[^.]{0,40}comisi[óo]n|comisi[óo]n[^.]{0,40}\d+\s?%/i,
   /oral\s*dent/i, PALABRA('complementarios?')];
+// Única excepción: la guía de la página web explica que quien publica tarifas en dólares las
+// ponga también en soles (Código del Consumidor, artículo 6). Se quita solo esa frase.
+const sinExcepciones = (ruta, texto) => (ruta.startsWith('/guias/pagina-web-para-hotel') ? texto.replace(/Si\s+publicas\s+tarifas\s+en\s+dólares,\s+ponlas\s+también\s+en\s+soles/, '') : texto);
 
 // Las direcciones de n8n salen de src/data/negocio.ts. Todo lo que vaya hacia ellas se
 // responde aquí mismo. Si no se pueden leer, no se ejecuta nada: mejor no probar que
@@ -160,6 +178,33 @@ const tiposJsonLd = (html) => {
   return { tipos, invalidos };
 };
 
+// Una guía: el Article con autor, fechas y editor; el FAQPage con las mismas preguntas que se
+// ven; autor, fechas y fuentes en la página; el cierre con su origen; enlaces internos vivos.
+const revisarGuia = (p, html) => {
+  const problemas = [];
+  const texto = (s) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const datos = Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map((m) => { try { return JSON.parse(m[1]); } catch (e) { return {}; } });
+  const a = datos.find((d) => d['@type'] === 'Article');
+  if (!a) problemas.push('falta JSON-LD Article');
+  else {
+    if (a.author?.name !== 'Arturo Ramos' || a.publisher?.name !== 'SynaptekAI') problemas.push('Article sin autor o sin editor');
+    if (!/^\d{4}-\d\d-\d\d$/.test(a.datePublished) || !(a.dateModified >= a.datePublished)) problemas.push('Article con fechas ' + a.datePublished + ' / ' + a.dateModified);
+    if (!html.includes('datetime="' + a.datePublished + '"') || !html.includes('datetime="' + a.dateModified + '"')) problemas.push('las fechas del Article no son las visibles');
+  }
+  if (!/Por <strong>Arturo Ramos<\/strong>, fundador de SynaptekAI/.test(html)) problemas.push('falta el autor a la vista');
+  const visibles = Array.from(html.matchAll(/<summary class="faq__pregunta">([\s\S]*?)<\/summary>/g)).map((m) => texto(m[1]));
+  const enDatos = (datos.find((d) => d['@type'] === 'FAQPage')?.mainEntity || []).map((q) => q.name);
+  if (visibles.join('|') !== enDatos.join('|') || visibles.length < 3 || visibles.length > 5) problemas.push('el FAQPage no coincide con las preguntas visibles');
+  const fuentes = (html.match(/id="fuentes"[\s\S]*?<\/section>/) || [''])[0];
+  if (!/<li><a href="https:/.test(fuentes)) problemas.push('sin fuentes a la vista');
+  if (!html.includes('data-origen="' + p.guia + '"')) problemas.push('el cierre no lleva el origen ' + p.guia);
+  if (/Dudas para Arturo|Notas de revisi[óo]n|\bborrador\b/i.test(html)) problemas.push('quedan notas de revisión');
+  // El botón "Copiar" (BotonesCopiar.astro) va solo en las guías con mensajes para copiar.
+  const mensajes = (html.match(/<blockquote>/g) || []).length;
+  if (html.includes('id="boton-copiar"') !== mensajes > 0) problemas.push(mensajes ? 'hay mensajes sin botón Copiar' : 'lleva el botón Copiar sin tener mensajes');
+  return problemas;
+};
+
 async function verificarServidor() {
   titulo('Servidor: páginas');
   const titulos = new Map();
@@ -195,11 +240,12 @@ async function verificarServidor() {
       if (!ld.tipos.some((x) => /ProfessionalService|Organization/.test(x))) problemas.push('falta JSON-LD del negocio');
       if (p.servicio && !ld.tipos.includes('Service')) problemas.push('falta JSON-LD Service');
       if ((p.servicio || p.faq) && !ld.tipos.includes('FAQPage')) problemas.push('falta JSON-LD FAQPage');
+      if (p.guia) problemas.push(...revisarGuia(p, html));
       if (p.interna && !ld.tipos.includes('BreadcrumbList')) problemas.push('falta JSON-LD BreadcrumbList');
       if (p.servicio && !p.sinOfertas && !/"priceCurrency":"PEN"/.test(html)) problemas.push('Service sin ofertas en PEN');
       if (/"priceCurrency":"(?!PEN)/.test(html)) problemas.push('hay una oferta en otra moneda');
       const sinScripts = html.replace(/<script[\s\S]*?<\/script>/g, '');
-      for (const re of PROHIBIDO) if (re.test(sinScripts)) problemas.push('texto prohibido ' + re);
+      for (const re of PROHIBIDO) if (re.test(sinExcepciones(ruta, sinScripts))) problemas.push('texto prohibido ' + re);
       // La franja "Sitio de prueba" no está en el HTML: la inserta un script solo fuera del dominio real.
       if (/class="franja-prueba"|Sitio de prueba/i.test(sinScripts)) problemas.push('la franja "Sitio de prueba" está en el HTML servido');
       if (ruta === p.ruta && !p.noindex) {
@@ -231,6 +277,22 @@ async function verificarServidor() {
     const r = await pedir(ruta);
     ok(r.estado === 200 && tipo.test(r.cab['content-type'] || ''), ruta + ' → 200 ' + (r.cab['content-type'] || '') + ' (' + r.cuerpo.length + ' bytes)', 'estado ' + r.estado + ', tipo ' + r.cab['content-type']);
   }
+  const claves = fs.readdirSync(path.join(ROOT, 'public')).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+  const rClave = claves.length === 1 ? await pedir('/' + claves[0]) : null;
+  ok(!!rClave && rClave.estado === 200 && rClave.texto.trim() + '.txt' === claves[0], 'la clave de IndexNow se sirve en la raíz y coincide con su nombre', claves.length + ' archivos de clave' + (rClave ? ', estado ' + rClave.estado : ''));
+  // Enlaces internos de las guías y enlace de cada página para hoteles a la suya.
+  const rotos = [];
+  for (const g of ['/guias', ...Object.keys(GUIAS).map((x) => '/guias/' + x)]) {
+    const cuerpo = ((await pedir(g)).texto.match(/<main[\s\S]*<\/main>/) || [''])[0];
+    for (const h of new Set(Array.from(cuerpo.matchAll(/href="([/#][^"]*)"/g)).map((m) => m[1]))) {
+      const [ruta, ancla] = h.split('#');
+      const destino = await pedir(ruta || g);
+      if (destino.estado !== 200 || (ancla && !destino.texto.includes('id="' + ancla + '"'))) rotos.push(g + ' → ' + h);
+    }
+  }
+  ok(!rotos.length, 'los enlaces internos de /guias y de cada guía llegan a una página y a un ancla que existen', rotos.join('; '));
+  for (const [s, g] of [['asistente-whatsapp', 'whatsapp-hotel-de-noche'], ['pagina-web', 'pagina-web-para-hotel'], ['google', 'resenas-google-hotel']])
+    ok((await pedir('/hoteles/' + s)).texto.includes('href="/guias/' + g + '"'), '/hoteles/' + s + ' enlaza a su guía');
   const r404 = await pedir('/assets/videos/oral-dent-demo.mp4', { method: 'HEAD' });
   ok(r404.estado === 404, 'los videos de los complementarios ya no se publican (/assets/videos/… → 404)', 'estado ' + r404.estado);
 
@@ -286,7 +348,7 @@ async function verificarServidor() {
     if (!/^text\/html/i.test(normal.cab['content-type'] || '')) problemas.push('sin Accept de Markdown no responde HTML');
     if (!/accept/i.test(normal.cab.vary || '')) problemas.push('falta Vary: Accept en la respuesta HTML');
     if (!new RegExp('<' + p.md.replace(/[.]/g, '\\.') + '>; rel="alternate"; type="text/markdown"').test(normal.cab.link || '')) problemas.push('falta la cabecera Link al Markdown (' + (normal.cab.link || 'sin Link') + ')');
-    for (const re of PROHIBIDO) if (re.test(directo.texto)) problemas.push('texto prohibido ' + re);
+    for (const re of PROHIBIDO) if (re.test(sinExcepciones(p.ruta, directo.texto))) problemas.push('texto prohibido ' + re);
     if (/<[a-z][^>]*>/i.test(directo.texto.replace(/<https?:[^>]+>/g, ''))) problemas.push('contiene HTML');
     ok(!problemas.length, p.md + ' → text/markdown (' + directo.cuerpo.length + ' bytes); ' + p.ruta + ' lo negocia con Accept y lleva Vary + Link', problemas.join('; '));
   }
@@ -442,7 +504,7 @@ const PROBAR_WHATSAPP = `(() => {
 async function verificarNavegador() {
   const exe = BROWSERS.find((p) => fs.existsSync(p));
   if (!exe) throw new Error('no encontré Chrome ni Edge instalados');
-  const perfil = path.join(os.tmpdir(), 'synaptekai-verificar-perfil');
+  const perfil = path.join(os.tmpdir(), 'synaptekai-verificar-perfil' + (PARTE ? '-' + PARTE : ''));
   fs.rmSync(perfil, { recursive: true, force: true });
   if (CAPTURAS) fs.mkdirSync(DIR_CAPTURAS, { recursive: true });
   const banderas = ['--headless=new', '--remote-debugging-port=' + PORT, '--user-data-dir=' + perfil,
@@ -598,7 +660,8 @@ async function verificarNavegador() {
       }
     };
 
-    const paginas = PAGINAS.concat([{ ruta: '/no-existe', nombre: '404', noindex: true }]).filter((p) => !SOLO || p.ruta === SOLO);
+    const paginas = PAGINAS.concat([{ ruta: '/no-existe', nombre: '404', noindex: true }]).filter((p) => !SOLO || p.ruta === SOLO)
+      .filter((p, i) => !PARTE || (PARTE.startsWith('paginas-') && i % N_PAGINAS === Number(PARTE.slice(-1)) - 1));
 
     // ---------- Cada página a cada ancho
     // En local las páginas se revisan como las verá el público: con el nombre del dominio
@@ -641,6 +704,7 @@ async function verificarNavegador() {
     }
 
     if (!SOLO) {
+      if (toca('menu')) {
       // ---------- Cabecera en los cortes
       titulo('Navegador: cabecera en una fila (portada y una página interna)');
       for (const ruta of ['/', '/hoteles/google']) {
@@ -658,6 +722,8 @@ async function verificarNavegador() {
           if (!c.hamburguesa && c.menu !== 5) problemas.push(w + ' px: ' + c.menu + ' entradas de menú visibles (deben ser 5: Soluciones, Caso de éxito, Precios, Cómo funciona, Contacto)');
         }
         ok(!problemas.length, ruta + ' → ' + filas.join(' · '), problemas.join(' · '));
+      }
+
       }
 
       // ---------- Enlaces de WhatsApp y evento
@@ -686,7 +752,8 @@ async function verificarNavegador() {
         enlaces.forEach((a) => { cuenta[a.origen] = (cuenta[a.origen] || 0) + 1; });
         ok(!problemas.length, p.ruta + ' → ' + enlaces.length + ' enlaces: ' + Object.keys(cuenta).map((k) => k + (cuenta[k] > 1 ? ' ×' + cuenta[k] : '')).join(', '), problemas.join(' · '));
       }
-      dato(totalEnlaces + ' enlaces a WhatsApp revisados en total.');
+      if (paginas.length) dato(totalEnlaces + ' enlaces a WhatsApp revisados' + (PARTE ? ' en esta parte.' : ' en total.'));
+      if (toca('menu')) {
       await cargar('/', 1280);
       if (BASE_ES_PRODUCCION) {
         // La petición a Google se intercepta aquí: la verificación no deja visitas en Analytics.
@@ -782,6 +849,8 @@ async function verificarNavegador() {
       // El panel va en el flujo de la página (no es fijo): si es más alto que la pantalla, se desplaza con ella.
       if (h5.altoPanel > h5.ventana && /fixed|absolute/.test(h5.posicion) && !/auto|scroll/.test(h5.scroll)) aviso('el panel del menú móvil mide más que la pantalla (' + h5.altoPanel + ' de ' + h5.ventana + ' px) y no tiene scroll propio');
 
+      }
+      if (toca('acciones')) {
       // ---------- Anclas y desplazamiento suave
       titulo('Navegador: anclas y desplazamiento suave');
       const posicion = '(() => { const s = document.getElementById("ID"); return { hash: location.hash, ruta: location.pathname, arriba: Math.round(s.getBoundingClientRect().top), suave: getComputedStyle(document.documentElement).scrollBehavior }; })()';
@@ -802,8 +871,9 @@ async function verificarNavegador() {
       ok(a3.hash === '#contacto' && (Math.abs(a3.arriba) <= 2 || fin >= tope - 2) && medio > 0 && medio < fin, 'clic en un enlace interno de la portada: desplazamiento suave hasta la sección', JSON.stringify({ a3, medio, fin }));
       await cargar('/casos', 1280);
       await evalJs('document.querySelector(\'.desktop-nav a[href="/#como-funciona"]\').click()');
-      await sleep(3200);
-      const a4 = await evalJs(posicion.replace('ID', 'como-funciona'));
+      // Espera a que llegue (10 s como máximo): con el equipo ocupado, el desplazamiento tarda más.
+      let a4 = {};
+      for (let i = 0; i < 20 && !(a4.ruta === '/' && Math.abs(a4.arriba) <= 2); i++) { await sleep(500); a4 = await evalJs(posicion.replace('ID', 'como-funciona')).catch(() => ({})); }
       ok(a4.ruta === '/' && a4.hash === '#como-funciona' && Math.abs(a4.arriba) <= 2, 'desde una página interna, "Cómo funciona" lleva a la portada y a su sección', JSON.stringify(a4));
       await cargar('/casos#aquamatic', 1280, { espera: 2200 });
       const a5 = await evalJs(posicion.replace('ID', 'aquamatic'));
@@ -916,6 +986,34 @@ async function verificarNavegador() {
       ok(recursos.ruta === '/otros-negocios' && recursos.hash === '#recursos' && recursos.hay, '/#recursos lleva a /otros-negocios#recursos', JSON.stringify(recursos));
       await prepararAlmacen(true);
 
+      // ---------- Botón "Copiar" de las guías
+      for (const [ruta, prueba] of [
+        ['/guias/whatsapp-hotel-de-noche', /en un solo mensaje:\n1\. Fechas de ingreso y salida\n2\. Número de personas\n[\s\S]*\n6\. Algún pedido especial/],
+        ['/guias/resenas-google-hotel', /^¡Gracias, \[nombre\]! /],
+      ]) {
+        await cargar(ruta, 375);
+        const copia = await evalJs(`(async () => {
+          let copiado = '';
+          Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { copiado = t; } } });
+          const botones = Array.from(document.querySelectorAll('.guia__texto blockquote .boton-copiar'));
+          const textos = [];
+          for (const b of botones) { b.click(); await new Promise((r) => setTimeout(r, 60)); textos.push(copiado); }
+          const b = botones[1];
+          const rotulo = b.textContent.replace(/\\s+/g, ' ').trim();
+          const aviso = document.getElementById('aviso-copiar').textContent;
+          // Sin permiso para copiar: queda seleccionado el mensaje, sin el texto del botón.
+          navigator.clipboard.writeText = () => Promise.reject(new Error('sin permiso'));
+          document.execCommand = () => false;
+          botones[0].click(); await new Promise((r) => setTimeout(r, 60));
+          const seleccion = getSelection().toString().replace(/\\s+/g, ' ').trim();
+          const manual = { bien: seleccion === textos[0].replace(/\\s+/g, ' ').trim(), final: seleccion.slice(-60), aviso: document.getElementById('aviso-copiar').textContent };
+          return { manual, citas: document.querySelectorAll('.guia__texto blockquote').length, textos, rotulo, aviso, alto: Math.round(b.getBoundingClientRect().height) };
+        })()`);
+        ok(copia.citas === 3 && copia.textos.length === 3 && prueba.test(copia.textos[1]) && !copia.textos.some((t) => /Copia(r|do)/.test(t)) && /^Copiado: /.test(copia.rotulo) && copia.aviso === 'Copiado' && copia.alto >= 44,
+          ruta + ': 3 botones "Copiar"; copian solo el mensaje, con sus saltos y números, y avisan "Copiado"', JSON.stringify(copia));
+        ok(copia.manual.bien && /^No se pudo copiar/.test(copia.manual.aviso), ruta + ': si el navegador no deja copiar, avisa y deja seleccionado solo el mensaje', JSON.stringify(copia.manual));
+      }
+
       // ---------- Chat en una página interna
       await cargar('/hoteles/pagina-web', 1280);
       capturadas = [];
@@ -944,6 +1042,8 @@ async function verificarNavegador() {
       const claves = await evalJs('Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter((k) => k.indexOf("synaptekai") === 0).sort().join(", ")');
       dato('Claves de almacenamiento en uso tras abrir el chat: ' + claves);
 
+      }
+      if (toca('fuentes-portada', 'cargas')) {
       // ---------- Fuentes que llegan tarde: la página no debe saltar
       // Se retienen las fuentes 1,5 s: la página se dibuja con la fuente de respaldo y
       // después llega la definitiva. Con los respaldos ajustados (global.css) el texto
@@ -956,7 +1056,8 @@ async function verificarNavegador() {
       })`);
       retrasoFuentes = 1500;
       try {
-        for (const [ruta, anchos, tope] of [['/', [344, 360, 375, 390, 393, 412, 430, 768, 1280], 0.05], ['/hoteles/asistente-whatsapp', [375, 412, 1280], 0.05], ['/casos', [375, 412, 1280], 0.05], ['/precios', [375, 768, 1280], 0.05], ['/otros-negocios', [375, 1280], 0.05]]) {
+        for (const [ruta, anchos, tope] of [['/', [344, 360, 375, 390, 393, 412, 430, 768, 1280], 0.05], ['/hoteles/asistente-whatsapp', [375, 412, 1280], 0.05], ['/casos', [375, 412, 1280], 0.05], ['/precios', [375, 768, 1280], 0.05], ['/guias/whatsapp-hotel-de-noche', [375, 768, 1280], 0.05], ['/otros-negocios', [375, 1280], 0.05]]) {
+          if (!toca(ruta === '/' ? 'fuentes-portada' : 'cargas')) continue;
           const fila = []; const problemas = [];
           for (const w of anchos) {
             await cargar(ruta, w, { espera: 1200 });
@@ -971,14 +1072,17 @@ async function verificarNavegador() {
         retrasoFuentes = 0;
       }
 
+      }
+      if (toca('cargas')) {
       // ---------- Peso de la carga inicial
       titulo('Navegador: peso de la carga inicial (sin caché, 1280 px)');
-      for (const ruta of ['/', '/hoteles/asistente-whatsapp', '/casos', '/otros-negocios']) {
+      for (const ruta of ['/', '/hoteles/asistente-whatsapp', '/casos', '/guias/whatsapp-hotel-de-noche', '/otros-negocios']) {
         await cargar(ruta, 1280, { espera: 2500 });
         const kb = Math.round(bytes / 102.4) / 10;
         const n = pedidas.filter((u) => u.startsWith(BASE)).length;
         if (ruta === '/') ok(kb < 200, ruta + ': ' + kb + ' kB transferidos en ' + n + ' peticiones (meta: menos de 200 kB)');
         else dato(ruta + ': ' + kb + ' kB transferidos en ' + n + ' peticiones');
+      }
       }
       if (CAPTURAS) dato('Capturas en ' + path.relative(ROOT, DIR_CAPTURAS));
     }
@@ -988,12 +1092,38 @@ async function verificarNavegador() {
   }
 }
 
+// Cada parte escribe su salida completa; el resultado es "todo en orden" solo si todas terminan bien.
+async function enParalelo() {
+  const resto = args.filter((a) => a !== '--paralelo');
+  // Cuatro a la vez: con más, los navegadores saturan el equipo, tarda más y las mediciones fallan.
+  // Primero las más largas.
+  const pendientes = [...PARTES].reverse();
+  const correr = (parte) => new Promise((res) => {
+    let texto = '';
+    const inicio = Date.now();
+    const hijo = spawn(process.execPath, [__filename, ...resto, '--parte', parte], { stdio: ['ignore', 'pipe', 'pipe'] });
+    hijo.stdout.setEncoding('utf8').on('data', (c) => { texto += c; });
+    hijo.stderr.setEncoding('utf8').on('data', (c) => { texto += c; });
+    hijo.on('close', (codigo) => res({ parte, codigo, texto, seg: Math.round((Date.now() - inicio) / 1000) }));
+  });
+  const salidas = [];
+  await Promise.all(Array.from({ length: 4 }, async () => { while (pendientes.length) salidas.push(await correr(pendientes.shift())); }));
+  salidas.sort((a, b) => PARTES.indexOf(a.parte) - PARTES.indexOf(b.parte));
+  const malas = salidas.filter((x) => x.codigo !== 0);
+  const todo = salidas.map((x) => '\n===== ' + x.parte + ' (' + x.seg + ' s) =====\n' + x.texto).join('') + '\n**Resultado de las ' + PARTES.length + ' partes: ' + (malas.length ? 'con fallos en ' + malas.map((x) => x.parte).join(', ') : 'todo en orden') + '.**\n';
+  console.log(todo);
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'informe.md'), todo);
+  process.exit(malas.length ? 1 : 0);
+}
+
 (async () => {
+  if (args.includes('--paralelo')) return enParalelo();
   log('# Verificación de ' + BASE);
   if (HACER_HTTP) await verificarServidor();
   if (HACER_NAVEGADOR) await verificarNavegador();
   log('\n**Resultado: ' + (fallos ? fallos + ' fallo(s)' : 'todo en orden') + (avisos ? ', ' + avisos + ' aviso(s)' : '') + '.**');
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'informe.md'), informe.join('\n') + '\n');
+  fs.writeFileSync(path.join(OUT, PARTE ? 'informe-' + PARTE + '.md' : 'informe.md'), informe.join('\n') + '\n');
   process.exit(fallos ? 1 : 0);
 })().catch((e) => { console.error('ERROR: ' + (e && e.stack ? e.stack : e)); process.exit(2); });

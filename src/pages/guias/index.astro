@@ -1,0 +1,29 @@
+---
+// /guias: índice de las guías para hoteles. Las tarjetas salen de src/content/guias.
+import Pagina from '../../layouts/Pagina.astro';
+import CabeceraPagina from '../../components/pagina/CabeceraPagina.astro';
+import { textosPaginas as tp } from '../../data/textosPaginas';
+import { migasJsonLd } from '../../lib/datosEstructurados';
+import { obtenerGuias, rutaGuia } from '../../lib/guias';
+import '../../styles/guias.css';
+
+const g = tp.guias;
+const guias = await obtenerGuias();
+const jsonLd = [migasJsonLd([{ texto: tp.migasInicio, ruta: '/' }, { texto: g.etiqueta, ruta: '/guias' }])];
+---
+
+<Pagina titulo={g.seoTitulo} descripcion={g.seoDescripcion} ruta="/guias" jsonLd={jsonLd} markdown>
+  <CabeceraPagina migas={[{ texto: tp.migasInicio, href: '/' }, { texto: g.etiqueta }]} etiqueta={g.etiqueta} titulo={g.titulo} bajada={g.bajada} />
+
+  <section class="seccion seccion--borde">
+    <ul class="contenedor rejilla rejilla--2 guias-lista">
+      {guias.map((guia) => (
+        <li class="guia-tarjeta">
+          <h2 class="titulo-bloque"><a href={rutaGuia(guia)}>{guia.data.titulo}</a></h2>
+          <p class="texto">{guia.data.seo.descripcion}</p>
+          <span class="enlace" aria-hidden="true">{g.leer}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Pagina>

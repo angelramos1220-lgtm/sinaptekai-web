@@ -31,6 +31,8 @@ export interface LineaPrecio {
 export interface PreguntaFrecuente {
   pregunta: string;
   respuesta: string;
+  /** Enlace que se muestra después de la respuesta (las guías). */
+  enlace?: { texto: string; url: string };
 }
 
 /** Oferta para los datos estructurados (schema.org/Offer), en soles. */

@@ -6,7 +6,7 @@
 // src/data/textosPaginas.ts, bajo "markdown".
 //
 // Quién las publica: src/pages/index.md.ts, casos.md.ts, precios.md.ts,
-// otros-negocios.md.ts, hoteles/[slug].md.ts y llms.txt.ts. nginx sirve la versión
+// otros-negocios.md.ts, guias.md.ts, hoteles/[slug].md.ts, guias/[slug].md.ts y llms.txt.ts. nginx sirve la versión
 // Markdown de una página cuando la petición llega con "Accept: text/markdown".
 
 import { negocio } from '../data/negocio';
@@ -24,6 +24,7 @@ import { gruposPrecios } from '../data/paginaPrecios';
 import { enlacesLegales } from '../data/sitio';
 import { waLink } from './whatsapp';
 import { rutaMarkdown } from './rutas';
+import { fechaLarga, rutaGuia, type Guia } from './guias';
 
 const m = tp.markdown;
 
@@ -96,20 +97,25 @@ function contacto(mensajeWhatsApp: string): string {
 /** Nota final de cada documento: de qué página es versión y dónde están las demás. */
 const notaAgentes = (ruta: string): string => `---\n\n${m.nota.replace('{url}', abs(ruta))}`;
 
+/** Una guía en una lista: título, enlace a su Markdown y descripción. */
+const lineaGuia = (g: Guia): string => `[${g.data.titulo}](${abs(rutaMarkdown(rutaGuia(g)))}): ${g.data.seo.descripcion}`;
+
 /** Índice de páginas con versión Markdown (para la portada y llms.txt). Hoteles primero. */
-function indicePaginas(): string {
+function indicePaginas(guias: Guia[]): string {
   return lista([
     `[${m.portada}](${abs('/index.md')}): ${m.portadaDescripcion}`,
     ...paginasServicio.map((p) => `[${p.titulo}](${abs(rutaMarkdown(p.ruta))}): ${p.bajada}`),
     `[${tp.casos.etiqueta}](${abs('/casos.md')}): ${t.casosTitle}.`,
     `[${tp.menuPrecios}](${abs('/precios.md')}): ${tp.precios.titulo}.`,
+    `[${tp.guias.etiqueta}](${abs('/guias.md')}): ${tp.guias.bajada}`,
+    ...guias.map(lineaGuia),
     `[${tp.otrosNegocios.etiqueta}](${abs('/otros-negocios.md')}): ${tp.otrosNegocios.bajada}`,
   ]);
 }
 
 // ---------------------------------------------------------------- portada
 
-export function markdownPortada(): string {
+export function markdownPortada(guias: Guia[]): string {
   const due = casoPorId('due-hotel');
   return documento([
     `# ${m.tituloPortada}`,
@@ -149,7 +155,7 @@ export function markdownPortada(): string {
     ...faqPortada.map((f) => `### ${f.pregunta}\n\n${f.respuesta}`),
 
     `## ${m.paginas}`,
-    indicePaginas(),
+    indicePaginas(guias),
 
     contacto(t.hotelWaMsg),
     notaAgentes('/'),
@@ -158,7 +164,7 @@ export function markdownPortada(): string {
 
 // ---------------------------------------------------------------- páginas de los módulos
 
-export function markdownServicio(p: PaginaServicio): string {
+export function markdownServicio(p: PaginaServicio, guias: Guia[]): string {
   const enUso = p.enUso.map((id) => casoPorId(id));
   return documento([
     `# ${p.titulo}`,
@@ -186,6 +192,8 @@ export function markdownServicio(p: PaginaServicio): string {
 
     `## ${tp.faqTitulo}`,
     ...p.faqs.map((f) => `### ${f.pregunta}\n\n${f.respuesta}`),
+
+    ...guias.filter((g) => g.data.servicio === p.slug).map((g) => `${tp.guias.relacionada} [${g.data.titulo}](${abs(rutaGuia(g))})`),
 
     contacto(p.mensajeWhatsApp),
     notaAgentes(p.ruta),
@@ -249,9 +257,37 @@ export function markdownOtrosNegocios(): string {
   ]);
 }
 
+// ---------------------------------------------------------------- guías
+
+export function markdownIndiceGuias(guias: Guia[]): string {
+  return documento([`# ${tp.guias.titulo}`, tp.guias.bajada, lista(guias.map(lineaGuia)), contacto(t.hotelWaMsg), notaAgentes('/guias')]);
+}
+
+export function markdownGuia(guia: Guia, relacionadas: Guia[]): string {
+  const d = guia.data;
+  const g = tp.guias;
+  // El texto ya es Markdown: solo se vuelven absolutos los enlaces a otras páginas del sitio.
+  const cuerpo = (guia.body ?? '').trim().replace(/\r\n/g, '\n').replace(/\]\((\/[^)]*)\)/g, (_, ruta: string) => `](${abs(ruta)})`);
+  return documento([
+    `# ${d.titulo}`,
+    `${g.por} ${negocio.autor.nombre}, ${negocio.autor.cargo}. ${g.publicado} ${fechaLarga(d.publicado)} · ${g.actualizado} ${fechaLarga(d.actualizado)}.`,
+    `**${g.respuestaCorta}** ${d.respuestaCorta}`,
+    cuerpo,
+    `## ${tp.faqTitulo}`,
+    ...d.faqs.map((f) => `### ${f.pregunta}\n\n${f.respuesta}${f.enlace ? ` [${f.enlace.texto}](${f.enlace.url})` : ''}`),
+    `## ${g.sigueLeyendo}`,
+    lista([...relacionadas.map((r) => `[${r.data.titulo}](${abs(rutaGuia(r))})`), `[${d.masInformacion.texto}](${abs(d.masInformacion.href)})`]),
+    `## ${g.fuentes}`,
+    lista(d.fuentes.map((f) => `${f.texto}: ${f.url}`)),
+    `${g.consultadas} ${fechaLarga(d.actualizado)}.`,
+    contacto(d.cierre.mensajeWhatsApp),
+    notaAgentes(rutaGuia(guia)),
+  ]);
+}
+
 // ---------------------------------------------------------------- llms.txt
 
-export function llmsTxt(): string {
+export function llmsTxt(guias: Guia[]): string {
   const x = tp.otrosNegocios;
   const due = casoPorId('due-hotel');
   return documento([
@@ -260,7 +296,7 @@ export function llmsTxt(): string {
     m.llmsIntro,
 
     `## ${m.paginas}`,
-    indicePaginas(),
+    indicePaginas(guias),
 
     `## ${sistema.titulo}`,
     sistema.bajada,

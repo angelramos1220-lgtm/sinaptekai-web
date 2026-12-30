@@ -24,6 +24,8 @@ export const negocio = {
     pais: 'PE',
     paisNombre: 'Perú',
   },
+  /** Autor de las guías (/guias). */
+  autor: { nombre: 'Arturo Ramos', cargo: 'fundador de SynaptekAI' },
   /** Google Analytics 4. */
   ga4: 'G-Q01K6J04NG',
   /**

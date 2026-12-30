@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import rehypeGuias from './src/lib/rehypeGuias.mjs';
 
 // Sitio 100 % estático. Lo sirve nginx (ver nginx.conf y Dockerfile).
 export default defineConfig({
@@ -13,6 +14,8 @@ export default defineConfig({
     // El CSS va dentro del HTML: una petición menos en la carga inicial.
     inlineStylesheets: 'always',
   },
+  // Solo las guías (src/content/guias) son Markdown. Comillas rectas, como en el resto del sitio.
+  markdown: { smartypants: false, syntaxHighlight: false, rehypePlugins: [rehypeGuias] },
   compressHTML: true,
   devToolbar: { enabled: false },
 });
