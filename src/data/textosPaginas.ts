@@ -84,6 +84,11 @@ export const textosPaginas = {
     sigueLeyendo: 'Sigue leyendo',
     fuentes: 'Fuentes',
     consultadas: 'Consultadas el',
+    /** Botón de los mensajes para copiar. */
+    copiar: 'Copiar',
+    copiado: 'Copiado',
+    /** Aviso para el lector de pantalla si el navegador no deja copiar (el texto queda seleccionado). */
+    copiarError: 'No se pudo copiar. El mensaje quedó seleccionado.',
     /** En las páginas /hoteles/…, antes del enlace a su guía. */
     relacionada: 'Guía relacionada:',
   },

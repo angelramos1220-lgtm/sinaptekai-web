@@ -721,7 +721,7 @@ en la portada ni en las páginas `/hoteles/…`. Sin captura ni fotos.
 | `Ver fundajutrans.org →` (abre https://fundajutrans.org en otra pestaña) | Brief |
 | `Otros negocios y organizaciones` (título del grupo en `/casos`; antes "Otros negocios") | Brief |
 
-## Guías para hoteles (29/12/2026) — pendiente de tu lectura en el sitio de prueba
+## Guías para hoteles (29/12/2026) — leídas y aprobadas por Arturo el 29/12/2026
 
 El texto de cada guía está en `src/content/guias/` (los borradores de `docs/guias/` pasaron ahí,
 con los cambios de `docs/revision-guias.md`). Aquí van solo los textos que no estaban en los
@@ -737,6 +737,8 @@ borradores o que cambiaron al comprobar las fuentes.
 | WhatsApp de noche | Etiquetas | Con enlace y `en algunas versiones ahora se llaman listas` | Aviso en la propia página de WhatsApp |
 | WhatsApp de noche | Pasar el número a Business | Con enlace y `No se puede usar el mismo número en las dos aplicaciones a la vez.` | Ayuda de WhatsApp |
 | Página web | Nota del Indecopi en gob.pe | Página del Indecopi en consumidor.gob.pe | La de gob.pe no abre; la otra confirma que la herramienta es gratuita |
+| Reservas directas | `casi todos los hoteles venden ahí` | `muchos hoteles venden ahí` | No hay un dato que lo respalde |
+| Reservas directas | `no paga comisión por reserva` | `no paga comisión a una plataforma` | Algunos motores de reservas también cobran |
 | Reseñas | `descarga el código QR` | `…(el QR se genera desde una computadora)` | Ayuda de Perfil de Empresa |
 
 ### Textos nuevos
@@ -749,6 +751,7 @@ borradores o que cambiaron al comprobar las fuentes.
 | `Guía para hoteles` · `Por Arturo Ramos, fundador de SynaptekAI` · `Publicado el` · `Actualizado el` · `En esta guía` · `Sigue leyendo` · `Fuentes` · `Consultadas el` | Cada guía |
 | `WhatsApp de noche` · `Reservas directas` · `Página web` · `Reseñas en Google` | Migas de cada guía |
 | `Guía relacionada:` | Páginas `/hoteles/…`, bajo las preguntas frecuentes |
+| `Copiar` · `Copiado` · `No se pudo copiar. El mensaje quedó seleccionado.` (solo lector de pantalla) | Botón de cada mensaje para copiar, en las guías de WhatsApp y de reseñas |
 | `¿Quieres más reservas directas en tu hotel?` · `…Escríbenos y vemos por dónde empezar.` | Cierre de Reservas directas (el enlace a los planes está en "Sigue leyendo") |
 | `¿Ya tienes tu lista?` | Título del cierre de Página web |
 | `¿Quieres ordenar la ficha de Google de tu hotel?` | Título del cierre de Reseñas |

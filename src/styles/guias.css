@@ -51,6 +51,12 @@
 .guia__texto blockquote { margin: 0 0 24px; padding: 18px 20px; border-left: 3px solid var(--wa); border-radius: 0 14px 14px 0; background: var(--superficie); }
 .guia__texto blockquote :is(p, ol) { margin-bottom: 8px; color: var(--texto-claro); }
 .guia__texto blockquote > :last-child { margin-bottom: 0; }
+.boton-copiar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--borde-campo); border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--cian); cursor: pointer; }
+.boton-copiar:hover { border-color: currentColor; color: var(--cian-claro); }
+.boton-copiar:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.boton-copiar__listo, .boton-copiar.es-copiado .boton-copiar__hojas { display: none; }
+.boton-copiar.es-copiado .boton-copiar__listo { display: inline; }
+.boton-copiar.es-copiado { color: var(--wa); }
 
 /* Listas para marcar: las casillas reemplazan a la viñeta. */
 .guia__texto .contains-task-list { padding-left: 0; list-style: none; }

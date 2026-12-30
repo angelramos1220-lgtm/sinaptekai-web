@@ -8,7 +8,7 @@
  *   node scripts/verificar.js --navegador           solo la parte de navegador
  *   node scripts/verificar.js --capturas [carpeta]  además guarda capturas de página completa a 375 y 1280 px
  *   node scripts/verificar.js --anchos-captura 375,768,1280,1440   con --capturas: otros anchos
- *   node scripts/verificar.js --paralelo           lo mismo que todo, en 8 procesos a la vez (mucho más rápido)
+ *   node scripts/verificar.js --paralelo           lo mismo que todo, en 8 partes, 4 a la vez (mucho más rápido)
  *   node scripts/verificar.js --solo /casos         en el navegador, solo esa página
  *
  * Qué revisa:
@@ -199,6 +199,9 @@ const revisarGuia = (p, html) => {
   if (!/<li><a href="https:/.test(fuentes)) problemas.push('sin fuentes a la vista');
   if (!html.includes('data-origen="' + p.guia + '"')) problemas.push('el cierre no lleva el origen ' + p.guia);
   if (/Dudas para Arturo|Notas de revisi[óo]n|\bborrador\b/i.test(html)) problemas.push('quedan notas de revisión');
+  // El botón "Copiar" (BotonesCopiar.astro) va solo en las guías con mensajes para copiar.
+  const mensajes = (html.match(/<blockquote>/g) || []).length;
+  if (html.includes('id="boton-copiar"') !== mensajes > 0) problemas.push(mensajes ? 'hay mensajes sin botón Copiar' : 'lleva el botón Copiar sin tener mensajes');
   return problemas;
 };
 
@@ -868,8 +871,9 @@ async function verificarNavegador() {
       ok(a3.hash === '#contacto' && (Math.abs(a3.arriba) <= 2 || fin >= tope - 2) && medio > 0 && medio < fin, 'clic en un enlace interno de la portada: desplazamiento suave hasta la sección', JSON.stringify({ a3, medio, fin }));
       await cargar('/casos', 1280);
       await evalJs('document.querySelector(\'.desktop-nav a[href="/#como-funciona"]\').click()');
-      await sleep(3200);
-      const a4 = await evalJs(posicion.replace('ID', 'como-funciona'));
+      // Espera a que llegue (10 s como máximo): con el equipo ocupado, el desplazamiento tarda más.
+      let a4 = {};
+      for (let i = 0; i < 20 && !(a4.ruta === '/' && Math.abs(a4.arriba) <= 2); i++) { await sleep(500); a4 = await evalJs(posicion.replace('ID', 'como-funciona')).catch(() => ({})); }
       ok(a4.ruta === '/' && a4.hash === '#como-funciona' && Math.abs(a4.arriba) <= 2, 'desde una página interna, "Cómo funciona" lleva a la portada y a su sección', JSON.stringify(a4));
       await cargar('/casos#aquamatic', 1280, { espera: 2200 });
       const a5 = await evalJs(posicion.replace('ID', 'aquamatic'));
@@ -982,6 +986,34 @@ async function verificarNavegador() {
       ok(recursos.ruta === '/otros-negocios' && recursos.hash === '#recursos' && recursos.hay, '/#recursos lleva a /otros-negocios#recursos', JSON.stringify(recursos));
       await prepararAlmacen(true);
 
+      // ---------- Botón "Copiar" de las guías
+      for (const [ruta, prueba] of [
+        ['/guias/whatsapp-hotel-de-noche', /en un solo mensaje:\n1\. Fechas de ingreso y salida\n2\. Número de personas\n[\s\S]*\n6\. Algún pedido especial/],
+        ['/guias/resenas-google-hotel', /^¡Gracias, \[nombre\]! /],
+      ]) {
+        await cargar(ruta, 375);
+        const copia = await evalJs(`(async () => {
+          let copiado = '';
+          Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { copiado = t; } } });
+          const botones = Array.from(document.querySelectorAll('.guia__texto blockquote .boton-copiar'));
+          const textos = [];
+          for (const b of botones) { b.click(); await new Promise((r) => setTimeout(r, 60)); textos.push(copiado); }
+          const b = botones[1];
+          const rotulo = b.textContent.replace(/\\s+/g, ' ').trim();
+          const aviso = document.getElementById('aviso-copiar').textContent;
+          // Sin permiso para copiar: queda seleccionado el mensaje, sin el texto del botón.
+          navigator.clipboard.writeText = () => Promise.reject(new Error('sin permiso'));
+          document.execCommand = () => false;
+          botones[0].click(); await new Promise((r) => setTimeout(r, 60));
+          const seleccion = getSelection().toString().replace(/\\s+/g, ' ').trim();
+          const manual = { bien: seleccion === textos[0].replace(/\\s+/g, ' ').trim(), final: seleccion.slice(-60), aviso: document.getElementById('aviso-copiar').textContent };
+          return { manual, citas: document.querySelectorAll('.guia__texto blockquote').length, textos, rotulo, aviso, alto: Math.round(b.getBoundingClientRect().height) };
+        })()`);
+        ok(copia.citas === 3 && copia.textos.length === 3 && prueba.test(copia.textos[1]) && !copia.textos.some((t) => /Copia(r|do)/.test(t)) && /^Copiado: /.test(copia.rotulo) && copia.aviso === 'Copiado' && copia.alto >= 44,
+          ruta + ': 3 botones "Copiar"; copian solo el mensaje, con sus saltos y números, y avisan "Copiado"', JSON.stringify(copia));
+        ok(copia.manual.bien && /^No se pudo copiar/.test(copia.manual.aviso), ruta + ': si el navegador no deja copiar, avisa y deja seleccionado solo el mensaje', JSON.stringify(copia.manual));
+      }
+
       // ---------- Chat en una página interna
       await cargar('/hoteles/pagina-web', 1280);
       capturadas = [];
@@ -1063,14 +1095,20 @@ async function verificarNavegador() {
 // Cada parte escribe su salida completa; el resultado es "todo en orden" solo si todas terminan bien.
 async function enParalelo() {
   const resto = args.filter((a) => a !== '--paralelo');
-  const salidas = await Promise.all(PARTES.map((parte) => new Promise((res) => {
+  // Cuatro a la vez: con más, los navegadores saturan el equipo, tarda más y las mediciones fallan.
+  // Primero las más largas.
+  const pendientes = [...PARTES].reverse();
+  const correr = (parte) => new Promise((res) => {
     let texto = '';
     const inicio = Date.now();
     const hijo = spawn(process.execPath, [__filename, ...resto, '--parte', parte], { stdio: ['ignore', 'pipe', 'pipe'] });
     hijo.stdout.setEncoding('utf8').on('data', (c) => { texto += c; });
     hijo.stderr.setEncoding('utf8').on('data', (c) => { texto += c; });
     hijo.on('close', (codigo) => res({ parte, codigo, texto, seg: Math.round((Date.now() - inicio) / 1000) }));
-  })));
+  });
+  const salidas = [];
+  await Promise.all(Array.from({ length: 4 }, async () => { while (pendientes.length) salidas.push(await correr(pendientes.shift())); }));
+  salidas.sort((a, b) => PARTES.indexOf(a.parte) - PARTES.indexOf(b.parte));
   const malas = salidas.filter((x) => x.codigo !== 0);
   const todo = salidas.map((x) => '\n===== ' + x.parte + ' (' + x.seg + ' s) =====\n' + x.texto).join('') + '\n**Resultado de las ' + PARTES.length + ' partes: ' + (malas.length ? 'con fallos en ' + malas.map((x) => x.parte).join(', ') : 'todo en orden') + '.**\n';
   console.log(todo);

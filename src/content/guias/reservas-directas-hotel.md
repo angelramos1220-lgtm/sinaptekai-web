@@ -44,9 +44,9 @@ fuentes:
 ## ¿Qué es una reserva directa y por qué conviene combinarla con las plataformas?
 
 Las plataformas de reservas te muestran ante viajeros que todavía no te conocen y les dan
-confianza para reservar. Por eso casi todos los hoteles venden ahí, y está bien que lo hagan.
+confianza para reservar. Por eso muchos hoteles venden ahí, y está bien que lo hagan.
 
-La reserva directa tiene otras ventajas: no paga comisión por reserva, el contacto del huésped
+La reserva directa tiene otras ventajas: no paga comisión a una plataforma, el contacto del huésped
 queda contigo y puedes atenderlo como quieras desde el primer mensaje. Muchos huéspedes te
 descubren en una plataforma y después te buscan por tu nombre en Google para ver fotos,
 ubicación o un número de WhatsApp. Ahí es donde se ganan o se pierden.

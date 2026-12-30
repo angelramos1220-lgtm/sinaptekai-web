@@ -7,6 +7,7 @@ import Pagina from '../../layouts/Pagina.astro';
 import CabeceraPagina from '../../components/pagina/CabeceraPagina.astro';
 import PreguntasFrecuentes from '../../components/pagina/PreguntasFrecuentes.astro';
 import LlamadoFinal from '../../components/pagina/LlamadoFinal.astro';
+import BotonesCopiar from '../../components/pagina/BotonesCopiar.astro';
 import { negocio } from '../../data/negocio';
 import { textosPaginas as tp } from '../../data/textosPaginas';
 import { articuloJsonLd, faqJsonLd, migasJsonLd } from '../../lib/datosEstructurados';
@@ -26,6 +27,8 @@ const g = tp.guias;
 const ruta = rutaGuia(guia);
 const { Content, headings } = await render(guia);
 const relacionadas = await getEntries(d.relacionadas);
+/** Los mensajes para copiar son las citas del Markdown. */
+const tieneMensajes = /^>\s/m.test(guia.body ?? '');
 
 const indice = [
   ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, texto: h.text })),
@@ -66,6 +69,7 @@ const jsonLd = [
         <p class="guia__corta"><strong>{g.respuestaCorta}</strong> {d.respuestaCorta}</p>
 
         <div class="guia__texto"><Content /></div>
+        {tieneMensajes && <BotonesCopiar />}
 
         <section class="guia__bloque" id="preguntas">
           <h2>{tp.faqTitulo}</h2>

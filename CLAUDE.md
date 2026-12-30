@@ -238,7 +238,12 @@ reglas: `docs/brief-guias.md`; revisión de Arturo: `docs/revision-guias.md`.
   caso con tu contador o abogado".
 - Máximo dos menciones a SynaptekAI por guía, más el cierre. Due Hotel: solo el enlace a
   `/casos#due-hotel`. Montos: ninguno escrito a mano.
-- Sin JavaScript propio. Los enlaces externos, las tablas y las casillas los ajusta en el build
+- **Mensajes para copiar = citas del Markdown** (`>`), con su título en la línea de arriba. Cada
+  una lleva un botón "Copiar" (`BotonesCopiar.astro` + `src/scripts/copiar.ts`), que copia solo
+  el mensaje, con sus saltos y su numeración. Sin JavaScript el botón no aparece. No usar citas
+  para otra cosa.
+- Es el único JavaScript propio de las guías, y solo va en las que tienen mensajes. Los enlaces
+  externos, las tablas y las casillas los ajusta en el build
   `src/lib/rehypeGuias.mjs`; los estilos están en `src/styles/guias.css`.
 - "dólares" solo se admite en la frase del artículo 6 de la guía de la página web
   (`sinExcepciones` en `verificar.js`).
@@ -407,7 +412,7 @@ sin tocar DNS: `curl -sI -H "Host: synaptekai.tech" http://localhost:8081/`.
 
 ```
 node scripts/verificar.js                 # todo, contra http://localhost:8081
-node scripts/verificar.js --paralelo      # lo mismo, repartido en 8 procesos: la forma rápida
+node scripts/verificar.js --paralelo      # lo mismo, repartido en 8 partes, 4 a la vez: la forma rápida
 node scripts/verificar.js --http          # solo servidor: URLs, cabeceras, metas, Markdown, modo de prueba
 node scripts/verificar.js --navegador     # solo navegador
 node scripts/verificar.js --capturas dir  # además, capturas de cada página a 375 y 1280 px
