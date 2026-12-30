@@ -149,7 +149,7 @@
 .tarjeta-mas__boton:focus { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* --- Tarjeta de caso ------------------------------------------------------- */
-.tarjeta-caso { --hover-glow: rgba(79, 70, 229, 0.18); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; height: 100%; box-sizing: border-box; scroll-margin-top: 24px; }
+.tarjeta-caso { --hover-glow: rgba(79, 70, 229, 0.18); color: var(--tinta); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; height: 100%; box-sizing: border-box; scroll-margin-top: 24px; }
 .tarjeta-caso__chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .tarjeta-caso__chip { display: inline-flex; align-items: center; background: #EEF2FF; color: var(--indigo-oscuro); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; line-height: 1.4; white-space: nowrap; }
 .tarjeta-caso__imagen { width: 100%; border-radius: 14px; display: block; object-fit: cover; aspect-ratio: 16/9; }
@@ -355,6 +355,9 @@
 /* Caso destacado y enlace al caso completo. */
 .caso-destacado { background: #fff; border: 1px solid #E2E8F0; }
 .caso-destacado .enlace { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; }
+/* Enlace al sitio de un caso (Fundación): la tarjeta es blanca aunque vaya en una sección oscura. */
+.tarjeta-caso .tarjeta-caso__enlace { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; color: var(--indigo); }
+.tarjeta-caso .tarjeta-caso__enlace:hover { color: var(--indigo-oscuro); }
 
 /* Con y sin: tabla de dos columnas. */
 .con-sin { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); overflow: hidden; background: rgba(15, 23, 42, 0.6); }

@@ -94,9 +94,14 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 - **No inventar datos, cifras, clientes, funciones ni promesas.** Todo texto que no exista
   ya en el sitio se lista en `docs/textos-nuevos.md`, en una sección nueva al final, hasta
   que Angel lo revise.
-- **Los textos de los casos (Due Hotel, Aquamatic) se copian exactos.** Están aprobados por
-  el cliente solo para este sitio web: no se resumen, no se reescriben y no se usan en piezas
-  para redes sociales (tampoco en la imagen para redes).
+- **Los textos de los casos (Due Hotel, Aquamatic, Fundación Juventud que Transforma) se
+  copian exactos.** Están aprobados solo para este sitio web: no se resumen, no se reescriben
+  y no se usan en piezas para redes sociales (tampoco en la imagen para redes).
+- **Fundación Juventud que Transforma** (autorizó su representante legal el 29/12/2026):
+  nombre y enlace a fundajutrans.org, **sin captura ni fotos** (en su sitio hay niños y las
+  autorizaciones de imagen están pendientes), sin decir que paga ni cuánto y sin cifras de
+  impacto. Va en `/casos` y en la sección de páginas web de `/otros-negocios`; **nunca en la
+  portada ni en las páginas `/hoteles/…`**.
 - **Cualquier cifra nueva de Due Hotel necesita el visto bueno del cliente antes de llegar a
   producción.** Las cifras van en `METRICAS_DUE_HOTEL` (`src/data/banderas.ts`); con `null`
   el caso sale sin cifras. "En segundos" (tiempo de respuesta) solo vuelve si esas cifras lo
@@ -107,8 +112,11 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
   la confirmación y el cobro los hace recepción). No se ataca a Booking ni a Airbnb.
 - El asistente del producto se llama "tu asistente de reservas". "Sofía" es el de Due Hotel
   y solo aparece en su caso.
-- Como clientes solo se nombran los dos casos vigentes. Ningún cliente anterior (Oral Dent
-  incluido) se menciona en el sitio ni en sus archivos.
+- Como casos solo se nombran los tres vigentes (Due Hotel, Aquamatic y la Fundación).
+  Ningún cliente anterior (Oral Dent incluido) se menciona en el sitio ni en sus archivos.
+- **Descripciones para buscadores** (`seo.descripcion`, `seoDescripcion`, `negocio.descripcion`):
+  entre 110 y 155 caracteres. Bing marca las más largas; `verificar.js` falla si una página
+  del sitemap pasa de 160.
 - Solo español. Precios solo en soles, y **solo en `src/data/precios.ts`**.
 - Verificar cada cambio en **375, 768, 1280 y 1440 px**.
 - No tocar, borrar ni subir las copias locales `.gstack/`, `Pagina WEB/`,
@@ -175,7 +183,7 @@ que mantener a mano.
 | `/` | `pages/index.astro` | Portada para hoteles. Secciones nuevas en `components/portada/`. |
 | `/hoteles/<slug>` | `pages/hoteles/[slug].astro` | `asistente-whatsapp`, `pagina-web`, `google`. Plantilla única; una entrada por página en `paginasServicio.ts`. |
 | `/otros-negocios` | `pages/otros-negocios.astro` | Web, Visibilidad, Socio Tecnológico, paquetes y caso Aquamatic. |
-| `/casos` | `pages/casos.astro` | Grupos "Hoteles" y "Otros negocios". Anclas `#due-hotel`, `#aquamatic`. |
+| `/casos` | `pages/casos.astro` | Grupos "Hoteles" y "Otros negocios y organizaciones". Anclas `#due-hotel`, `#aquamatic`, `#fundacion`. |
 | `/precios` | `pages/precios.astro` | Primero hoteles, después otros negocios. |
 | `/privacidad`, `/terminos` | `pages/privacidad.astro`, `terminos.astro` | Contenido en `src/legal/`. Sin chat. |
 | `/gracias.html` | `pages/gracias.astro` | `noindex`. Sin chat. |
@@ -204,6 +212,8 @@ ni resultados que no estén escritos en otra parte.
 1. `src/data/casos.ts`: una entrada nueva (y su `id` en el tipo `CasoId`), con el texto
    aprobado por el cliente y su `grupo` (`hoteles` u `otros`). Aparece solo en `/casos` (con
    su ancla y en su grupo), en los `.md` y en `llms.txt`. La portada destaca solo Due Hotel.
+   Si tiene sitio propio y está autorizado, va en el campo opcional `enlace` (texto y URL; se
+   abre en otra pestaña). Sin `enlace` no se muestra nada.
 2. Para que salga en "En uso en" de una página de módulo: su `id` en `enUso`, en
    `paginasServicio.ts`.
 

@@ -2,7 +2,8 @@
 // /otros-negocios: lo que ofrecemos a negocios que no son hoteles, con los textos y precios
 // ya publicados. Anclas: #paginas-web (4 planes + "Renueva tu Página Web"),
 // #visibilidad-google, #socio-tecnologico, #automatizacion (paquetes y comparativa),
-// #aquamatic (caso completo, texto aprobado exacto) y #recursos (el checklist gratuito).
+// #aquamatic (caso completo, texto aprobado exacto), #fundacion (dentro de páginas web) y
+// #recursos (el checklist gratuito).
 // El checklist y su popup ("Antes de irte, llévate esto") se mudaron aquí desde la portada:
 // mismo webhook, mismos campos y mismo PDF (src/scripts/leads.ts).
 import Pagina from '../layouts/Pagina.astro';
@@ -51,6 +52,8 @@ const jsonLd = [migasJsonLd([{ texto: tp.migasInicio, ruta: '/' }, { texto: x.et
     <div>
       <BotonWhatsApp mensaje={t.webWaMsg} origen="diseno-web" texto={t.webCtaBtn} />
     </div>
+    {/* Un sitio hecho por nosotros: la Fundación (autorizada a mostrarse con nombre y enlace, sin imágenes). */}
+    <TarjetaCaso caso={casoPorId('fundacion')} amplia nivel="h3" />
   </Seccion>
 
   <Seccion etiqueta={t.addonsLabel} titulo={`${x.visibilidad} y ${x.socio}`} bajada={t.addonsTitle} borde>

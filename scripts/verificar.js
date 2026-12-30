@@ -179,6 +179,9 @@ async function verificarServidor() {
       const og = meta(html, /<meta property="og:url" content="([^"]*)"/);
       if (!t) problemas.push('sin <title>');
       if (!d) problemas.push('sin descripción');
+      // Bing marca las descripciones largas: las páginas del sitemap (salvo las legales y /bot,
+      // que no están en esta lista) van con 160 caracteres o menos.
+      else if (!p.noindex && !['/privacidad', '/terminos'].includes(p.ruta) && d.length > 160) problemas.push('descripción de ' + d.length + ' caracteres (máximo 160)');
       if (c !== canonicalEsperado) problemas.push('canonical ' + c + ' (esperado ' + canonicalEsperado + ')');
       if (og !== canonicalEsperado) problemas.push('og:url ' + og);
       if (!/<html lang="es"/.test(html)) problemas.push('falta lang="es"');
@@ -806,15 +809,23 @@ async function verificarNavegador() {
       const a5 = await evalJs(posicion.replace('ID', 'aquamatic'));
       const topeCasos = await evalJs('Math.round(window.scrollY) >= Math.round(document.documentElement.scrollHeight - window.innerHeight) - 2');
       ok(a5.hash === '#aquamatic' && ((a5.arriba >= -2 && a5.arriba <= 32) || topeCasos), '/casos#aquamatic baja hasta el caso (queda a ' + a5.arriba + ' px del borde)', JSON.stringify(a5));
-      for (const id of ['due-hotel', 'aquamatic']) {
+      for (const id of ['due-hotel', 'aquamatic', 'fundacion']) {
         const hay = await evalJs('!!document.getElementById("' + id + '")');
         ok(hay, '/casos tiene el ancla #' + id);
       }
-      const grupos = await evalJs('Array.from(document.querySelectorAll("h2.grupo-titulo")).map((e) => e.textContent.trim()).join(" | ")');
-      ok(grupos === 'Hoteles | Otros negocios' && !(await evalJs('!!document.getElementById("oral-dent")')), '/casos: primero "Hoteles" (Due Hotel), después "Otros negocios" (Aquamatic), sin Oral Dent', grupos);
+      const grupos = await evalJs('Array.from(document.querySelectorAll("h2.grupo-titulo")).map((e) => e.textContent.trim() + ": " + Array.from(e.parentElement.querySelectorAll(".tarjeta-caso__nombre")).map((n) => n.textContent.trim()).join(", ")).join(" | ")');
+      ok(grupos === 'Hoteles: Due Hotel | Otros negocios y organizaciones: Aquamatic Lavandería, Fundación Juventud que Transforma' && !(await evalJs('!!document.getElementById("oral-dent")')), '/casos: ' + grupos + '; sin Oral Dent', grupos);
+      // Enlace al sitio de la Fundación: pestaña nueva y rel="noopener"; sin imágenes en los casos.
+      const enlaceCaso = await evalJs('(() => { const a = document.querySelector("#fundacion .tarjeta-caso__enlace"); return a ? { href: a.href, target: a.target, rel: a.rel, texto: a.textContent.trim() } : null; })()');
+      const imagenesCasos = await evalJs('document.querySelectorAll(".tarjeta-caso img").length');
+      ok(enlaceCaso && enlaceCaso.href === 'https://fundajutrans.org/' && enlaceCaso.target === '_blank' && /noopener/.test(enlaceCaso.rel) && imagenesCasos === 0, 'caso Fundación: "' + (enlaceCaso && enlaceCaso.texto) + '" abre fundajutrans.org en otra pestaña (noopener); ningún caso lleva imagen', JSON.stringify({ enlaceCaso, imagenesCasos }));
       await cargar('/otros-negocios', 1280);
-      const anclasOtros = await evalJs('["paginas-web", "visibilidad-google", "socio-tecnologico", "automatizacion", "aquamatic"].filter((id) => !document.getElementById(id))');
-      ok(!anclasOtros.length, '/otros-negocios tiene las anclas #paginas-web, #visibilidad-google, #socio-tecnologico, #automatizacion y #aquamatic', 'faltan: ' + anclasOtros.join(', '));
+      const anclasOtros = await evalJs('["paginas-web", "visibilidad-google", "socio-tecnologico", "automatizacion", "aquamatic", "fundacion", "recursos"].filter((id) => !document.getElementById(id))');
+      const fundacionEnWeb = await evalJs('!!document.querySelector("#paginas-web #fundacion")');
+      ok(!anclasOtros.length && fundacionEnWeb, '/otros-negocios tiene las anclas #paginas-web, #visibilidad-google, #socio-tecnologico, #automatizacion, #aquamatic, #fundacion (dentro de páginas web) y #recursos', 'faltan: ' + anclasOtros.join(', ') + (fundacionEnWeb ? '' : '; la Fundación no está en #paginas-web'));
+      const fundacionAfuera = [];
+      for (const ruta of ['/', '/hoteles/asistente-whatsapp', '/hoteles/pagina-web', '/hoteles/google']) { if (/Juventud que Transforma|fundajutrans/i.test((await pedir(ruta)).texto)) fundacionAfuera.push(ruta); }
+      ok(!fundacionAfuera.length, 'la Fundación no aparece en la portada ni en las páginas /hoteles/…', fundacionAfuera.join(', '));
       await cargar('/otros-negocios#socio-tecnologico', 1280, { espera: 2200 });
       const a6 = await evalJs(posicion.replace('ID', 'socio-tecnologico'));
       ok(a6.hash === '#socio-tecnologico' && a6.arriba >= -2 && a6.arriba <= 32, 'entrar con /otros-negocios#socio-tecnologico (destino de una 301) baja hasta la tarjeta (' + a6.arriba + ' px del borde)', JSON.stringify(a6));

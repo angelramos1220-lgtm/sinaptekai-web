@@ -126,7 +126,8 @@ export const paginasServicio: PaginaServicio[] = [
     bajada: bajadaAsistente,
     seo: {
       titulo: 'Asistente de reservas por WhatsApp para hoteles | SynaptekAI',
-      descripcion: `${bajadaAsistente} Instalación desde ${soles(h.asistenteReservas.instalacion)} · ${porMes(h.asistenteReservas.mensual)}.`,
+      // Más corta que la bajada visible: las descripciones van de 110 a 155 caracteres.
+      descripcion: `Asistente de reservas en el mismo WhatsApp de tu hotel: cotiza con tus tarifas reales y avisa a recepción. Instalación desde ${soles(h.asistenteReservas.instalacion)} · ${porMes(h.asistenteReservas.mensual)}.`,
     },
     origen: 'modulo-asistente',
     mensajeWhatsApp: textos.hotelWaMsg,
@@ -152,7 +153,7 @@ export const paginasServicio: PaginaServicio[] = [
     bajada: bajadaWeb,
     seo: {
       titulo: 'Página web para hoteles y hospedajes | SynaptekAI',
-      descripcion: `${bajadaWeb} ${rangoSoles(h.webHotel.min, h.webHotel.max)}, pago único.`,
+      descripcion: `Página web para hoteles, rápida y pensada para el celular: habitaciones, tarifas, ubicación y reserva directa. ${rangoSoles(h.webHotel.min, h.webHotel.max)}, pago único.`,
     },
     origen: 'modulo-web',
     mensajeWhatsApp: 'Hola, quiero cotizar la página web de mi hotel',
