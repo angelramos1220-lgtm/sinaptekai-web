@@ -14,6 +14,7 @@ import TarjetaPlanHotel from '../../components/tarjetas/TarjetaPlanHotel.astro';
 import { paginasServicio, type PaginaServicio } from '../../data/paginasServicio';
 import { textos as t } from '../../data/textos';
 import { textosPaginas as tp } from '../../data/textosPaginas';
+import { obtenerGuias, rutaGuia } from '../../lib/guias';
 import { migasJsonLd, servicioJsonLd, faqJsonLd } from '../../lib/datosEstructurados';
 
 export function getStaticPaths() {
@@ -26,6 +27,8 @@ interface Props {
 const { pagina } = Astro.props;
 // El asistente lleva al lado de sus viñetas la conversación de ejemplo.
 const conEjemplo = pagina.slug === 'asistente-whatsapp';
+// Las guías que declaran esta página como su "servicio" (src/content/guias).
+const guias = (await obtenerGuias()).filter((g) => g.data.servicio === pagina.slug);
 const variosPlanes = pagina.planes.length > 1;
 
 const jsonLd = [
@@ -80,6 +83,7 @@ const jsonLd = [
 
   <Seccion id="preguntas" titulo={tp.faqTitulo} disposicion="lateral">
     <PreguntasFrecuentes preguntas={pagina.faqs} />
+    {guias.map((g) => <p class="texto">{tp.guias.relacionada} <a class="enlace" href={rutaGuia(g)}>{g.data.titulo}</a></p>)}
   </Seccion>
 
   <LlamadoFinal titulo={t.contactoTitulo} bajada={t.contactoBajada} mensaje={pagina.mensajeWhatsApp} origen={pagina.origen} />

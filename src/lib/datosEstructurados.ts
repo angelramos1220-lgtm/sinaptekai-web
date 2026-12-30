@@ -42,6 +42,24 @@ export function faqJsonLd(preguntas: PreguntaFrecuente[]): object {
   };
 }
 
+/** Article de una guía: autor, fechas y SynaptekAI como editor. */
+export function articuloJsonLd(a: { titulo: string; descripcion: string; ruta: string; publicado: string; actualizado: string }): object {
+  const organizacion = { '@type': 'Organization', '@id': `${negocio.url}/#organizacion`, name: negocio.nombre, url: `${negocio.url}/` };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.titulo,
+    description: a.descripcion,
+    inLanguage: 'es-PE',
+    mainEntityOfPage: url(a.ruta),
+    image: `${negocio.url}/assets/og-image.jpg`,
+    datePublished: a.publicado,
+    dateModified: a.actualizado,
+    author: { '@type': 'Person', name: negocio.autor.nombre, jobTitle: negocio.autor.cargo, worksFor: organizacion },
+    publisher: { ...organizacion, logo: { '@type': 'ImageObject', url: `${negocio.url}/assets/favicon-512x512.png` } },
+  };
+}
+
 /** Service con sus ofertas en soles (PEN). */
 export function servicioJsonLd(pagina: PaginaServicio): object {
   return {

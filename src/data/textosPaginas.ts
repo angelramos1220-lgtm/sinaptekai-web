@@ -67,6 +67,27 @@ export const textosPaginas = {
     origen: 'precios',
   },
 
+  // /guias (los textos de cada guía están en src/content/guias)
+  guias: {
+    seoTitulo: 'Guías para hoteles y hospedajes | SynaptekAI',
+    seoDescripcion: 'Guías prácticas para hoteles del Perú: atender WhatsApp de noche, conseguir reservas directas, la página web del hotel y las reseñas en Google.',
+    etiqueta: 'Guías',
+    chip: 'Guía para hoteles',
+    titulo: 'Guías para hoteles',
+    bajada: 'Pasos concretos, mensajes para copiar y listas de revisión que puedes usar hoy en tu hotel.',
+    leer: 'Leer la guía →',
+    por: 'Por',
+    publicado: 'Publicado el',
+    actualizado: 'Actualizado el',
+    indice: 'En esta guía',
+    respuestaCorta: 'Respuesta corta:',
+    sigueLeyendo: 'Sigue leyendo',
+    fuentes: 'Fuentes',
+    consultadas: 'Consultadas el',
+    /** En las páginas /hoteles/…, antes del enlace a su guía. */
+    relacionada: 'Guía relacionada:',
+  },
+
   // /otros-negocios
   otrosNegocios: {
     seoTitulo: 'Páginas web, Google y automatización para cualquier negocio | SynaptekAI',

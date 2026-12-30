@@ -134,7 +134,8 @@ Verificarlo en cada cambio (`node scripts/verificar.js` revisa casi todo):
 
 ```
 src/
-  data/          TODO el contenido. Aquí se cambia un texto, un precio o un servicio.
+  data/          TODO el contenido (menos las guías). Aquí se cambia un texto, un precio o un servicio.
+  content/guias/ Las guías para hoteles, una por archivo Markdown (ver "Guías").
   pages/         Una página por archivo. Los .md.ts, llms.txt.ts y sitemap.xml.ts generan texto.
   layouts/       Base.astro (<head>, medición, modo de prueba) y Pagina.astro (cabecera + pie + chat).
   components/    Secciones de la portada, tarjetas compartidas (tarjetas/) y piezas de página interna (pagina/).
@@ -185,6 +186,8 @@ que mantener a mano.
 | `/otros-negocios` | `pages/otros-negocios.astro` | Web, Visibilidad, Socio Tecnológico, paquetes y caso Aquamatic. |
 | `/casos` | `pages/casos.astro` | Grupos "Hoteles" y "Otros negocios y organizaciones". Anclas `#due-hotel`, `#aquamatic`, `#fundacion`. |
 | `/precios` | `pages/precios.astro` | Primero hoteles, después otros negocios. |
+| `/guias` | `pages/guias/index.astro` | Índice de las guías para hoteles. En el footer, no en el menú. |
+| `/guias/<slug>` | `pages/guias/[slug].astro` | Plantilla única; una guía por archivo en `src/content/guias/`. |
 | `/privacidad`, `/terminos` | `pages/privacidad.astro`, `terminos.astro` | Contenido en `src/legal/`. Sin chat. |
 | `/gracias.html` | `pages/gracias.astro` | `noindex`. Sin chat. |
 | 404 | `pages/404.astro` | nginx la entrega con código 404. |
@@ -216,6 +219,37 @@ ni resultados que no estén escritos en otra parte.
    abre en otra pestaña). Sin `enlace` no se muestra nada.
 2. Para que salga en "En uso en" de una página de módulo: su `id` en `enUso`, en
    `paginasServicio.ts`.
+
+## Guías
+
+Contenido útil para el dueño o administrador de un hotel, sirva o no como cliente. Brief y
+reglas: `docs/brief-guias.md`; revisión de Arturo: `docs/revision-guias.md`.
+
+- **Una guía = un archivo** en `src/content/guias/<slug>.md`: arriba los datos (título, SEO,
+  fechas, respuesta corta, preguntas, relacionadas, cierre y fuentes; el esquema está en
+  `src/content.config.ts` y el build falla si falta algo) y abajo el texto en Markdown. Con eso
+  salen la página, su `.md`, el índice, el sitemap, `llms.txt`, los datos estructurados
+  (`Article`, `BreadcrumbList`, `FAQPage`) y, si lleva `servicio`, el enlace desde esa página
+  `/hoteles/…`. A mano, solo su `origen` en la lista `GUIAS` de `scripts/verificar.js`.
+- **Al cambiar el texto, cambiar `actualizado`** (fecha visible, sitemap y `Article`). También es
+  la fecha "Consultadas el" de las fuentes: volver a abrirlas antes de moverla.
+- **Fuentes oficiales, abiertas antes de publicar.** Si una no dice lo que afirma la guía, se
+  quita la frase. Leyes peruanas: solo gob.pe, Indecopi, SUNAT o El Peruano, y con "consulta tu
+  caso con tu contador o abogado".
+- Máximo dos menciones a SynaptekAI por guía, más el cierre. Due Hotel: solo el enlace a
+  `/casos#due-hotel`. Montos: ninguno escrito a mano.
+- Sin JavaScript propio. Los enlaces externos, las tablas y las casillas los ajusta en el build
+  `src/lib/rehypeGuias.mjs`; los estilos están en `src/styles/guias.css`.
+- "dólares" solo se admite en la frase del artículo 6 de la guía de la página web
+  (`sinExcepciones` en `verificar.js`).
+
+## IndexNow (Bing)
+
+`npm run indexnow` avisa a Bing de todas las URLs del sitemap de producción. **Solo cuando Arturo
+lo pida**, después de publicar en `synaptekai.tech`; nunca automático ni para el sitio de prueba
+(el dominio está fijo en `scripts/indexnow.js`). `npm run indexnow -- --simular` muestra qué
+enviaría sin enviar nada. La clave es el archivo `public/<32 hexadecimales>.txt`: es pública por
+diseño, no un secreto. No borrarla ni renombrarla.
 
 ## Fuentes
 
@@ -277,7 +311,8 @@ Escape. Los cortes están en `src/styles/global.css`; el comportamiento, en `src
 - Orígenes en uso: `header`, `footer`, `flotante` (chat); para hoteles `hero-hotel`
   (`hero-demo` si hay `DEMO_WHATSAPP`), `caso-due`, `modulo-asistente`, `modulo-web`,
   `modulo-google`, `plan-asistente`, `plan-reservas-directas`, `plan-web`, `plan-google`,
-  `faq`, `contacto-hotel`; para otros negocios `otros-negocios`, `diseno-web`, `renueva-web`,
+  `faq`, `contacto-hotel`; en las guías `guia-whatsapp`, `guia-reservas`, `guia-web` y
+  `guia-resenas`; para otros negocios `otros-negocios`, `diseno-web`, `renueva-web`,
   `visibilidad`, `socio-tecnologico`, `paquete-asistente`, `paquete-360`; `comentarios`
   (enlace del footer); y `casos`,
   `precios`, `privacidad`, `terminos`, `gracias-checklist`. Los de la portada anterior
@@ -306,8 +341,8 @@ se cambian juntos: `nginx.conf` (mapa `$sitio_prueba`) y `src/data/negocio.ts`
 
 ## Para asistentes de IA y buscadores
 
-- **Versión Markdown** de la portada, las 3 páginas `/hoteles/…`, `/casos`, `/precios` y
-  `/otros-negocios` (`/index.md`, `/hoteles/google.md`, `/otros-negocios.md`…), y
+- **Versión Markdown** de la portada, las 3 páginas `/hoteles/…`, `/casos`, `/precios`,
+  `/guias` (y cada guía) y `/otros-negocios` (`/index.md`, `/hoteles/google.md`, `/otros-negocios.md`…), y
   **`/llms.txt`** (hoteles primero, otros negocios al final). Todo se genera desde `src/data`
   en `src/lib/markdown.ts`.
 - nginx entrega el `.md` de una página cuando la petición trae `Accept: text/markdown`, y
@@ -333,7 +368,7 @@ página 404 propia; `X-Content-Type-Options` y `Referrer-Policy`; redirección 3
 `www.synaptekai.tech` a `synaptekai.tech`; y el modo de prueba.
 
 Si se agrega una página con versión Markdown fuera de `/`, `/casos`, `/precios`,
-`/otros-negocios` o `/hoteles/…`, hay que sumarla al mapa `$pagina_md`. Las 301 de
+`/otros-negocios`, `/guias`, `/guias/…` o `/hoteles/…`, hay que sumarla al mapa `$pagina_md`. Las 301 de
 `/servicios/…` son bloques `location ~` con `return 301` (sin `add_header` dentro).
 
 ## Build
@@ -372,6 +407,7 @@ sin tocar DNS: `curl -sI -H "Host: synaptekai.tech" http://localhost:8081/`.
 
 ```
 node scripts/verificar.js                 # todo, contra http://localhost:8081
+node scripts/verificar.js --paralelo      # lo mismo, repartido en 8 procesos: la forma rápida
 node scripts/verificar.js --http          # solo servidor: URLs, cabeceras, metas, Markdown, modo de prueba
 node scripts/verificar.js --navegador     # solo navegador
 node scripts/verificar.js --capturas dir  # además, capturas de cada página a 375 y 1280 px

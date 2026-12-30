@@ -1,20 +1,47 @@
-# Borrador — `/guias/pagina-web-para-hotel`
-
-> Fase 1 del brief de guías (`docs/brief-guias.md`). Texto para revisar: todavía no está en el
-> sitio. Al final van las fuentes, las dudas y las notas de revisión.
-
-- **Título para Google:** Qué debe tener la página web de un hotel | SynaptekAI
-- **Descripción para Google (borrador):** Lo que el huésped busca primero, lo que necesita Google, lo que debe estar a tu nombre y las obligaciones en Perú, con una lista para copiar.
-
 ---
-
-# Qué debe tener la página web de un hotel
-
-**Respuesta corta:** la web de un hotel tiene que responder rápido, y en el celular, lo que el
-huésped quiere saber antes de reservar: habitaciones con fotos reales, tarifas y qué incluyen,
-ubicación, horarios de ingreso y salida, servicios como cochera o mascotas, y una forma directa
-de contactarte. Además, debe cargar rápido, estar a tu nombre y cumplir con las obligaciones
-peruanas, como el Libro de Reclamaciones virtual.
+titulo: "Qué debe tener la página web de un hotel"
+corto: "Página web"
+orden: 3
+seo:
+  titulo: "Qué debe tener la página web de un hotel | SynaptekAI"
+  descripcion: "Lo que el huésped busca primero, lo que necesita Google, lo que debe estar a tu nombre y las obligaciones en Perú, con una lista para copiar."
+publicado: 2026-12-29
+actualizado: 2026-12-29
+origen: guia-web
+servicio: pagina-web
+respuestaCorta: "La web de un hotel tiene que responder rápido, y en el celular, lo que el huésped quiere saber antes de reservar: habitaciones con fotos reales, tarifas y qué incluyen, ubicación, horarios de ingreso y salida, servicios como cochera o mascotas, y una forma directa de contactarte. Además, debe cargar rápido, estar a tu nombre y cumplir con las obligaciones peruanas, como el Libro de Reclamaciones virtual."
+faqs:
+  - pregunta: "¿Necesito una web si ya estoy en las plataformas de reservas?"
+    respuesta: "Las plataformas te muestran ante nuevos viajeros. Tu web es el lugar al que llega quien te busca por tu nombre, y donde puede reservar directo contigo. Las dos cosas se complementan."
+  - pregunta: "¿Sirve una página de Facebook o Instagram en lugar de una web?"
+    respuesta: "Ayudan a mostrar el día a día del hotel, pero no reemplazan a una web: dependes de las reglas de cada red y es más difícil ordenar ahí las habitaciones, las tarifas y las condiciones."
+  - pregunta: "¿Cada cuánto debo actualizar mi web?"
+    respuesta: "Cada vez que cambie algo que el huésped necesita saber: tarifas, horarios, servicios o fotos de habitaciones remodeladas. Una web con datos viejos genera reclamos y consultas innecesarias."
+relacionadas:
+  - reservas-directas-hotel
+masInformacion:
+  texto: "Página web del hotel"
+  href: "/hoteles/pagina-web"
+cierre:
+  titulo: "¿Ya tienes tu lista?"
+  bajada: "En SynaptekAI hacemos webs para hoteles, rápidas, a tu nombre y conectadas a tu WhatsApp. Escríbenos cuando tengas tu lista y te decimos cómo seguir."
+  mensajeWhatsApp: "Hola, leí la guía sobre la página web de un hotel y quiero más información para el mío"
+fuentes:
+  - texto: "Google Search Central, \"Mobile-first indexing best practices\""
+    url: https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
+  - texto: "Google Search Central, \"Understanding Core Web Vitals and Google search results\""
+    url: https://developers.google.com/search/docs/appearance/core-web-vitals
+  - texto: "Google Search Central, datos estructurados de un negocio local"
+    url: https://developers.google.com/search/docs/appearance/structured-data/local-business
+  - texto: "Código de Protección y Defensa del Consumidor, texto actualizado (El Peruano)"
+    url: https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17
+  - texto: "Ley N.° 32495, sobre el Libro de Reclamaciones (El Peruano)"
+    url: https://busquedas.elperuano.pe/dispositivo/NL/2457203-1/
+  - texto: "Indecopi, herramienta gratuita para generar el Libro de Reclamaciones"
+    url: https://consumidor.gob.pe/2025/11/25/tulibrodereclamaciones/
+  - texto: "Ley N.° 29733, de Protección de Datos Personales, con su reglamento (El Peruano)"
+    url: https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23
+---
 
 ## ¿Qué busca primero el huésped en la web de un hotel?
 
@@ -130,47 +157,3 @@ Tenerlo listo ahorra idas y vueltas con quien haga tu web:
 Si en tus fotos aparecen huéspedes o niños, pide su autorización por escrito antes de
 publicarlas. Lo más
 simple es tomarlas sin personas.
-
-## Preguntas frecuentes
-
-### ¿Necesito una web si ya estoy en las plataformas de reservas?
-
-Las plataformas te muestran ante nuevos viajeros. Tu web es el lugar al que llega quien te busca
-por tu nombre, y donde puede reservar directo contigo. Las dos cosas se complementan.
-
-### ¿Sirve una página de Facebook o Instagram en lugar de una web?
-
-Ayudan a mostrar el día a día del hotel, pero no reemplazan a una web: dependes de las
-reglas de cada red y es más difícil ordenar ahí las habitaciones, las tarifas y las condiciones.
-
-### ¿Cada cuánto debo actualizar mi web?
-
-Cada vez que cambie algo que el huésped necesita saber: tarifas, horarios, servicios o fotos de
-habitaciones remodeladas. Una web con datos viejos genera reclamos y consultas innecesarias.
-
----
-
-**Autor:** Arturo Ramos, fundador de SynaptekAI
-**Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
-
-**Sigue leyendo:** [Cómo conseguir más reservas directas en tu hotel](/guias/reservas-directas-hotel)
-· Servicio: [Página web del hotel](/hoteles/pagina-web)
-
-**Llamado final (propuesta):** En SynaptekAI hacemos webs para hoteles, rápidas, a tu nombre y
-conectadas a tu WhatsApp. Escríbenos cuando tengas tu lista y te decimos cómo seguir.
-
----
-
-## Fuentes (consultadas el 29/12/2026)
-
-- Google Search Central, "Mobile-first indexing best practices": https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
-- Google Search Central, "Understanding Core Web Vitals and Google search results": https://developers.google.com/search/docs/appearance/core-web-vitals
-- Google Search Central, datos estructurados de un negocio local: https://developers.google.com/search/docs/appearance/structured-data/local-business
-- Código de Protección y Defensa del Consumidor, texto actualizado (El Peruano): https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17
-- Ley N.° 32495, sobre el Libro de Reclamaciones (El Peruano): https://busquedas.elperuano.pe/dispositivo/NL/2457203-1/
-- Indecopi, herramienta gratuita para generar el Libro de Reclamaciones: https://consumidor.gob.pe/2025/11/25/tulibrodereclamaciones/
-- Ley N.° 29733, de Protección de Datos Personales, con su reglamento (El Peruano): https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23
-
-## Revisión
-
-Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.

@@ -1,20 +1,50 @@
-# Borrador — `/guias/whatsapp-hotel-de-noche`
-
-> Fase 1 del brief de guías (`docs/brief-guias.md`). Texto para revisar: todavía no está en el
-> sitio. Al final van las fuentes, las dudas y las notas de revisión.
-
-- **Título para Google:** Cómo atender el WhatsApp de tu hotel de noche | SynaptekAI
-- **Descripción para Google (borrador):** Qué puedes hacer gratis con WhatsApp Business para no perder reservas de noche, qué datos pedir y cuándo conviene un asistente de reservas.
-
 ---
-
-# Cómo atender el WhatsApp de tu hotel de noche sin perder reservas
-
-**Respuesta corta:** activa en WhatsApp Business un mensaje de ausencia para las horas sin
-recepción, pide todos los datos de la reserva en un solo mensaje y deja lista una respuesta de
-seguimiento para la mañana. Si aun así llegan más consultas de las que tu equipo puede
-contestar, un asistente de reservas puede responder lo básico y dejar cada solicitud lista para
-que recepción la confirme.
+titulo: "Cómo atender el WhatsApp de tu hotel de noche sin perder reservas"
+corto: "WhatsApp de noche"
+orden: 1
+seo:
+  titulo: "Cómo atender el WhatsApp de tu hotel de noche | SynaptekAI"
+  descripcion: "Qué puedes hacer gratis con WhatsApp Business para no perder reservas de noche, qué datos pedir y cuándo conviene un asistente de reservas."
+publicado: 2026-12-29
+actualizado: 2026-12-29
+origen: guia-whatsapp
+servicio: asistente-whatsapp
+respuestaCorta: "Activa en WhatsApp Business un mensaje de ausencia para las horas sin recepción, pide todos los datos de la reserva en un solo mensaje y deja lista una respuesta de seguimiento para la mañana. Si aun así llegan más consultas de las que tu equipo puede contestar, un asistente de reservas puede responder lo básico y dejar cada solicitud lista para que recepción la confirme."
+faqs:
+  - pregunta: "¿El mensaje de ausencia funciona si el teléfono está apagado?"
+    respuesta: "No. WhatsApp indica que el dispositivo necesita una conexión a internet activa para enviar los mensajes de ausencia. Deja el teléfono de recepción encendido y conectado."
+  - pregunta: "¿Puedo usar WhatsApp Business en el mismo número que ya uso?"
+    respuesta: "Sí: WhatsApp Business permite pasar un número a la aplicación de negocios. Antes de hacerlo, haz una copia de seguridad de tus chats y revisa la guía oficial de WhatsApp. No se puede usar el mismo número en las dos aplicaciones a la vez."
+    enlace:
+      texto: "Guía oficial de WhatsApp"
+      url: https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android
+  - pregunta: "¿Cuántas respuestas rápidas conviene tener?"
+    respuesta: "WhatsApp permite hasta 50. En un hotel suelen bastar unas diez: tarifas, horarios, desayuno, cochera, mascotas, ubicación, formas de pago, políticas de cancelación y el mensaje que pide los datos de la reserva."
+  - pregunta: "¿Qué pasa con los huéspedes que reservaron por otra plataforma?"
+    respuesta: "Atiéndelos igual de bien: también son tus huéspedes. Si piden un cambio en esa reserva, lo habitual es gestionarlo por la plataforma donde reservaron, para que todo quede registrado en el mismo lugar."
+relacionadas:
+  - reservas-directas-hotel
+masInformacion:
+  texto: "Asistente de reservas por WhatsApp"
+  href: "/hoteles/asistente-whatsapp"
+cierre:
+  titulo: "¿Tu WhatsApp recibe más consultas de las que tu equipo puede contestar?"
+  bajada: "Escríbenos y vemos juntos qué te conviene."
+  mensajeWhatsApp: "Hola, leí la guía sobre el WhatsApp de noche y quiero más información para mi hotel"
+fuentes:
+  - texto: "WhatsApp, \"Cómo usar los mensajes de ausencia\""
+    url: https://faq.whatsapp.com/2565868990219715/?locale=es_LA
+  - texto: "WhatsApp, \"Cómo usar los mensajes de bienvenida\""
+    url: https://faq.whatsapp.com/es/android/26000100/
+  - texto: "WhatsApp, \"Cómo usar las respuestas rápidas\""
+    url: https://faq.whatsapp.com/2740839775981177/?locale=es_ES
+  - texto: "WhatsApp, \"Cómo usar las etiquetas\""
+    url: https://faq.whatsapp.com/3398508707096369/?locale=es_LA
+  - texto: "WhatsApp, \"Cómo transferir tu cuenta de WhatsApp Messenger a la aplicación WhatsApp Business\""
+    url: https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android
+  - texto: "WhatsApp, \"Información sobre el proceso de cambiarse de WhatsApp Messenger a WhatsApp Business\""
+    url: https://faq.whatsapp.com/663543925287107/?locale=es_LA
+---
 
 Muchas consultas llegan cuando nadie está mirando el teléfono: de noche, en un cambio de turno
 o mientras recepción atiende a alguien en el mostrador. El huésped que pregunta a esa hora suele
@@ -134,55 +164,3 @@ Cambia lo que está entre corchetes.
 > ¡Buenos días, [nombre]! Gracias por esperar. Revisamos tu consulta para el [fechas]: la
 > habitación [tipo] cuesta [tarifa final] por noche, con impuestos. [Incluye / No incluye] desayuno. Tenemos
 > disponibilidad y podemos dejarla reservada a tu nombre. ¿Te la separamos?
-
-## Preguntas frecuentes
-
-### ¿El mensaje de ausencia funciona si el teléfono está apagado?
-
-No. WhatsApp indica que el dispositivo necesita una conexión a internet activa para enviar los
-mensajes de ausencia. Deja el teléfono de recepción encendido y conectado.
-
-### ¿Puedo usar WhatsApp Business en el mismo número que ya uso?
-
-Sí: WhatsApp Business permite pasar un número a la aplicación de negocios. Antes de hacerlo,
-haz una copia de seguridad de tus chats y revisa la
-[guía oficial de WhatsApp](https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android).
-No se puede usar el mismo número en las dos aplicaciones a la vez.
-
-### ¿Cuántas respuestas rápidas conviene tener?
-
-WhatsApp permite hasta 50. En un hotel suelen bastar unas diez: tarifas, horarios, desayuno,
-cochera, mascotas, ubicación, formas de pago, políticas de cancelación y el mensaje que pide los
-datos de la reserva.
-
-### ¿Qué pasa con los huéspedes que reservaron por otra plataforma?
-
-Atiéndelos igual de bien: también son tus huéspedes. Si piden un cambio en esa reserva, lo
-habitual es gestionarlo por la plataforma donde reservaron, para que todo quede registrado en el
-mismo lugar.
-
----
-
-**Autor:** Arturo Ramos, fundador de SynaptekAI
-**Publicado:** pendiente · **Actualizado:** pendiente (borrador del 29/12/2026)
-
-**Sigue leyendo:** [Cómo conseguir más reservas directas en tu hotel](/guias/reservas-directas-hotel)
-· Servicio: [Asistente de reservas por WhatsApp](/hoteles/asistente-whatsapp)
-
-**Llamado final (propuesta):** ¿Tu WhatsApp recibe más consultas de las que tu equipo puede
-contestar? Escríbenos y vemos juntos qué te conviene.
-
----
-
-## Fuentes (consultadas el 29/12/2026)
-
-- WhatsApp, "Cómo usar los mensajes de ausencia": https://faq.whatsapp.com/2565868990219715/?locale=es_LA
-- WhatsApp, "Cómo usar los mensajes de bienvenida": https://faq.whatsapp.com/es/android/26000100/
-- WhatsApp, "Cómo usar las respuestas rápidas": https://faq.whatsapp.com/2740839775981177/?locale=es_ES
-- WhatsApp, ayuda sobre las etiquetas: https://faq.whatsapp.com/3398508707096369/?locale=es_LA
-- WhatsApp, cómo pasar tu número a WhatsApp Business: https://faq.whatsapp.com/3059780464322392/?locale=es_LA&cms_platform=android
-- WhatsApp, ayuda sobre usar un número en las dos aplicaciones: https://faq.whatsapp.com/663543925287107/?locale=es_LA
-
-## Revisión
-
-Dudas resueltas y cambios aplicados: ver `docs/revision-guias.md`.

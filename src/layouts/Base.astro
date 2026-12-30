@@ -20,13 +20,15 @@ export interface Props {
   /** Texto alternativo de la imagen para redes. */
   ogImagenAlt?: string;
   noindex?: boolean;
+  /** og:type. Las guías son "article". */
+  ogTipo?: 'website' | 'article';
   /** Datos estructurados propios de la página (Service, FAQPage, BreadcrumbList…). */
   jsonLd?: object[];
   /** La página tiene versión Markdown (src/lib/markdown.ts): se anuncia en el <head>. */
   markdown?: boolean;
 }
 
-const { titulo, descripcion, ruta, ogImagenAlt, noindex = false, jsonLd = [], markdown = false } = Astro.props;
+const { titulo, descripcion, ruta, ogImagenAlt, noindex = false, ogTipo = 'website', jsonLd = [], markdown = false } = Astro.props;
 // Canonical absoluto a la URL limpia: /privacidad.html y /privacidad apuntan a /privacidad.
 const canonical = new URL(ruta, negocio.url).href;
 const ogImagen = `${negocio.url}/assets/og-image.jpg`;
@@ -96,7 +98,7 @@ const organizacion = {
     {noindex && <meta name="robots" content="noindex">}
     {markdown && <link rel="alternate" type="text/markdown" href={rutaMarkdown(ruta)}>}
 
-    <meta property="og:type" content="website">
+    <meta property="og:type" content={ogTipo}>
     <meta property="og:url" content={canonical}>
     <meta property="og:title" content={titulo}>
     <meta property="og:description" content={descripcion}>

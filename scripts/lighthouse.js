@@ -56,6 +56,7 @@ const PAGINAS_TODAS = [
   { ruta: '/', nombre: 'portada' },
   { ruta: '/hoteles/asistente-whatsapp', nombre: 'hoteles-asistente-whatsapp' },
   { ruta: '/casos', nombre: 'casos' },
+  { ruta: '/guias/whatsapp-hotel-de-noche', nombre: 'guia-whatsapp-hotel-de-noche' },
   { ruta: '/otros-negocios', nombre: 'otros-negocios' },
 ];
 // --solo /ruta: mide solo esa página.

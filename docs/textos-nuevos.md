@@ -720,3 +720,36 @@ en la portada ni en las páginas `/hoteles/…`. Sin captura ni fotos.
 | Problema, Solución y Resultado (`En línea desde octubre de 2026.`) | Brief, tal cual |
 | `Ver fundajutrans.org →` (abre https://fundajutrans.org en otra pestaña) | Brief |
 | `Otros negocios y organizaciones` (título del grupo en `/casos`; antes "Otros negocios") | Brief |
+
+## Guías para hoteles (29/12/2026) — pendiente de tu lectura en el sitio de prueba
+
+El texto de cada guía está en `src/content/guias/` (los borradores de `docs/guias/` pasaron ahí,
+con los cambios de `docs/revision-guias.md`). Aquí van solo los textos que no estaban en los
+borradores o que cambiaron al comprobar las fuentes.
+
+### Cambios que salieron de abrir las fuentes
+
+| Guía | Antes | Ahora | Por qué |
+| --- | --- | --- | --- |
+| Reservas directas | `…y llevan al huésped a reservar en tu propio sitio` | `…y llevan al huésped a la página de reserva que hayas indicado` | Google solo dice que llevan a la página que indique quien los envía |
+| Reservas directas | Revisar el `horario` de la ficha de Google (3 menciones) | `servicios` (2) y sin horario en la lista de 10 puntos | Google: los hoteles no pueden editar su horario de apertura |
+| WhatsApp de noche | `fuera del horario comercial` | `fuera del horario comercial (si lo definiste en tu perfil)` | Ayuda de WhatsApp |
+| WhatsApp de noche | Etiquetas | Con enlace y `en algunas versiones ahora se llaman listas` | Aviso en la propia página de WhatsApp |
+| WhatsApp de noche | Pasar el número a Business | Con enlace y `No se puede usar el mismo número en las dos aplicaciones a la vez.` | Ayuda de WhatsApp |
+| Página web | Nota del Indecopi en gob.pe | Página del Indecopi en consumidor.gob.pe | La de gob.pe no abre; la otra confirma que la herramienta es gratuita |
+| Reseñas | `descarga el código QR` | `…(el QR se genera desde una computadora)` | Ayuda de Perfil de Empresa |
+
+### Textos nuevos
+
+| Texto | Dónde |
+| --- | --- |
+| `Guías` | Footer (columna Enlaces), migas y rótulo de `/guias` |
+| `Guías para hoteles` · `Pasos concretos, mensajes para copiar y listas de revisión que puedes usar hoy en tu hotel.` · `Leer la guía →` | `/guias` |
+| `Guías para hoteles y hospedajes \| SynaptekAI` · `Guías prácticas para hoteles del Perú: atender WhatsApp de noche, conseguir reservas directas, la página web del hotel y las reseñas en Google.` | `/guias`, título y descripción para Google |
+| `Guía para hoteles` · `Por Arturo Ramos, fundador de SynaptekAI` · `Publicado el` · `Actualizado el` · `En esta guía` · `Sigue leyendo` · `Fuentes` · `Consultadas el` | Cada guía |
+| `WhatsApp de noche` · `Reservas directas` · `Página web` · `Reseñas en Google` | Migas de cada guía |
+| `Guía relacionada:` | Páginas `/hoteles/…`, bajo las preguntas frecuentes |
+| `¿Quieres más reservas directas en tu hotel?` · `…Escríbenos y vemos por dónde empezar.` | Cierre de Reservas directas (el enlace a los planes está en "Sigue leyendo") |
+| `¿Ya tienes tu lista?` | Título del cierre de Página web |
+| `¿Quieres ordenar la ficha de Google de tu hotel?` | Título del cierre de Reseñas |
+| `Hola, leí la guía sobre el WhatsApp de noche y quiero más información para mi hotel` (y las otras tres, con su tema) | Mensaje de WhatsApp del cierre |
